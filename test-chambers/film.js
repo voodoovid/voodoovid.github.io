@@ -146,8 +146,8 @@ export function createFilm(THREE, renderer) {
     mat.needsUpdate = true; return mat;
   }
 
-  /* ---------- MaybeMail: the made-up local courier whose van this is (v8.50). An original mark: the name in two colours, a line under it,
-     and a cartoon beaver in a mail bag, shrugging. what: "side" (all three), "word" (the name only), "beaver" (the beaver only). ---------- */
+  /* ---------- MaybeMail: the made-up local courier whose van this is (v8.50). An original mark: the name in two colours
+     and a cartoon beaver in a mail bag, shrugging. what: "side" (both), "word" (the name only), "beaver" (the beaver only). ---------- */
   function paintBeaver(g, cx, by, k) {       // cx: centre, by: where the feet stand, k: scale (1 = about 290 px tall)
     const OUT = "#2a1a10", FUR = "#9a6235", DARK = "#6f4322", BELLY = "#e2c197", TAIL = "#4b3222";
     g.save(); g.translate(cx, by); g.scale(k, k); g.lineJoin = g.lineCap = "round"; g.strokeStyle = OUT; g.lineWidth = 6;
@@ -185,8 +185,7 @@ export function createFilm(THREE, renderer) {
     if (what === "word") { word(w / 2, h * 0.76, h * 0.74); return; }
     if (what === "beaver") { paintBeaver(g, w / 2 - 8, h - 6, h / 300); return; }
     const m = word(w / 2, 148, 156);
-    g.font = "800 27px Helvetica, Arial, sans-serif"; g.fillStyle = "#4b5560"; g.textAlign = "center"; try { g.letterSpacing = "7px"; } catch (e) {} g.fillText("SAME DAY. MAYBE.", w / 2, 192); try { g.letterSpacing = "0px"; } catch (e) {}
-    paintBeaver(g, w / 2 - 10, h - 4, 0.98);
+    paintBeaver(g, w / 2 + 2, h - 4, 1.06);      // v8.53: the line under the name is gone; the beaver stands right under it, centred
   }
 
   /* ---------- the outdoor set: a wet car park at night and the front of the building ----------
@@ -364,11 +363,11 @@ export function createFilm(THREE, renderer) {
         box(van, lit(.5, .02, .02), 0.13, 0.3, 0.03, s * 0.86, 1.12, 0.03).castShadow = false; const hz = lit(0, 0, 0); box(van, hz, 0.13, 0.14, 0.03, s * 0.86, 1.36, 0.03).castShadow = false; haz.push(hz); box(van, lit(.3, .3, .3), 0.13, 0.08, 0.03, s * 0.86, 0.93, 0.03).castShadow = false;
         box(van, std({ color: 0xc8581a, roughness: 0.35 }), 0.02, 0.2, 3.4, s * 0.985, 1.3, -1.9); box(van, dk, 0.1, 0.16, 0.06, s * 1.08, 1.6, -4.02); box(van, glassM, 0.02, 0.62, 0.9, s * 0.99, 1.75, -4.0); glow(van, 1, .04, .02, 0.5, s * 0.86, 1.12, 0.08); }
       box(van, std({ color: 0xd8d6c0, roughness: 0.4 }), 0.5, 0.11, 0.012, 0, 0.74, 0.04); 
-      // the livery: the name, the line under it, and the beaver, on both sides; the name and the beaver again on the back doors
+      // the livery: the name with the beaver right under it, on both sides (v8.53: no line under the name); the name and the beaver again on the back doors
       vanLogoM = std({ map: canvasTex(1024, 502, (g) => paintMaybeMail(g, 1024, 502, "side")), transparent: true, roughness: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); vanLogoM.map.wrapS = vanLogoM.map.wrapT = THREE.ClampToEdgeWrapping;
       const wordM = std({ map: canvasTex(512, 128, (g) => paintMaybeMail(g, 512, 128, "word")), transparent: true, roughness: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), bvM = std({ map: canvasTex(256, 256, (g) => paintMaybeMail(g, 256, 256, "beaver")), transparent: true, roughness: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
       for (const sd of [-1, 1]) { const q = quad(van, vanLogoM, 2.0, 0.98, sd * 0.992, 1.89, -1.72, 0, sd * PI / 2); q.receiveShadow = true; }
-      quad(van, wordM, 0.68, 0.17, -0.46, 1.38, 0.046); quad(van, bvM, 0.5, 0.5, -0.47, 1.03, 0.046); vanLogoM.userData.more = [wordM, bvM];      // v8.52: the beaver right under the name (it was on the other door, out of shot)
+      quad(van, wordM, 0.64, 0.16, -0.43, 1.40, 0.046); quad(van, bvM, 0.52, 0.52, -0.43, 1.06, 0.046); vanLogoM.userData.more = [wordM, bvM];      // v8.52: the beaver right under the name (it was on the other door, out of shot)
       // years later (the closing film): rust creeping up the panels, grime on the glass
       const rustT = (seed, w, h) => canvasTex(w, h, (g) => { const r = rng(seed); g.clearRect(0, 0, w, h);
         for (let i = 0; i < 70; i++) { const x = r() * w, y = h - Math.pow(r(), 3.2) * h * .6, rad = 14 + r() * 60; const rg = g.createRadialGradient(x, y, 1, x, y, rad); const c = r() < .5 ? "122,62,24" : r() < .5 ? "92,44,18" : "150,84,34"; rg.addColorStop(0, `rgba(${c},${.3 + r() * .3})`); rg.addColorStop(.6, `rgba(${c},.18)`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }

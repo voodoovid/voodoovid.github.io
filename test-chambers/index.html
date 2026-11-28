@@ -595,7 +595,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.52";
+const VERSION = "v8.53";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -7812,6 +7812,7 @@ function sevenRideLines() {        // SaDos sees it come out of the lift: once, 
 function physicsStep(dt) {
   const W = world, pl = player;
   const sy = Math.sin(pl.yaw), cy = Math.cos(pl.yaw), alive = state === "play";
+  if (Dock.phase === "arrive") { Dock.arrive(dt); return; }      // v8.53: still coming down to the floor in the lift
   if (alive) liftOutOfFloor();
   if (pl.chute > 0) pl.chute -= dt;
   if (W.lv.chutes && !pl.ground) for (const c of W.lv.chutes) if (inBox(c, pl.p.x, pl.p.y, pl.p.z)) {      // v8.46: a chute (`lv.chutes`: boxes). Falling in one you cannot steer, so you come down where the water does;
@@ -7968,7 +7969,7 @@ function introWhenOut(idx, ms) {
   let tries = 0;
   const go = () => {
     if (levelIdx !== idx || !world) return;
-    const inLift = Lift.on || state === "lift" || Dock.phase === "wait" || (Dock.phase === "open" && Dock.open < 0.95);
+    const inLift = Lift.on || state === "lift" || Dock.phase === "arrive" || Dock.phase === "wait" || (Dock.phase === "open" && Dock.open < 0.95);
     if ((inLift || state !== "play") && tries++ < 200) { setTimeout(go, 150); return; }
     if (state === "play") setTimeout(() => { if (state === "play" && levelIdx === idx) say("intro"); }, inLift ? 0 : 350);
   };
@@ -12262,7 +12263,7 @@ const Lift = (() => {
  S.svc.visible = false; S.carLight.intensity = 12; S.carLight.color.setHex(0xfff0dc);      // v8.16: the ride down from Gauntlet never gets there
     try { S.car.setSticker(to == null ? null : lintCarSpec(to)); } catch (e) { console.error(e); }
     S.c7.group.visible = to != null && sevenHere === to && !sevenSlotted;
-    after = arrive; built = false; on = true; t = 0; t0 = performance.now(); skipT = endT = -1; climbT = -1; climbY = 0; padHeld = true; sway = Math.random() * 6;
+    after = arrive; built = false; on = true; t = 0; cutT = -1; cutFor = null; t0 = performance.now(); skipT = endT = -1; climbT = -1; climbY = 0; padHeld = true; sway = Math.random() * 6;
     ly = 0; lp = -0.08; inp.lookX = inp.lookY = 0; mLookX = mLookY = 0; px = 0; pz = CAR.EYE_Z; vx = vz = 0; stepAcc = 0;
     seq = liftSeq(to); hideTip(); S.car.setDoor(0); S.car.setFloor("B" + String(seq[0]).padStart(2, "0"), -1);      // v8.33: this lift's own floors
     scenePass.scene = S.sc; camera.fov = 72; camera.updateProjectionMatrix();
@@ -12272,13 +12273,22 @@ const Lift = (() => {
   function arrived() {
     if (!on) return; on = false; scenePass.scene = scene; camera.fov = 72; camera.updateProjectionMatrix();
     $("liftHud").hidden = true; if (!built) { built = true; if (after) after(); }
-    if (stall || (world && (world.lv.bs || world.lv.noCar)) || !Dock.board(ly, lp, px, pz, vx, vz)) HoldMusic.stop(stall ? 0.05 : 1.4);      // v8.16: backstage you arrive on foot (no car to stand in)
+    if (stall || (world && (world.lv.bs || world.lv.noCar)) || !Dock.board(ly, lp, px, pz, vx, vz, skipT < 0 && cutT > 0 ? cutT : null)) HoldMusic.stop(stall ? 0.05 : 1.4);      // v8.16: backstage you arrive on foot (no car to stand in)
     stall = false;
     sevenToHands();                        // v8.4: Crate Seven, if it rode down with you, is still in your hands     // stand in the docked car the way you were standing in this one; v7.8: the Muzak keeps playing until you step out (Dock.step)
     $("hud").hidden = false; resetSticks(); syncTouch && syncTouch();
     requestAnimationFrame(() => $("fade").classList.remove("on"));
   }
   function skip() { if (!on || skipT >= 0 || t < 0.25) return; skipT = t; $("fade").classList.add("on"); }
+  const rest = x => DROP * (1 - ease(x / DUR));      // how far the car still has to fall, x seconds into a ride
+  let cutT = -1, cutFor = null, cutTime = DUR;
+  function cutAt() {                                 // the moment the car has just this room's shaft (lv.dock.up) left to fall
+    const dk = world && world.lv && world.lv.dock;
+    if (cutFor === dk) return cutTime; cutFor = dk; cutTime = DUR;
+    if (!dk || !(dk.up > 0) || world.lv.bs || world.lv.noCar) return cutTime;
+    let lo = 0, hi = DUR; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (rest(m) > dk.up) lo = m; else hi = m; }
+    return (cutTime = hi);
+  }
   function tick(dt, time) {
     t = window.__liftT !== undefined ? window.__liftT : (performance.now() - t0) / 1000;           // wall-clock, so a slow frame never stretches the ride
     if (!built && t > 0.3) { built = true; try { if (after) after(); } catch (e) { console.error(e); } $("hud").hidden = true; syncTouch && syncTouch(); }   // the next room is built behind the ride
@@ -12316,7 +12326,8 @@ const Lift = (() => {
       const gx = CAR.W / 2 - 0.2 - C7H, gz0 = -CAR.D / 2 + 0.2 + C7H, gz1 = CAR.D / 2 - 0.2 - C7H;      // nor the glass, the rails or the doors
       g7.position.x = clamp(g7.position.x, -gx, gx); g7.position.z = clamp(g7.position.z, gz0, gz1);
     }
-    if (!stall && endT < 0 && t > DUR) endT = t - 1;      // v8.28: arriving at a new level is a straight cut from the stopped car to the docked one (no fade out and back in); the car you stand in looks the same
+    if (!stall && endT < 0 && t > DUR) endT = t - 1;
+    if (!stall && endT < 0 && built && t > cutAt()) { cutT = t; endT = t - 1; }      // v8.53: the car finishes coming down in the room itself (Dock "arrive")      // v8.28: arriving at a new level is a straight cut from the stopped car to the docked one (no fade out and back in); the car you stand in looks the same
     if ((endT >= 0 && t - endT > 0.34) || (skipT >= 0 && t - skipT > 0.34)) { arrived(); return; }
     try { let down = false; for (const pd of navigator.getGamepads ? navigator.getGamepads() : []) if (pd) for (const b of [0, 1, 2, 3, 9]) if (pd.buttons[b] && pd.buttons[b].pressed) down = true; if (!down) padHeld = false; else if (!padHeld) skip(); } catch (e) {}
     gunPass.enabled = false; placeCamera(); composer.render();
@@ -12324,7 +12335,7 @@ const Lift = (() => {
   addEventListener("keydown", e => { if (!on) return; const k = e.key.toLowerCase(); if (k === "escape" || k === "enter" || k === " ") { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) skip(); } }, true);
   $("liftSkip").addEventListener("click", e => { e.stopPropagation(); skip(); });
   $("liftSkip").addEventListener("pointerdown", e => e.stopPropagation());
-  return { ride, tick, skip, build, get on() { return on; }, get look() { return [ly, lp]; }, set look(v) { ly = v[0]; lp = v[1]; } };
+  return { ride, tick, skip, build, rest, get on() { return on; }, get look() { return [ly, lp]; }, set look(v) { ly = v[0]; lp = v[1]; } };
 })();
 
 /* =====================================================================================
@@ -12361,7 +12372,7 @@ function planDock(lv) {
     for (const y of [0.4, 1.5]) if (ray(pt(wall + sg * 0.05, c, y0 + y), dir(sg, 0, 0), 1.6) < 1.5) ok = false;
     if (!ok) { why('floor', o); continue; }
     const patch = box(wall - sg * (T + 0.1), wall + sg * 0.2, c - DW / 2 - 0.15, c + DW / 2 + 0.15, y0 + 0.02, y0 + DH + 0.15);
-    const inner = box(wall - sg * T, wall - sg * (T + D + 0.1), c - W / 2 - 0.05, c + W / 2 + 0.05, y0, y0 + H + 0.25);
+    let inner = box(wall - sg * T, wall - sg * (T + D + 0.1), c - W / 2 - 0.05, c + W / 2 + 0.05, y0, y0 + H + 0.25);
     const shell = box(wall - sg * 0.05, wall - sg * (T + D + 0.55), c - W / 2 - 0.45, c + W / 2 + 0.45, y0 - 0.45, y0 + H + 0.65);
     if (B.some(b => ov(patch, b) && ((b.portal && !allowWhite) || !plain(b)))) { why('white', o); continue; }          // never a white panel, never a special box
     if (B.some(b => ov(shell, b) && !plain(b))) { why('special', o); continue; }
@@ -12369,23 +12380,37 @@ function planDock(lv) {
     if (lv.air.some(a => ov(shellA, { min: a.slice(0, 3), max: a.slice(3) }))) { why('air', o); continue; }      // nothing else lives behind the wall here
     if (moving.some(m => m.min && ov(shell, m))) { why('moving', o); continue; }
     if (things.some(p => Math.abs(p[ax] - wall) < 0.6 && Math.abs(p[lat] - c) < 1.7 && p[1] < y0 + H + 0.8 && p[1] > y0 - 0.6)) { why('thing', o); continue; }      // no sign, camera or device on that bit of wall
+    // v8.53: a shaft above the alcove, as tall as the wall allows (3 m, 2 m, 1.2 m or none), so the car can come down it at the end of a ride
+    // instead of the room appearing round you. Nothing but plain wall may be there, and no room's air within 0.3 m of it
+    let up = 0;
+    for (const A of [3.0, 2.0, 1.2]) {
+      const ext = box(wall - sg * T, wall - sg * (T + D + 0.55), c - W / 2 - 0.45, c + W / 2 + 0.45, y0 + H + 0.6, y0 + H + 0.65 + A);
+      const extA = box(wall - sg * 0.3, wall - sg * (T + D + 0.85), c - W / 2 - 0.75, c + W / 2 + 0.75, y0 + H + 0.6, y0 + H + 0.95 + A);
+      if (B.some(b => ov(ext, b) && !plain(b))) { why('upSpecial', A); continue; }
+      if (moving.some(m => m.min && ov(ext, m))) { why('upMoving', A); continue; }
+      if (lv.air.some(a => ov(extA, { min: a.slice(0, 3), max: a.slice(3) }))) { why('upAir', A); continue; }
+      if (things.some(p => (p[ax] - wall) * sg < -0.15 && (p[ax] - wall) * sg > -(T + D + 0.9) && Math.abs(p[lat] - c) < 2.5 && p[1] < y0 + H + 1.0 + A && p[1] > y0 + H)) { why('upThing', A); continue; }      // only something set into the wall itself is in the way; signs and cameras on its face are in the room
+      up = A; break;
+    }
+    const HU = H + up;      // the alcove's inside reaches this high above the floor
     // build it: a dark shell, the car's room and the doorway carved out of everything, then dark liners inside
     const tunnel = box(wall - sg * (T + 0.06), wall, c - DW / 2, c + DW / 2, y0, y0 + DH), proud = box(wall, wall + sg * 0.25, c - DW / 2, c + DW / 2, y0 + 0.15, y0 + DH);   // in front of the wall only above the floor (never notch a floor panel)
     // the shell starts T into the wall and nothing may overlap it: a portal on the wall in front opens only the boxes it samples, so an overlapping box would stop you walking through
-    const sh = box(wall - sg * T, wall - sg * (T + D + 0.55), c - W / 2 - 0.45, c + W / 2 + 0.45, y0 - 0.45, y0 + H + 0.65);
+    const sh = box(wall - sg * T, wall - sg * (T + D + 0.55), c - W / 2 - 0.45, c + W / 2 + 0.45, y0 - 0.45, y0 + HU + 0.65);
+    inner = box(wall - sg * T, wall - sg * (T + D + 0.1), c - W / 2 - 0.05, c + W / 2 + 0.05, y0, y0 + HU + 0.25);
     carveBoxes(B, sh); B.push(Object.assign(sh, { mat: "dark", portal: false }));
     carveBoxes(B, inner); carveBoxes(B, tunnel); carveBoxes(B, proud);
     const a0 = wall - sg * T, a1 = wall - sg * (T + D + 0.1), l0 = c - W / 2 - 0.05, l1 = c + W / 2 + 0.05, LT = 0.04, dk = b => Object.assign(b, { mat: "dark", portal: false });
-    B.push(dk(box(a0, a1, l0, l0 + LT, y0, y0 + H + 0.25)), dk(box(a0, a1, l1 - LT, l1, y0, y0 + H + 0.25)), dk(box(a1, a1 + sg * LT, l0, l1, y0, y0 + H + 0.25)),
-      dk(box(a0, a1, l0, l1, y0 + H + 0.25 - LT, y0 + H + 0.25)), dk(box(a0, a1, l0, l1, y0, y0 + 0.02)));
-    for (const b of [box(a0, a0 - sg * LT, l0, c - DW / 2, y0, y0 + H + 0.25), box(a0, a0 - sg * LT, c + DW / 2, l1, y0, y0 + H + 0.25), box(a0, a0 - sg * LT, c - DW / 2, c + DW / 2, y0 + DH, y0 + H + 0.25)]) B.push(dk(b));
+    B.push(dk(box(a0, a1, l0, l0 + LT, y0, y0 + HU + 0.25)), dk(box(a0, a1, l1 - LT, l1, y0, y0 + HU + 0.25)), dk(box(a1, a1 + sg * LT, l0, l1, y0, y0 + HU + 0.25)),
+      dk(box(a0, a1, l0, l1, y0 + HU + 0.25 - LT, y0 + HU + 0.25)), dk(box(a0, a1, l0, l1, y0, y0 + 0.02)));
+    for (const b of [box(a0, a0 - sg * LT, l0, c - DW / 2, y0, y0 + HU + 0.25), box(a0, a0 - sg * LT, c + DW / 2, l1, y0, y0 + HU + 0.25), box(a0, a0 - sg * LT, c - DW / 2, c + DW / 2, y0 + DH, y0 + HU + 0.25)]) B.push(dk(b));
     { const q = 0.02, t0 = wall - sg * (T + 0.05), t1 = wall - sg * 0.02, ln = b => Object.assign(b, { mat: "dark", portal: false, look: "liner" });      // v8.28: plain steel lining on the doorway's two jambs and lintel, 2 cm in
       B.push(ln(box(t0, t1, c - DW / 2, c - DW / 2 + q, y0, y0 + DH)), ln(box(t0, t1, c + DW / 2 - q, c + DW / 2, y0, y0 + DH)), ln(box(t0, t1, c - DW / 2, c + DW / 2, y0 + DH - q, y0 + DH))); }
-    const air = box(a0 - sg * LT, a1 + sg * LT, l0 + LT, l1 - LT, y0 + 0.02, y0 + H + 0.25 - LT), ta = box(wall - sg * (T + 0.1), wall + sg * 0.02, c - DW / 2, c + DW / 2, y0, y0 + DH);
+    const air = box(a0 - sg * LT, a1 + sg * LT, l0 + LT, l1 - LT, y0 + 0.02, y0 + HU + 0.25 - LT), ta = box(wall - sg * (T + 0.1), wall + sg * 0.02, c - DW / 2, c + DW / 2, y0, y0 + DH);
     lv.air.push([...air.min, ...air.max], [...ta.min, ...ta.max]);
     const C = pt(wall - sg * (T + D / 2 + 0.05), c, y0);
     lv.lamps.push(lamp(C[0], y0 + H - 0.3, C[2], 0.9, 3.2, 1, .97, .92));
-    return (lv.dock = { C, yaw: Math.atan2(-f[0], -f[1]), f, ax, lat, sg, wall, c, y0, off: o, white: allowWhite,
+    return (lv.dock = { C, yaw: Math.atan2(-f[0], -f[1]), f, ax, lat, sg, wall, c, y0, off: o, white: allowWhite, up,
       door: box(wall - sg * (T + 0.02), wall - sg * (T - 0.1), c - DW / 2, c + DW / 2, y0, y0 + DH), inner: air });
   }
   return null;
@@ -12404,7 +12429,7 @@ function carveBoxes(list, R) {
   }
 }
 const Dock = (() => {
-  let car = null, d = null, door = null, phase = "shut", tt = 0, e = 0, wasOpen = false, strip = null, ajar = false;
+  let car = null, d = null, door = null, phase = "shut", tt = 0, e = 0, wasOpen = false, strip = null, ajar = false, ta = 0, lx0 = 0, lz0 = 0;
   function attach(W) {                     // after a room is built: stand the car in its alcove, add the door's collider
     if (!car) { car = buildCar(); scene.add(car.g); }
     d = W.lv.dock || null; car.g.visible = !!d; strip = null; phase = "shut"; e = 0; car.setDoor(0); wasOpen = false;
@@ -12442,7 +12467,7 @@ const Dock = (() => {
     if (strip) strip.material = x > 0.5 ? carMats().green : carMats().amber;
   }
   const depth = () => (player.p[d.ax === 0 ? "x" : "z"] - d.wall) * d.sg;   // how far into the room you are (negative: still in the car)
-  function board(yaw, pitch, lx, lz, lvx, lvz) {             // after a ride: put the player in the car, the way (v8.22: and where, and walking as) they were in the ride's car
+  function board(yaw, pitch, lx, lz, lvx, lvz, rt) {      // v8.53 rt: the ride's time at the cut; the car then comes the rest of the way down its shaft             // after a ride: put the player in the car, the way (v8.22: and where, and walking as) they were in the ride's car
     if (!d || !world || world.lv.dock !== d) return false;
     const pl = player, f = d.f, cy = Math.cos(d.yaw), sy = Math.sin(d.yaw);
     if (lx == null) { lx = 0; lz = CAR.EYE_Z; } lvx = lvx || 0; lvz = lvz || 0;                  // car space (doors on -z) to the room: turned by the car's yaw
@@ -12451,9 +12476,17 @@ const Dock = (() => {
     if (phys) phys.pc.setTranslation(pl.p);
     camOffset.set(0, 0, 0); eyePos(prevEye); cam.yaw = pl.yaw; cam.pitch = pl.pitch;
     phase = "wait"; tt = 0; setOpen(0); car.setFloor(liftFloorTxt, 0);
+    if (rt != null && d.up > 0 && Lift.rest(rt) > 0.001) { phase = "arrive"; ta = rt; lx0 = pl.p.x; lz0 = pl.p.z; arrive(0); }
     return true;
   }
-  function shut() { if (!Lift.on && !HoldMusic.den) HoldMusic.stop(0.6); if (!d || !car) return; phase = "shut"; tt = 0; setOpen(0); }      // v7.8: and you are out of the lift, so the Muzak stops      // a respawn or restart: the doors are closed
+  function arrive(dt) {                   // v8.53: you ride the car down the last few metres of its shaft and it settles at the floor; you can look about but not walk
+    tt += dt; const yo = Math.max(0, Lift.rest(ta + tt * 0.65)), pl = player;      // a little slower than the ride's own ending (about 1.4 s for the last 3 m)
+    car.g.position.y = d.C[1] + 0.03 + yo;
+    pl.p.set(lx0, d.y0 + HY + yo, lz0); pl.v.set(0, 0, 0); pl.ground = true; pl.safe = pl.p.clone();
+    if (phys) phys.pc.setTranslation(pl.p);
+    if (yo <= 0) { phase = "wait"; tt = 0; }
+  }
+  function shut() { if (!Lift.on && !HoldMusic.den) HoldMusic.stop(0.6); if (!d || !car) return; phase = "shut"; tt = 0; setOpen(0); car.g.position.y = d.C[1] + 0.03 - (ajar ? 0.55 : 0); }      // v7.8: and you are out of the lift, so the Muzak stops      // a respawn or restart: the doors are closed
   function step(dt) {                     // from the door update, every physics step
     if (!d || !door) return;
     tt += dt;
@@ -12464,7 +12497,7 @@ const Dock = (() => {
     door.t = e; door.open = e > 0.05;
   }
   const propIn = () => props().some(c => { const q = c.p; return q.x > door.min0[0] - 1 && q.x < door.max0[0] + 1 && q.z > door.min0[2] - 1 && q.z < door.max0[2] + 1 && Math.abs(q.y - d.y0) < 3; });
-  return { attach, board, shut, step, get car() { return car; }, get holding() { return !!d && (phase === "wait" || phase === "open") && depth() < 0.3; }, get phase() { return phase; }, get info() { return d; }, get open() { return e; } };
+  return { attach, board, shut, step, arrive, get car() { return car; }, get holding() { return !!d && (phase === "arrive" || phase === "wait" || phase === "open") && depth() < 0.3; }, get phase() { return phase; }, get info() { return d; }, get open() { return e; } };
 })();
 
 /* ---------- boot ---------- */
