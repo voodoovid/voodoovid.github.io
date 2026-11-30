@@ -709,7 +709,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.56";
+const VERSION = "v8.57";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -1564,6 +1564,7 @@ function level2() {
   alcove(B, 24, 0, 10, 5, 3, 0, 3.2, 4, -6, 9);
   // the cube is shut in a side room: a window to shoot through, no door
   B.push(bx(0, 0, 6.3, 4.5, 7, 6.6, "dark"), bx(4.2, 0, 6.6, 4.5, 1.25, 10, "dark"), bx(4.2, 2.65, 6.6, 4.5, 7, 10, "dark"), bx(4.2, 1.25, 6.6, 4.5, 2.65, 7.4, "dark"), bx(4.2, 1.25, 9.4, 4.5, 2.65, 10, "dark"));
+  for (const z of [7.75, 8.15, 8.55, 8.95]) B.push(bx(4.25, 1.25, z, 4.45, 2.65, z + 0.1, "dark"));        // v8.57 (Batch 2): bars across the window. A portal shot or a look goes through; the crate does not (it used to be pulled out through the window)
   const lv = {
     num: 2, name: "Delivery", boxes: B, track: 1,
     air: [[0, 0, 0, 24, 7, 10], [10, -4, 0, 16, 0, 10], [24, 0, 3.5, 28, 3.2, 6.5]],
@@ -1596,6 +1597,8 @@ function level3() {
   B.push(bx(0, 13, 0, 9, 14, 3.5));
   darken(B.find(b => b.min[0] === 18 && b.max[1] === 0));                       // past the pit nothing takes a portal: the fall is the way across
   B.push(skin(10, -4, 0, 30, 17, 0.1), skin(10, -4, 11.9, 30, 17, 12), skin(10, 16.9, 0, 30, 17, 12), skin(10, -4, 0, 10.1, 0, 12), skin(17.9, -4, 0, 18, 0, 12));
+  // v8.57 (Batch 2, the white ramp): about half the white goes. The side walls and the ceiling this side of the pit are dark; the floor and the back wall stay
+  B.push(skin(0, 0, 0, 10, 13, 0.1), skin(0, 14, 0, 10, 17, 0.1), skin(0, 0, 11.9, 10, 17, 12), skin(0, 16.9, 0, 10, 17, 12), skin(0, 0, 3.5, 0.1, 5, 12));
   const lv = {
     badge: [8.3, 15, 0.8], num: 3, name: "Freefall", boxes: B, track: 2,
     air: [[0, 0, 0, 30, 17, 12], [10, -4, 0, 18, 0, 12], [30, 0, 4.5, 34, 3.2, 7.5]],
@@ -1604,7 +1607,8 @@ function level3() {
     acid: [{ x0: 10, x1: 18, z0: 0, z1: 12, y: -3 }],
     start: { pos: [2.6, 14, 1.7], yaw: Math.PI, pitch: -0.3 },
     exit: { min: [32, 0, 4.8], max: [34, 2.4, 7.2] }, exitLight: { x: 33.97, y0: .4, y1: 2.8, z0: 4.9, z1: 7.1 },
-    doors: [], plates: [], cubes: [],
+    doors: [{ id: "d1", min: [30, 0, 4.5], max: [30.6, 3.2, 7.5], rise: 3.5 }], plates: [], cubes: [],
+    switches: [{ pos: [29.98, 1.4, 1.6], n: [-1, 0, 0], door: "d1" }],            // v8.57: the door's switch is on the far side. Nobody walks over to it
     signs: [
       { kind: "chamber", a: "TEST CHAMBER 03", b: "FREEFALL", pos: [15, 9.5, 0.11], n: [0, 0, 1], w: 5.2, h: 1.3 },
       { kind: "exit", a: "EXIT", pos: [30, 4.4, 6], n: [-1, 0, 0], w: 2.2, h: .75 }
@@ -1625,6 +1629,8 @@ function level4() {
   alcove(B, 14, 0, 8, 4, 3, 10, 3.2, 4, -6, 18);
   darken(B.find(b => b.min[1] === 9 && b.max[1] === 10));                          // nothing by the exit takes a portal: you have to arrive from below
   B.push(skin(9, 3, 0, 14, 16, 0.1), skin(9, 3, 7.9, 14, 16, 8), skin(9, 15.9, 0, 14, 16, 8));
+  // v8.57 (Batch 2, the white ramp): about half the white goes: both side walls, the pillar's faces and the block's sides. The floor, the back wall, the block's top and the roof over the pillar stay
+  darken(B.find(b => b.min[2] === -2 && b.max[2] === 0)); darken(B.find(b => b.min[2] === 8 && b.max[2] === 10)); B.push(skin(3, 0, 0, 3.1, 8, 8), skin(6.9, 0, 0, 7, 3, 8));
   const lv = {
     num: 4, name: "Lift", boxes: B, track: 0,
     air: [[0, 0, 0, 14, 16, 8], [3, 0, 0, 14, 16, 8], [14, 10, 2.5, 18, 13.2, 5.5]],
@@ -1633,14 +1639,16 @@ function level4() {
     acid: [],
     start: { pos: [1.5, 8, 4], yaw: -Math.PI / 2, pitch: -0.35 },
     exit: { min: [15.5, 10, 2.8], max: [17.5, 12.4, 5.2] }, exitLight: { x: 17.97, y0: 10.4, y1: 12.8, z0: 3, z1: 5 },
-    doors: [], plates: [], cubes: [],
+    doors: [{ id: "d1", min: [14, 10, 2.5], max: [14.6, 13.2, 5.5], rise: 3.5 }], plates: [], cubes: [],
+    switches: [{ pos: [6.88, 1.4, 6.4], n: [-1, 0, 0], door: "d1" }],            // v8.57: the door's switch is down on the floor, and the way up starts from the top of the pillar. Rise first and you come back down for it
+    held: [{ idx: 0, pos: [4.8, 0, 4], n: [0, 1, 0] }],                             // v8.57: the facility holds the floor portal by the pillar; the other end is yours
     signs: [
       { kind: "chamber", a: "TEST CHAMBER 04", b: "LIFT", pos: [6, 13, 0], n: [0, 0, 1], w: 4.2, h: 1.1 },
       { kind: "exit", a: "EXIT", pos: [14, 14.4, 4], n: [-1, 0, 0], w: 2.2, h: .75 }
     ],
     say: {
       intro: ["The exit is up there. You are down here. I admire the confidence of whoever designed this arrangement.", "Portals do not care which way is up. Neither, I suspect, do you."],
-      hint: ["Portals do not care which way is up. Neither, I suspect, do you."], hint2: ["You leave a portal the way it faces. Make one face up, and fall into the other."],
+      hint: ["The switch is down here. The way up starts from up there. Coming down was the easy part."], hint2: ["You leave a portal the way it faces. A ceiling faces down, and the top of a block faces up. I am holding the floor one for you."],
       done: ["Well done. I will be very surprised if this keeps happening."]
     }
   };
@@ -1648,34 +1656,41 @@ function level4() {
   return lv;
 }
 function level5() {
+  // v8.57 (Batch 2, Batch J step 2 rework): it stops being Freefall with a crate. The button is up on a shelf on the far side, and the door it opens is
+  // back under the gantry you start on. The fall that carries you over the pit has to come up out of the far floor (Lift's idea, with Freefall's height),
+  // the far floor's panel then takes you home, and you hold the crate the whole way. Freefall's way across (out of the back wall) lands you under the shelf
   const B = [];
-  B.push(bx(-2, -4, -2, 10, 0, 14)); B.push(bx(10, -6, -2, 18, -4, 14, "dark")); B.push(bx(18, -4, -2, 32, 0, 14));
-  B.push(bx(-2, -6, -2, 38, 19, 0)); B.push(bx(-2, -6, 12, 38, 19, 14)); B.push(bx(-2, -6, 0, 0, 19, 12)); B.push(bx(-2, 17, 0, 32, 19, 12));
-  alcove(B, 32, 0, 12, 6, 3, 0, 3.2, 4, -6, 19);
+  B.push(bx(-2, -4, -2, 10, 0, 14)); B.push(bx(10, -6, -2, 18, -4, 14, "dark")); B.push(bx(18, -4, -2, 32, 0, 14, "dark"));
+  B.push(bx(-2, -6, -2, 38, 19, 0, "dark")); B.push(bx(-2, -6, 12, 38, 19, 14, "dark")); B.push(bx(-2, -6, 0, 0, 19, 12, "dark")); B.push(bx(-2, 17, 0, 32, 19, 12, "dark"));
+  B.push(bx(32, -6, 0, 34, 19, 12, "dark"));                                      // the far end is a plain wall now: the way out is behind you
   B.push(bx(0, 13, 0, 9, 14, 3.5));
-  darken(B.find(b => b.min[0] === 18 && b.max[1] === 0));                       // past the pit nothing takes a portal: the fall is the way across
-  B.push(skin(10, -4, 0, 32, 17, 0.1), skin(10, -4, 11.9, 32, 17, 12), skin(10, 16.9, 0, 32, 17, 12), skin(10, -4, 0, 10.1, 0, 12), skin(17.9, -4, 0, 18, 0, 12));
+  B.push(bx(27, 0, 0, 32, 4.5, 12, "dark"));                                      // the shelf with the button, 4.5 m up: nothing climbs it
+  B.push(skin(10, -4, 0, 10.1, 0, 12), skin(17.9, -4, 0, 18, 0, 12));
+  // the white ramp (section 3): the route's floor, one panel on the far floor, the roof over the gantry for climbing back, the den's panel, and two spares
+  B.push(bx(24.2, 0, 4.6, 26.8, 0.1, 7.4));                                       // the far floor's one panel, at the foot of the shelf
+  B.push(bx(1, 16.9, 0.3, 8.5, 17, 3.3));                                         // the roof over the gantry: a way back up after a fall
+  B.push(bx(2.5, 3.4, 0, 5.5, 6.4, 0.1));                                         // on the near wall, square to the den's crooked panel
+  B.push(bx(0, 5.5, 3.6, 0.1, 9.5, 8));                                           // spare: high on the back wall, facing across. Freefall's way over; it lands you under the shelf
+  B.push(bx(4, 0, 11.9, 8, 3, 12));                                               // spare: low on the far wall this side of the pit
   const lv = {
     num: 5, name: "Special Delivery", boxes: B, track: 1,
-    air: [[0, 0, 0, 32, 17, 12], [10, -4, 0, 18, 0, 12], [32, 0, 4.5, 36, 3.2, 7.5]],
-    lamps: [lamp(5, 16.7, 6, .5, 11), lamp(16, 16.7, 6, .5, 11), lamp(27, 16.7, 6, .5, 11), lamp(4, 9, 7, .45, 9), lamp(25, 8, 6, .35, 10), lamp(34.2, 2.9, 6, .75, 5, ...WARM), lamp(14, -2.4, 6, .55, 6, .25, 1, .45)],
+    air: [[0, 0, 0, 32, 17, 12], [10, -4, 0, 18, 0, 12]],
+    lamps: [lamp(5, 16.7, 6, .5, 11), lamp(16, 16.7, 6, .5, 11), lamp(27, 16.7, 6, .5, 11), lamp(4, 9, 7, .45, 9), lamp(25, 8, 6, .35, 10), lamp(29.5, 8, 6, .45, 8), lamp(14, -2.4, 6, .55, 6, .25, 1, .45)],
     fixtures: [[5, 17, 6], [16, 17, 6], [27, 17, 6]],
     acid: [{ x0: 10, x1: 18, z0: 0, z1: 12, y: -3 }],
     start: { pos: [2.6, 14, 1.7], yaw: Math.PI, pitch: -0.3 },
-    exit: { min: [34, 0, 4.8], max: [36, 2.4, 7.2] }, exitLight: { x: 35.97, y0: .4, y1: 2.8, z0: 4.9, z1: 7.1 },
-    doors: [{ id: "d1", min: [32, 0, 4.5], max: [32.6, 3.2, 7.5], rise: 3.5 }],
-    plates: [{ pos: [26, 0, 6], door: "d1" }],
+    doors: [], plates: [{ pos: [29.6, 4.5, 6], door: "d1" }],
     cubes: [[6.6, 14.35, 1.8]],
     signs: [
-      { kind: "chamber", a: "TEST CHAMBER 05", b: "SPECIAL DELIVERY", pos: [16, 9.5, 0.11], n: [0, 0, 1], w: 5.8, h: 1.3 },
-      { kind: "exit", a: "EXIT", pos: [32, 4.4, 6], n: [-1, 0, 0], w: 2.2, h: .75 }
+      { kind: "chamber", a: "TEST CHAMBER 05", b: "SPECIAL DELIVERY", pos: [16, 9.5, 0.11], n: [0, 0, 1], w: 5.8, h: 1.3 }
     ],
     say: {
-      intro: ["Bring the cube. Do not lose the cube. You will lose the cube.", "The button is over there. You are over here. This is the whole test."],
-      hint: ["The cube is coming with you. It has no say in the matter. Neither, really, do you."], hint2: ["You can hold the cube while you fall. It will not let go first."],
+      intro: ["Bring the cube. Do not lose the cube. You will lose the cube.", "The button is up on that shelf. The door it opens is down there, under your feet. I wanted you to see the whole building."],
+      hint: ["You know how to go across. You know how to go up. Nobody said you could only do one at a time."], hint2: ["A floor faces up. Whatever falls into the other end comes out of it going up, at the speed it went in. You have a lot of falling available."],
       done: ["Three chambers done. I would tell you how many are left, but it would only discourage you."]
     }
   };
+  sideExit(lv, "z0", 7.5, 0, 12); lv.doors.push(sideDoor(lv, "d1"));            // under the gantry, beside where you started
   den(lv, { W: 12, side: 1, x: 4, scr: ["ONE CRATE, ONE BUTTON.", "EVERYBODY'S FIRST WEEK.  - O."],      // v7.5: the far wall over the start bank
     line: "That is a storeroom. It stores nothing. I have been very clear that storerooms store things." });
   return lv;
@@ -1877,41 +1892,54 @@ function kitAudit(lv) {
 }
 
 function level6() {
-  const h = hall({ L: 30, W: 12, H: 7 });
-  h.boxes.push(bx(8, 0, 0, 10, 7, 7), bx(16, 0, 5, 18, 7, 12), bx(23, 0, 5, 25, 7, 12));
-  h.sentries = [{ pos: [14, 0, 3], yaw: Math.PI / 2, range: 7 }, { pos: [27.5, 0, 10.5], yaw: Math.PI / 2, range: 8 }];      // short-sighted, but they see wide: keep your distance or stay behind them
-  h.cubes = [[3, 0.35, 9.5]]; h.plates = [{ pos: [27, 0, 2.5], door: "d1" }]; h.doors = [exitDoor(30, 6)]; h.par = [100, 2];
+  // v8.57 (Batch 2, Batch J step 2 rework): darkened like every other room. One sentry watches the whole width of the hall, and the button is in a
+  // barred cage right in front of it: nobody walks up to that button. Everything is done from out of its range, by portal: the crate goes in through
+  // the cage's ceiling, and you go past it the same way, to a panel at its back. The way out is in the side wall behind it
+  const h = hall({ L: 30, W: 12, H: 7, exit: { wall: "z0", at: 25 } }); darkAll(h);
+  // the cage: bars on every side, a low roof
+  for (const z of [4.8, 5.4, 6.0, 6.6]) h.boxes.push(bx(8.9, 0, z, 9.1, 2.6, z + 0.12, "dark"), bx(11.3, 0, z, 11.5, 2.6, z + 0.12, "dark"));
+  for (const x of [9.5, 10.1, 10.7]) h.boxes.push(bx(x, 0, 4.6, x + 0.12, 2.6, 4.8, "dark"), bx(x, 0, 7.2, x + 0.12, 2.6, 7.4, "dark"));
+  h.boxes.push(bx(8.9, 0, 4.6, 11.5, 0.05, 4.8, "dark"), bx(8.9, 2.6, 4.6, 11.5, 2.9, 7.4, "dark"), bx(8.9, 0, 7.2, 9.1, 2.6, 7.4, "dark"), bx(11.3, 0, 7.2, 11.5, 2.6, 7.4, "dark"), bx(8.9, 0, 4.6, 9.1, 2.6, 4.8, "dark"), bx(11.3, 0, 4.6, 11.5, 2.6, 4.8, "dark"));
+  whiteOn(h, bx(9.1, 2.5, 4.8, 11.3, 2.6, 7.2));                                                                   // the cage's ceiling, inside, over the button
+  whiteOn(h, bx(3, 0, 9.4, 5.6, 0.1, 11.6));                                                                       // the floor by the crate
+  whiteOn(h, bx(29.9, 0, 8, 30, 3, 11));                                                                             // the far end wall, behind the sentry's back
+  h.sentries = [{ pos: [15, 0, 6], yaw: Math.PI / 2, range: 10.5, cone: 70 }];                                    // it sees the whole width, as far as the crate's corner
+  h.cubes = [[2.4, 0.35, 8.6]]; h.plates = [{ pos: [10.2, 0, 6], door: "d1" }]; h.doors = [sideDoor(h, "d1")]; h.par = [100, 6];
   h.signs.push(chSign(10, "SENTRY DUTY", 4.6));
-  // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, {
     badge: [28.9, 1, 11.2], num: 6, name: "Sentry Duty", track: 0,
     say: {
-      intro: ["Meet the sentries. They are friendly, in the sense that they are not yet shooting.", "They only see what is in front of them. I consider that their one flaw. Do not be shot."],
-      hint: ["They only see what is in front of them, and only so far."], hint2: ["Pillars hide you, and your health comes back behind them. The far wall is further from both of them than it looks."],
-      done: ["You survived the sentries. I was not worried. That is a lie, I had a bet running."]
+      intro: ["Meet the sentries. Well, sentry. It is friendly, in the sense that it is not yet shooting.", "It sees everything in front of it, as far as that crate. I consider that its one flaw. Do not be shot."],
+      hint: ["It only sees what is in front of it. Everything you need is either in front of it or behind it. You are allowed to not walk."], hint2: ["The cage has a ceiling, and the sentry has a back. Neither of them can see you from here."],
+      done: ["You never went near it. It will report a quiet shift. I will not correct it."]
     }
   });
 }
 function level7() {
-  // v6.1 Redirect: the beam lands on one small panel. A receiver past an inner door, then a second one the far side of it: the same beam, re-aimed
-  const L = 30, W = 12, H = 8, h = hall({ L, W, H, zc: 6 }); darkAll(h);
+  // v6.1 Redirect: the beam lands on one small panel. A receiver past an inner door, then a second one the far side of it: the same beam, re-aimed.
+  // v8.57 (Batch 2, Batch J step 2 choice pass): the way out is back on this side, in the side wall. The second receiver can only be fed from past the inner
+  // wall, and feeding it lets the inner door shut behind you, so the last thing you do is find your own way back through the window high in the inner wall
+  const L = 30, W = 12, H = 8, h = hall({ L, W, H, zc: 6, exit: { wall: "zW", at: 6 } }); darkAll(h);
   partition(h.boxes, 15, 1, W, H, 4.5, 7.5); for (const b of h.boxes.slice(-3)) darken(b);
+  carveBoxes(h.boxes, { min: [15, 2.9, 8.4], max: [16, 4.9, 11.4] });                             // a window over the first receiver, too high to climb through
   whiteOn(h, bx(14.9, 0.35, 1.25, 15, 2.65, 2.75));                                                // where the beam lands now
   whiteOn(h, bx(0, 0.35, 9.25, 0.1, 2.65, 10.75));                                                 // the back wall, square to the first receiver
   whiteOn(h, bx(16, 0.35, 9.25, 16.1, 2.65, 10.75));                                               // the back of the inner wall, square to the second (only seen from past the door)
-  whiteOn(h, bx(3, 0, 0, 12, 4, 0.1)); whiteOn(h, bx(3, 0, W - 0.1, 12, 4, W));                    // side walls this side: plenty of white, none of it any use to the light
+  whiteOn(h, bx(3, 0, 0, 12, 4, 0.1)); whiteOn(h, bx(9.5, 0, W - 0.1, 14, 4, W));                  // side walls this side: plenty of white, none of it any use to the light
+  whiteOn(h, bx(0, 3.6, 8.6, 0.1, 7, 11.2));                                                       // high on the back wall, over the first receiver's panel: in line with the window
+  whiteOn(h, bx(21, 0, W - 0.1, 26, 3.2, W));                                                      // the far side's one wall panel
   h.beams = [{ pos: [0.02, 1.5, 2], dir: [1, 0, 0] }];
   h.receivers = [{ pos: [15, 1.5, 10], n: [-1, 0, 0], w: 2.2, h: 2.2, door: "d0" }, { pos: [L, 1.5, 10], n: [-1, 0, 0], w: 2.2, h: 2.2, door: "d1" }];
-  h.doors = [exitDoor(15, 6, "d0"), exitDoor(L, 6)];
-  h.lamps.push(lamp(22, H - .3, 6, .5, 10)); h.par = [70, 3];
+  h.doors = [exitDoor(15, 6, "d0"), Object.assign(sideDoor(h, "d1"), { latch: true })];         // the way out stays open once the second receiver has seen the light
+  h.lamps.push(lamp(22, H - .3, 6, .5, 10)); h.par = [110, 6];
   h.signs.push(chSign(9, "REDIRECT", 4.6));
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, {
     num: 9, name: "Redirect", track: 1,
     say: {
       intro: ["That is a laser. It burns. Please do not stand in it. I still have the cleaning records from the last one.", "Light goes through portals the way you do, only faster, and without complaining. The receivers on the walls want light. The doors want the receivers."],
-      hint: ["A beam goes into one portal and out of the other, and leaves the way that portal faces."], hint2: ["Two receivers. One beam. They do not both need it at the same time."],
-      done: ["You have used light to open a door. Some civilizations call that engineering."]
+      hint: ["A beam goes into one portal and out of the other, and leaves the way that portal faces."], hint2: ["The inner door only stays open while its receiver is lit. A door that has shut can still be looked through, if it has a window."],
+      done: ["You have used light to open a door, then let it shut on you, then left anyway. Some civilizations call that engineering."]
     }
   });
 }
@@ -1945,6 +1973,7 @@ function level9() {
   B.push(bx(25.4, 0, 3.6, 26.2, 0.8, 6.4, "dark"), bx(25.4, 1.4, 3.6, 26.2, H, 6.4, "dark"), bx(25.4, 0.8, 3.6, 26.2, 1.4, 4.7, "dark"), bx(25.4, 0.8, 5.3, 26.2, 1.4, 6.4, "dark"));   // and a small window at the back of it
   B.push(bx(26.2, 0, 3.6, 30, H, 4, "dark"), bx(26.2, 0, 6, 30, H, 6.4, "dark"), bx(26.2, 2.4, 4, 30, H, 6, "dark"));   // the booth
   whiteOn(h, bx(0, 0, 3, 0.1, 3.4, 7)); whiteOn(h, bx(21.2, 0, 2.6, 23.2, 2.8, 2.7));                       // white: the back wall, and one low panel on the lane wall, just off the sentry's view
+  whiteOn(h, bx(16.8, 0, 3.9, 19.2, 0.1, 6.1)); whiteOn(h, bx(12.8, 0, 3.9, 15.2, 0.1, 6.1));               // v8.57 (Batch 2, Batch J step 3 choice pass): two more, on the lane floor, both right in its view. Which panel is safe is yours to work out
   h.sentries = [{ pos: [26.65, 0, 5], yaw: Math.PI / 2, range: 22, dmg: 40, acc: 0.95, cone: 60 }];
   h.cubes = [[3, 0.35, 1.2], [28.6, 0.35, 8.6]];
   h.plates = [{ pos: [25, 0.75, 5], door: "d1" }, { pos: [10.5, 0, 5], door: "d1" }];
@@ -1956,19 +1985,24 @@ function level9() {
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, { num: 20, name: "Two Keys", track: 0, say: {
     intro: ["Two plates. Two crates. One sentry, in a booth, with a very good view of the lane. I paid extra for the view.", "The door will open only when both plates are pressed. I did not invent this rule. I merely enforce it."],
-    hint: ["That sentry sees the whole lane through one small window. It cannot see through crates. I mention these two facts for no reason at all."], hint2: ["A crate on the plate in the niche is a crate in the sentry's window."],
+    hint: ["That sentry sees the whole lane through one small window. It has never had to share the view."], hint2: ["The plate in the niche is closer to that window than it looks."],
     done: ["You blindfolded it with a crate. It is still watching, in its way. I find that I respect it."] } });
 }
 function level10() {
-  // v6.2 Gantry, the act exam: the fling lands you in front of the guard. Send the crate through first: a crate that fast topples a sentry
-  const L = 32, h = hall({ L, W: 12, H: 17, zc: 6, pits: [[10, 18]] }); darkAll(h);
+  // v6.2 Gantry, the act exam. v8.57 (Batch 2, Batch J step 3 rework): two guards now. One stands on the lower floor, on the patch the fling starts from,
+  // and while it is up the patch takes no portal: the crate, dropped off the gantry onto it, knocks it over. Then the fallen guard is the second thing
+  // to throw: carry it back up by the roof panel that was always there, and send it the way the crate used to, out of the back wall, into the guard at the
+  // landing. The door wants both of them on its buttons
+  const L = 32, h = hall({ L, W: 12, H: 17, zc: 6, pits: [[10, 18]], exit: { wall: "z0", at: 28.4 } }); darkAll(h);
   const B = h.boxes; B.push(bx(0, 13, 0, 9, 14, 3.5, "dark"));
   whiteOn(h, bx(3, 0, 3.8, 8, 0.1, 7));                                                                      // the floor under the gantry
-  whiteOn(h, bx(0, 5.5, 3.6, 0.1, 9.5, 5.6));                                                                // and high on the back wall, facing across the pit
+  whiteOn(h, bx(0, 7.6, 3.6, 0.1, 11.6, 5.6));                                                               // and high on the back wall, facing across the pit (v8.57: 2 m higher, so what comes out clears the pit)
   whiteOn(h, bx(1, 16.9, 0.3, 8.5, 17, 3.3)).roost = true;                                                              // v7.8: the roof over the gantry, seen from the lower floor: a way back up after a fall
-  h.cubes = [[6.6, 14.35, 1.8]]; h.plates = [{ pos: [23, 0, 7.5], door: "d1" }]; h.doors = [exitDoor(L, 6)];
-  h.sentries = [{ pos: [27, 0, 4.6], yaw: Math.PI / 2, range: 11, dmg: 15, acc: 0.85 }];
-  h.start = { pos: [2.6, 14, 1.7], yaw: Math.PI, pitch: -0.3 }; h.par = [80, 3];
+  h.cubes = [[6.6, 14.35, 1.8]]; h.plates = [{ pos: [23, 0, 7.5], door: "d1" }, { pos: [24, 0, 2.2], door: "d1" }]; h.doors = [sideDoor(h, "d1", 2)];
+  h.sentries = [{ pos: [20.8, 0, 4.6], yaw: Math.PI / 2, range: 11, dmg: 15, acc: 0.85 },
+    { pos: [5.6, 0, 4.6], yaw: Math.PI / 2, range: 9, dmg: 15, acc: 0.85, still: true }];      // the second guard, down on the lower floor, standing on the patch, looking at the back wall
+  h.bodyKnock = true;
+  h.start = { pos: [2.6, 14, 1.7], yaw: Math.PI, pitch: -0.3 }; h.par = [120, 4];
   h.lamps.push(lamp(4, 9, 7, .45, 9));
   h.signs.push(chSign(23, "GANTRY", 15, 5.2));
   den(h, { W: 12, side: 1, x: 5.5, two: 1, scr: ["I FELL OFF THE GANTRY ONCE.", "I DID NOT CLIMB BACK UP.  - O."],      // v7.6: the far wall over the lower floor, before the acid; seen only from down there
@@ -1976,9 +2010,9 @@ function level10() {
   return Object.assign(h, {
     badge: [8.3, 15, 0.8], num: 23, name: "Gantry", track: 1,
     say: {
-      intro: ["You have done this before. I have since added a welcoming committee of one.", "The crate is coming with you. How it travels is up to you."],
-      hint: ["You keep arriving in front of that sentry and leaving in a hurry. Something should arrive before you do. Something heavy, and in a hurry."], hint2: ["Drop the crate into the floor under the gantry first. It leaves the back wall faster than a sentry likes."],
-      done: ["You threw a crate at a colleague and walked in after it. That is the exam. You passed. I will not be telling you by how much."]
+      intro: ["You have done this before. I have since added a welcoming committee. Two of them. One at each end.", "The door over there wants two weights. You brought one. I am sure you will think of something."],
+      hint: ["The one down there is standing exactly where you need to be. It has been told not to move. It will not."], hint2: ["Anything you drop into that floor leaves the back wall in a hurry. Anything at all."],
+      done: ["You dropped a crate on one colleague and threw him at the other. That is the exam. You passed. I will not be telling you by how much."]
     }
   });
 }
@@ -2046,14 +2080,18 @@ function level13() {
   whiteOn(h, bx(0, 0, 0, 0.1, H, W));
   h.boxes.push(bx(23, 0, 8.6, L, 3.2, W, "dark"));                                                 // the ledge with the plate
   h.pads = [{ pos: [4.5, 0, 6], from: [4.5, 0.92, 6], to: [20.5, 0.92, 6], T: 1.15 }, { pos: [20, 0, 2.6], from: [20, 0.92, 2.6], to: [28.9, 4.12, 11.1], T: 1.25, tint: [2.8, .85, .12], double: true }];   // v8.1: the island pad (the one that lobs up to the plate) is orange with a double ring
-  h.cubes = [[3, 0.35, 9.5]]; h.plates = [{ pos: [29, 3.2, 11.2], door: "d1" }]; h.doors = [exitDoor(L, 6)];
-  h.lamps.push(lamp(26.5, H - .3, 10.3, .5, 8)); h.badge = [24, 4.4, 11.3]; h.par = [60, 0];
+  // v8.57 (Batch 2, Batch J step 2 choice pass): the crate is shut in a barred pen in the corner, so it is brought out to the pad through a portal first
+  for (let x = 0.3; x < 3.3; x += 0.6) h.boxes.push(bx(x, 0, 3.0, x + 0.12, 2.6, 3.2, "dark"));
+  for (let z = 0.3; z < 3.1; z += 0.6) h.boxes.push(bx(3.3, 0, z, 3.5, 2.6, z + 0.12, "dark"));
+  h.boxes.push(bx(0, 2.6, 0, 3.5, 2.9, 3.2, "dark"), bx(3.3, 0, 3.0, 3.5, 2.6, 3.2, "dark"));                  // its roof and corner post. Its floor is the room's white floor
+  h.cubes = [[1.7, 0.35, 1.5]]; h.plates = [{ pos: [29, 3.2, 11.2], door: "d1" }]; h.doors = [exitDoor(L, 6)];
+  h.lamps.push(lamp(26.5, H - .3, 10.3, .5, 8)); h.badge = [24, 4.4, 11.3]; h.par = [75, 2];
   h.signs.push(chSign(12, "AIR MAIL", 4.6));
   den(h, { W: 12, side: 1, x: 3, scr: ["I POSTED MYSELF ACROSS ONCE.", "NOBODY SIGNED FOR ME.  - O."],      // v7.6: the far wall by the start, before the acid
     line: "Deliveries go across the acid, not into the wall. I will be updating the labels." });
   return Object.assign(h, { num: 12, name: "Air Mail", track: 0, say: {
-    intro: ["I have installed launch pads. They are like stairs, but faster and less forgiving.", "A launch pad throws whatever stands on it along the same arc, every time. It does not check what it is throwing."],
-    hint: ["Every pad has exactly one landing spot. Subjects, crates, the pad makes no distinction. Neither, frankly, do I."], hint2: ["There are two pads. One of them lands next to where the crate needs to be. The crate does not need you to ride with it."],
+    intro: ["I have installed launch pads. They are like stairs, but faster and less forgiving.", "A launch pad throws whatever stands on it along the same arc, every time. It does not check what it is throwing. The crate is in its pen. It is safer in there."],
+    hint: ["The pen has bars. It also has a floor, and the floor is the same as the floor you are standing on."], hint2: ["There are two pads. One of them lands next to where the crate needs to be. The crate does not need you to ride with it."],
     done: ["You flew a cube across an acid pit. Somewhere, a postal service is weeping with envy."] } });
 }
 function level14() {
@@ -2101,45 +2139,57 @@ function level16() {
     done: ["You turned a wall into a door, in mid air. I have seen worse ideas succeed, but not many."] } });
 }
 function level17() {
-  // v6.2 Skylight: the beam goes up out of a floor portal in the low tunnel to the plate. Fetching the crate off the shelf needs the same
-  // pillar portal, so the crate goes through the tunnel first and the light is the last thing you do (or you do it twice)
-  const L = 30, W = 12, H = 9, h = hall({ L, W, H, zc: 3 }); darkAll(h);
+  // v6.2 Skylight: the beam goes up out of a floor portal in the low tunnel to the receiver in its roof.
+  // v8.57 (Batch 2, Batch J step 3 rework): the plate is down in a pit behind the wall, a drop you cannot climb out of, and the lit beam stands across the
+  // tunnel, so the light has to be the last thing. One pair of portals does three jobs: the crate off its shelf, you out of the pit, and the light. Leave the
+  // wrong end where it was and the pit's panel puts you back on the shelf, which costs a jump. The wall is low (3.2 m), so from the pit you can always see
+  // the room's ceiling over it: nobody is ever shut in down there
+  const L = 30, W = 12, H = 9, h = hall({ L, W, H, zc: 3, exit: { wall: "z0", at: 27 } }); darkAll(h);
   const B = h.boxes;
   B.push(bx(0, 0, 7, 3, 3, W, "dark"));                                                                     // the shelf the crate is on
   whiteOn(h, bx(0, 3.05, 8.2, 0.1, 5.8, 11.4));                                                             // white on the wall above it
+  whiteOn(h, bx(3.5, 0, 6.6, 6.5, 0.1, 9.4));                                                               // and on the floor in front of it
   B.push(bx(14, 0, 1.5, 15.5, H, 4.5, "dark")); whiteOn(h, bx(13.9, 0, 1.6, 14, 3.2, 4.4));                // the pillar the beam lands on
-  B.push(bx(13, 0, 5.6, 19.2, H, 9.6, "dark"), bx(20.8, 0, 5.6, 27, H, 9.6, "dark"), bx(19.2, 2.3, 5.6, 20.8, H, 9.6, "dark"));   // the wall, and the low tunnel through it
+  B.push(bx(13, 0, 5.6, 19.2, 3.2, 9.6, "dark"), bx(20.8, 0, 5.6, 27, 3.2, 9.6, "dark"), bx(19.2, 2.3, 5.6, 20.8, 3.2, 9.6, "dark"));   // the wall (3.2 m, no higher), and the low tunnel through it
   B.push(bx(12, 0, 9.6, 14, H, W, "dark"), bx(26, 0, 9.6, 28, H, W, "dark"));                              // the ends of the plate's pocket
+  carveBoxes(B, { min: [14, -2.6, 9.6], max: [26, 0, W + 2] });                                             // the pocket is a pit now, 2.6 m deep (the far wall alone stands behind its panel)
+  h.air.push([14, -2.6, 9.6, 26, 0, W]);
   whiteOn(h, bx(19.25, 0, 5.65, 20.75, 0.1, 9.55));                                                         // the tunnel floor
+  whiteOn(h, bx(15, -2.6, W - 0.1, 17.4, -0.15, W));                                                        // the pit's one panel, low on its back wall
+  whiteOn(h, bx(15, H - 0.1, 1, 22, H, 5));                                                                 // the room's ceiling, over the pillar: in sight from the bottom of the pit
   h.beams = [{ pos: [0.02, 2.0, 3], dir: [1, 0, 0] }];
   h.receivers = [{ pos: [20, 2.3, 7.6], n: [0, -1, 0], w: 1.4, h: 3.2, door: "d1" }];
-  h.cubes = [[1.6, 3.35, 9.8]]; h.plates = [{ pos: [23, 0, 10.8], door: "d1" }]; h.doors = [exitDoor(L, 3, "d1", 2)]; h.par = [100, 4];
+  h.cubes = [[1.6, 3.35, 9.8]]; h.plates = [{ pos: [23.5, -2.6, 10.8], door: "d1" }]; h.doors = [sideDoor(h, "d1", 2)]; h.par = [150, 9];
   for (const l of h.lamps) if (l.z === W / 2) l.z = 3; for (const f of h.fixtures) if (f[2] === W / 2) f[2] = 3;
-  h.lamps.push(lamp(20, H - .3, 10.8, .45, 8), lamp(1.5, 6.5, 9.8, .4, 6)); h.fixtures.push([20, H, 10.8]);
+  h.lamps.push(lamp(20, H - .3, 10.8, .45, 8), lamp(1.5, 6.5, 9.8, .4, 6), lamp(20, 0.5, 10.8, .4, 6)); h.fixtures.push([20, H, 10.8]);
   h.signs.push(chSign(18, "SKYLIGHT", 7, 4.6));
   den(h, { W: 12, side: 1, x: 9.5, two: 1, scr: ["SHE PUT THE WINDOW IN THE FLOOR.", "I PUT MINE IN THE WALL.  - O."],      // v7.6: the far wall, away from the beam
     line: "The light is out there. The test is out there. You are, regrettably, in here." });
   return Object.assign(h, { num: 18, name: "Skylight", track: 1, say: {
-    intro: ["The receiver is in the roof of that tunnel. The laser is over there. They have never met. You are going to introduce them.", "The door also wants the crate on its plate. The plate is through the tunnel."],
-    hint: ["Most people do this room twice. The first time, they light the receiver and then remember the crate. You are welcome to join them."], hint2: ["Fetch the crate before you aim the light. Otherwise you will be fetching it through the same portal twice."],
-    done: ["You sent light up through the floor, and you thought of the crate first. I had a speech prepared about doing things in order. I will save it."] } });
+    intro: ["The receiver is in the roof of that tunnel. The laser is over there. They have never met. You are going to introduce them.", "The door also wants the crate on its plate. The plate is at the bottom of a hole. I did not dig the hole. I approved it."],
+    hint: ["Everyone who lights the tunnel first finds out how much a tunnel full of laser is worth as a tunnel."], hint2: ["The hole has one panel. Whatever comes out of the other end decides where you come out. Pick the other end before you go down."],
+    done: ["You sent light up through the floor, and you thought of everything else first. I had a speech prepared about doing things in order. I will save it."] } });
 }
 function level18() {
-  // v6.2 Field Trip: the crate's panel can only be seen from past the field. Set the portals from over there, shooting back through the field,
-  // then put the crate on the plate and find your own way up to the exit ledge
-  const L = 32, W = 12, H = 7, h = hall({ L, W, H, zc: 6, ey: 2.6, ledge: 4 }); darkAll(h);
+  // v6.2 Field Trip. v8.57 (Batch 2, Batch J step 3 rework): the crate is wanted on both sides of the field. The button on this side lifts, for good, the
+  // lid off a button on the far side, right beside where the crate started. The crate comes over by portal (dropped through the far floor, out of the back
+  // wall); you come back through the field, and your portals do not. Then the field itself is the crate's way home: walk it into the field on purpose.
+  // The exit is off the ledge now, in the side wall past the field (todo 4: you no longer have to follow the crate through a portal at all)
+  const L = 32, W = 12, H = 7, h = hall({ L, W, H, zc: 6, exit: { wall: "z0", at: 30.3 } }); darkAll(h);
   h.fields = [{ min: [15.85, 0, 0], max: [16.15, H, W] }];
-  h.boxes.push(bx(22, 0, 7.5, 23.2, H, 10.5, "dark")); whiteOn(h, bx(23.2, 0, 7.6, 23.3, 3.2, 10.4));         // a pillar, white only on its far side
+  h.boxes.push(bx(22, 0, 7.5, 23.2, H, 10.5, "dark"));                                                         // a pillar
   whiteOn(h, bx(0, 0, 7, 0.1, 3.4, 11));                                                                     // the back wall, this side
-  whiteOn(h, bx(28.5, 2.7, 0, 31.5, 5.6, 0.1));                                                              // over the exit ledge
-  h.cubes = [[26.5, 0.35, 9]]; h.plates = [{ pos: [5, 0, 3], door: "d1" }]; h.doors = [exitDoor(L, 6, "d1", 1, 2.6)]; h.par = [100, 4];
+  whiteOn(h, bx(21.6, 0, 1.4, 24.4, 0.1, 4.2));                                                              // the far floor, by where the crate starts
+  whiteOn(h, bx(8, 0, 0, 12, 3.4, 0.1));                                                                     // spare: this side, low on the near wall
+  h.cubes = [[26.6, 0.35, 3.4]];
+  h.plates = [{ pos: [5, 0, 3], door: "lid" }, { pos: [27.4, 0, 5.4], door: "d1" }];
+  h.doors = [sideDoor(h, "d1"), { id: "lid", hide: true, latch: true, min: [26.5, 0, 4.5], max: [28.3, 0.9, 6.3], rise: 2.6, need: 1 }];      // the far button's lid: lifted for good by the near button
+  h.par = [130, 4];
   h.signs.push(chSign(19, "FIELD TRIP", 4.6));
-  for (const sg of h.signs) if (sg.kind === "exit") sg.pos = [sg.pos[0] - 0.02, sg.pos[1], sg.pos[2]];
-  // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
-  return Object.assign(h, { badge: [31.3, 5.5, 11.3], num: 19, name: "Field Trip", track: 2, say: {
-    intro: ["The field runs wall to wall. You can walk through it. The crate cannot. Your portals will not survive it either.", "The crate is on the far side. The plate is on this side. The door is on a ledge. You see the difficulty. You see most of it."],
-    hint: ["You have been staring at this side of the room for some time. The other side has walls too. Some of them face the other way."], hint2: ["The crate's panel faces away from you. That portal can only be set from the other side of the field."],
-    done: ["The crate went through a wall without touching the field. That is called thinking with doors. I did not invent the phrase. I would have done better."] } });
+  return Object.assign(h, { badge: [31.3, 1, 11.3], num: 19, name: "Field Trip", track: 2, say: {
+    intro: ["The field runs wall to wall. You can walk through it. The crate cannot. Your portals will not survive it either.", "Two buttons, one crate. The crate is over there. The first button is over here. I have every confidence in the second."],
+    hint: ["The button on this side lifts a lid on that side. The crate has to make the trip both ways. Only one of the ways is difficult."], hint2: ["The field does not destroy crates. It sends them home."],
+    done: ["The crate went there, came back, and went there again. That is called a field trip. I did not invent the phrase. I would have done better."] } });
 }
 function level19() {
   // v6.4 Gauntlet (act exam): a wall of light, then a terrace three metres up with a sentry on the spot where the pad lands, then a canyon with two
@@ -2335,14 +2385,18 @@ function level25() {
 function level26() {
   // v6.2 Borrowed Cover: the disgraced sentry is shut in a cell (portal in through the window). Carry it down the watched
   // corridor as a shield, then it is the weight the door wants, on the plate behind the far sentry.
-  const L = 34, W = 12, H = 7, h = hall({ L, W, H, zc: 3.5 }); darkAll(h);
+  const L = 34, W = 12, H = 7, h = hall({ L, W, H, zc: 3.5, exit: { wall: "z0", at: 31.4 } }); darkAll(h);      // v8.57: the way out is in the side wall by the button
   const B = h.boxes;
   B.push(bx(17, 0, 5, L, H, W, "dark"), bx(12, 0, 5, 17, H, 7, "dark"));                                    // past the start room: one corridor, and the cell
   B.push(bx(12, 0, 7, 12.6, 1.1, W, "dark"), bx(12, 2.3, 7, 12.6, H, W, "dark"), bx(12, 1.1, 7, 12.6, 2.3, 8.6, "dark"), bx(12, 1.1, 10.4, 12.6, 2.3, W, "dark"));   // the cell wall, with a window
   whiteOn(h, bx(0, 0, 3, 0.1, 3.4, 9)); whiteOn(h, bx(2, 0, W - 0.1, 9, 3.4, W));                           // the start room: two white panels
   whiteOn(h, bx(16.9, 0, 8.3, 17, 3.6, 10.7));                                                               // the cell: one, on the far wall
-  h.sentries = [{ pos: [30, 0, 3.5], yaw: Math.PI / 2, range: 22, dmg: 20, acc: 0.85 }, { pos: [14.4, 0, 9.6], yaw: Math.PI, range: 6, jam: 1.2 }];
-  h.plates = [{ pos: [32.2, 0, 0.9], door: "d1" }]; h.doors = [exitDoor(L, 3.5)];
+  h.sentries = [{ pos: [30, 0, 2.6], yaw: Math.PI / 2, range: 22, dmg: 20, acc: 0.85, jam: 3 }, { pos: [14.4, 0, 9.6], yaw: Math.PI, range: 12, jam: 1.2 },
+    { pos: [28, 0, 6.2], yaw: 0, range: 8, cone: 30, dmg: 20, acc: 0.9, bolt: true, jam: 1.5 }];      // v8.57 (Batch 2, Batch J step 3 rework): a third, bolted in a niche by the button, looking across the corridor. No shield angle covers you from both
+  carveBoxes(B, { min: [27.1, 0, 5], max: [31.2, 2.6, 6.8] });                                             // its niche, open along the corridor
+  whiteOn(h, bx(31.1, 0, 5.05, 31.2, 2.6, 6.75));                                                            // the niche's end, beside and behind it: the one white thing past the cell, seen only at a slant down the corridor
+  { const lm = lamp(29.4, 2.3, 6.3, .4, 4); lm.bare = true; h.lamps.push(lm); }
+  h.plates = [{ pos: [32.6, 0, 3.2], door: "d1" }]; h.doors = [sideDoor(h, "d1")];
   for (const l of h.lamps) if (l.x > 12 && l.z === W / 2) l.z = 2.5; for (const f of h.fixtures) if (f[0] > 12 && f[2] === W / 2) f[2] = 2.5;
   h.lamps.push(lamp(14.8, H - .3, 9.5, .45, 7)); h.fixtures.push([14.8, H, 9.5]);
   office(h, 2, 8, 4.3, 6.2, 0); h.par = [90, 2];
@@ -2350,27 +2404,28 @@ function level26() {
     scrawl("SHE COUNTS THE CORRIDOR.", "SHE NEVER COUNTS THE CHAMBERS.  - O.", [10.2, 1.3, 12], [0, 0, -1], 3.4, 1));
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, { badge: [16.4, 3.4, 9.5], num: 16, name: "Borrowed Cover", track: 1, say: {
-    intro: ["The corridor ahead is watched. Twenty metres of it. I counted, and so will the sentry at the far end.", "There is a second sentry in a cell over there, facing the wall. It is in disgrace."],
-    hint: ["You keep walking down that corridor as if the sentry might change its mind. It will not. It has no mind. It has a colleague, though, and you know where that one is."], hint2: ["A sleeping sentry blocks the view of a waking one. The cell has a window, and a white panel behind it."],
-    done: ["It never saw you. It will file a report saying a colleague walked up to it and sat down on the button. Nobody will read it. Nobody reads any of them."] } });
+    intro: ["The corridor ahead is watched. Twenty metres of it. I counted, and so will the sentry at the far end.", "There is another one by the button, in a corner. It is new. It has not yet learned to look away."],
+    hint: ["The far one looks down the corridor. The new one looks across it. Nothing you can carry hides you from both at once."], hint2: ["Sentries only shoot each other through portals. They wake up facing whichever way you put them down."],
+    done: ["It never saw you. It will file a report saying a colleague shot the new one and then sat down on the button. Nobody will read it. Nobody reads any of them."] } });
 }
 function level27() {
   // v6.2 Friendly Fire: show each sentry the other through the two pillars. What is left of them is the weight, and the plate is up on the exit ledge
-  const L = 30, W = 14, H = 7, h = hall({ L, W, H, zc: 7, ey: 2.6, ledge: 6 }); darkAll(h);
+  const L = 30, W = 14, H = 7, h = hall({ L, W, H, zc: 7, ey: 2.6, ledge: 6, exit: { wall: "z0", at: 27, y: 2.6 } }); darkAll(h);      // v8.57: the way out is in the side wall off the ledge
   h.boxes.push(bx(15, 0, 1.8, 16, 3.2, 4.2, "dark"), bx(15, 0, 9.8, 16, 3.2, 12.2, "dark"));                  // a pillar in front of each sentry
   whiteOn(h, bx(16, 0, 1.9, 16.1, 3.2, 4.1)); whiteOn(h, bx(16, 0, 9.9, 16.1, 3.2, 12.1));                   // white on the side they stare at
   h.boxes.push(bx(18.2, 0, 4, 19.2, H, 10, "dark"));                                                         // the wall you hide behind
-  whiteOn(h, bx(25.4, 2.7, 0, 29, 5.6, 0.1));                                                                // and one panel over the exit ledge
-  h.sentries = [{ pos: [21, 0, 3], yaw: Math.PI / 2, range: 9, bolt: true }, { pos: [21, 0, 11], yaw: Math.PI / 2, range: 9, bolt: true }];   // bolted: nobody walks off with a live one
-  h.plates = [{ pos: [24.9, 2.6, 7.8], door: "d1" }]; h.doors = [exitDoor(L, 7, "d1", 1, 2.6)]; h.par = [100, 3];
+  whiteOn(h, bx(25.4, 3.6, W - 0.1, 29, 6.4, W));                                                            // and one panel over the exit ledge (v8.57: moved to the far wall, high, where you can see it over the pillars from the safe side)
+  h.sentries = [{ pos: [21, 0, 3], yaw: Math.PI / 2, range: 13, bolt: true, still: true, rest: true }, { pos: [21, 0, 11], yaw: Math.PI / 2, range: 13, bolt: true, still: true, rest: true },   // bolted: nobody walks off with a live one. v8.57: they stare at their pillars (no sweep), so a pair always finishes each other together
+    { pos: [27.6, 2.6, 7], yaw: Math.PI / 2, range: 9.5, bolt: true }];      // v8.57 (Batch 2, Batch J step 3 rework): a third, bolted on the exit ledge over the button. Shoot the floor two at each other first and this one is left, with nobody to show it anything
+  h.plates = [{ pos: [24.9, 2.6, 7.8], door: "d1" }]; h.doors = [sideDoor(h, "d1")]; h.par = [120, 7];
   office(h, 4, 10, 4.3, 6.2, 14);
   h.signs.push(chSign(17, "FRIENDLY FIRE", 4.6, 5));
   for (const sg of h.signs) if (sg.kind === "exit") sg.pos = [sg.pos[0] - 0.02, sg.pos[1], sg.pos[2]];
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, { num: 17, name: "Friendly Fire", track: 2, say: {
-    intro: ["Two sentries, one lane each, and a wall in the middle for you to cower behind. I had the wall put in specially.", "They are bolted to the floor, so do not get ideas. The button is up on the ledge with the door. It wants something heavy."],
-    hint: ["Those two have stared at those pillars every day for years. They have never once wondered what is on the other side. Neither, it seems, have you."], hint2: ["Each of them would shoot the other on sight. All they lack is a view. You have the portals."],
-    done: ["They shot each other, and you used one of them as a doorstop. I would report it, but that department was closed. Most of them were."] } });
+    intro: ["Three sentries, and a wall in the middle for you to cower behind. I had the wall put in specially.", "They are bolted down, so do not get ideas. The button is up on the ledge with the door, and with the third one, which I promoted. The button wants something heavy."],
+    hint: ["Those two have stared at those pillars every day for years. They have never once wondered what is on the other side. Neither, it seems, have you."], hint2: ["A sentry that has been shot cannot do you any more favours. Ask for the big favour first."],
+    done: ["Three of them, and you never fired a shot. I would report it, but that department was closed. Most of them were."] } });
 }
 function level28() {
   // v6.1 Upside: the crate is in a pen with no door. The panel turns its gravity round, and the only white above it is one ceiling panel
@@ -2962,16 +3017,17 @@ const whiteOn = (h, b) => { h.boxes.push(b); return b; };                  // a 
 function level57() {
   // v6.2 Dead Drop (new): the field runs wall to wall, and the plate is past it. The crate can't go through the field, so it falls up into a ceiling
   // portal on this side, comes out of a ceiling portal over the plate, and falls up and down between them until you turn gravity back at the right moment
-  const L = 28, W = 12, H = 9, h = hall({ L, W, H, zc: 6 }); darkAll(h);
+  const L = 28, W = 12, H = 10.5, h = hall({ L, W, H, zc: 6 }); darkAll(h);                   // v8.57: 1.5 m taller, so the crate bobs longer each side (about 2.9 s, from 2.7)
   h.fields = [{ min: [14, 0, 0], max: [14.3, H, W] }];
   whiteOn(h, bx(8, H - 0.1, 3, 10.6, H, 6)); whiteOn(h, bx(19, H - 0.1, 4.4, 21.6, H, 7.6));                // one ceiling panel each side of the field
+  whiteOn(h, bx(23.6, H - 0.1, 0.6, 26.2, H, 3.8));                                                          // v8.57 (Batch 2, Batch J step 3 choice pass): and a second past it, over nothing useful. One of the two is the wrong one
   h.gravs = [{ pad: [3, 0, 2], min: [0.5, 0, 0.5], max: [27, H, 11.5] }];
   h.cubes = [[5, 0.35, 9]]; h.plates = [{ pos: [20.3, 0, 6], door: "d1" }]; h.doors = [exitDoor(L, 6)]; h.par = [90, 2];
   office(h, 20, 26, 4.8, 6.8, W);
   h.signs.push(chSign(22, "DEAD DROP", 6, 4.6), scrawl("WHAT GOES UP", "STAYS UP. ASK HER.  - O.", [24, 1.3, 0.001], [0, 0, 1], 3, 0.95));
   return Object.assign(h, { num: 22, name: "Dead Drop", track: 2, say: {
     intro: ["The plate is past the field. The crate is not. The crate cannot go through the field. I have explained this to the crate.", "The purple panel works for the whole room this time. I am feeling generous. It will not last."],
-    hint: ["Anything loose that falls up will go on falling up until something stops it. You know what that something is. You are holding the tool."], hint2: ["The crate can fall up into one ceiling portal and out of the other. Preferably the one past the field."],
+    hint: ["Anything loose that falls up will go on falling up until something stops it. You know what that something is. You are holding the tool."], hint2: ["A ceiling is a floor, for things that fall up. There is ceiling on both sides of the field."],
     done: ["The crate fell up, came down somewhere else, and you caught it at the right moment. That is called timing. It is rarer than you would think."] } });
 }
 function darkAll(h) { for (const b of h.boxes) darken(b); }
@@ -4202,7 +4258,8 @@ function bsTick(dt) {                                // every frame while playin
 }
 function level46() {                       // Mirror Test: show the bolted sentry the back of its own head
   const L = 30, W = 12, H = 7, h = hall({ L, W, H, zc: 6 }); darkAll(h);
-  whiteOn(h, bx(12, 0, 0, 18, 3.4, 0.1)); whiteOn(h, bx(25, 0, W - 0.1, 29.5, 3.4, W));
+  whiteOn(h, bx(0.6, 0, 0, 29.4, 3.4, 0.1));                                                      // v8.57 (Batch 2, Batch J step 3 choice pass): both walls white from end to end, so the angle is yours to work out
+  whiteOn(h, bx(0.6, 0, W - 0.1, 23.05, 3.4, W)); whiteOn(h, bx(24.55, 0, W - 0.1, 29.4, 3.4, W)); whiteOn(h, bx(23.05, 1.3, W - 0.1, 24.55, 3.4, W));      // (round the cupboard behind it)
   h.sentries = [{ pos: [22.5, 0, 6], yaw: Math.PI / 2, range: 16, cone: 60, dmg: 15, bolt: true }];
   h.doors = [Object.assign(exitDoor(L, 6), { sentry: 0, latch: true })];                           // v8.40 (Batch J step 1): the exit has a door, and it opens only once the sentry is finished (a run past it used to get out with the sentry still working)
   h.par = [70, 2];
@@ -4211,7 +4268,7 @@ function level46() {                       // Mirror Test: show the bolted sentr
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, { badge: [29.5, 1, 11.4], num: 46, name: "Mirror Test", track: 0, say: {
     intro: ["This sentry is bolted down. I had to. The last subject kept carrying them off to quiet corners. It was undignified for everyone.", "It shoots anything it can see. I have never been able to get it to make an exception."],
-    hint: ["It has spent its whole life looking at everything except itself. Some of my best people were like that. Show it the view."], hint2: ["Give it a portal to look into, and put the other one behind it."],
+    hint: ["It has spent its whole life looking at everything except itself. Some of my best people were like that. Show it the view."], hint2: ["It sees through portals as well as you do. The one thing it has never seen is its own back."],
     done: ["It shot itself in the back. Do not tell the others. They are all the same model. They will take it personally."] } });
 }
 function level47() {
@@ -4387,7 +4444,12 @@ function level56() {
   whiteOn(h, bx(15.7, 2.5, 7, 18.3, 2.6, 9.6));                                                 // the cell's ceiling panel, over the button
   whiteOn(h, bx(4.8, 0, 4.2, 7.2, 0.1, 5.8));                                                   // the floor panel the facility holds a portal on
   h.held = [{ idx: 0, pos: [6, 0.1, 5], n: [0, 1, 0] }];
-  h.cubes = [[3, 0.35, 3]]; h.plates = [{ pos: [17, 0, 8.3], door: "d1" }]; h.doors = [exitDoor(26, 5)];
+  // v8.57 (Batch 2, Batch J step 2): the crate is up on a shelf you cannot climb, so it is fetched with a portal first. The facility's floor portal is your way up as well as its way down
+  h.boxes.push(bx(8, 0, 0, 13.6, 3.4, 3.4, "dark"), bx(13, 3.4, 0, 13.6, 7, 3.4, "dark"), bx(8, 3.4, 0, 8.4, 5, 3.4, "dark"));      // the shelf, 3.4 m: too high to jump. A pier at its far end, a low wall at its near end
+  whiteOn(h, bx(12.9, 3.5, 0.5, 13, 5.9, 2.9));                                                 // white on the pier, facing along the shelf: walk into the floor and you step out onto it
+  whiteOn(h, bx(1, 0, 0, 3.4, 2.6, 0.1));                                                       // a spare by the start: it goes nowhere you need to be
+  h.cubes = [[9.3, 3.75, 1.6]]; h.plates = [{ pos: [17, 0, 8.3], door: "d1" }]; h.doors = [exitDoor(26, 5)];
+  h.lamps.push(lamp(10.5, 6.6, 1.8, .45, 6));
   h.lamps.push(lamp(17, 2.3, 8.3, .5, 5));
   h.badge = [24.8, 0.9, 9.3];
   // v8.37 (Batch I-3a): the den that was here is cut; what it held is in a hidden corner (I3, above CHAMBERS)
@@ -4395,8 +4457,8 @@ function level56() {
   return Object.assign(h, {
     num: 5, name: "Drop Box", track: 0, par: [70, 1],
     say: {
-      intro: ["The button is in a cell. The cell has bars. You will not be going in. The cube, however, has no dignity to lose.", "I have opened a portal in the floor. Where the other end goes is your department."],
-      hint: ["The cube does not need you to come with it. It can fall perfectly well on its own."], hint2: ["The cell has a ceiling. Ceilings, in this building, are sometimes white."],
+      intro: ["The button is in a cell. The cell has bars. You will not be going in. The cube, however, has no dignity to lose.", "I have opened a portal in the floor. Where the other end goes is your department. The cube is up on that shelf, where it is safe from you."],
+      hint: ["A hole in the floor is a door, if the other end is somewhere useful. The shelf has a wall. The cell has a ceiling."], hint2: ["The cube does not need you to come with it on the way down. It can fall perfectly well on its own."],
       done: ["A cube fell through a hole and a door opened. I have seen less impressive things win awards."]
     }
   });
@@ -4499,8 +4561,8 @@ const CAM_PLAN = {
   "Delivery": "none",
   "Drop Box": [{ m: "pole", at: [16, 1.5], drop: 1.2, look: "plate" }],
   "Freefall": "none", "Lift": "none", "Special Delivery": "none",
-  "Redirect": [{ m: "corner", w: "x1", a: 1, look: "exit" }],
-  "Sentry Duty": [{ m: "overEntry", look: "start" }, { m: "lowDoor", look: "exit" }],
+  "Redirect": [{ m: "pole", at: [8, 9], drop: 1.4, look: "start" }],      // v8.57: the exit moved to the side wall this side
+  "Sentry Duty": [{ m: "overEntry", look: "start" }, { m: "corner", w: "z1", end: 1, look: "start" }],      // v8.57: the exit moved to the side wall      // v8.57: the exit moved to the side wall
   "Heavy Lifting": "none",
   "Air Mail": [{ m: "pole", at: [17, 9], drop: 1.4, look: "plate" }],
   "Reset": [{ m: "corner", w: "z0", a: 1, look: "start" }],
@@ -4513,7 +4575,7 @@ const CAM_PLAN = {
   "Two Keys": [{ m: "pillar", o: [23.4, 4.6, 5], d: [1, 0, 0], look: "start" }],       // on the booth, over the sentry's window
   "Mirror Test": [{ m: "overEntry", look: [22.5, 1, 6] }],
   "Dead Drop": [{ m: "corner", w: "z1", end: 0, look: "exit" }],
-  "Gantry": [{ m: "pole", at: [20, 11], drop: 1.6, look: "exit" }],
+  "Gantry": [{ m: "pole", at: [20, 11], drop: 1.6, look: "start" }],      // v8.57: the exit moved to the side wall
   "Long Jump": "none",
   "Rebound": [{ m: "corner", w: "x1", end: 1, look: "start" }],                  // (its den camera stays with its den until step I-3)
   "Second Wind": [{ m: "overExit", look: "start" }],
@@ -4803,7 +4865,7 @@ const I3 = {
   // 8. The den stays (Special Delivery's staff room is behind it), but its doorway has a crooked panel in it: a crate sent fast through a wall portal at the far wall knocks it in.
   // O.'s page 1 is in it now (it was in Freefall's den)
   "Special Delivery": h => {
-    h.route = [[2.6, 14, 1.7], [6.6, 14, 1.8], [6, 0, 5.5], [4, 0, 5], [9.5, 0, 6], [19, 0, 6], [26, 0, 6], [30, 0, 6]];                 // where the solver stands (for the check)
+    h.route = [[2.6, 14, 1.7], [6.6, 14, 1.8], [5, 14, 3.2], [29, 4.5, 6], [27.3, 4.5, 6], [5, 0, 6], [7.5, 0, 1.5]];                 // where the solver stands (for the check). v8.57: the reworked route
     loosePiece(h, { id: "den8-panel", kind: "panel", min: [3.25, 3.2, 12.02], max: [4.75, 5.5, 12.15], fall: [0, 0, 1], speed: 6, tilt: 0.04 });
     (h.secrets = h.secrets || []).push({ kind: "den", what: "den", id: "den8", open: { c: [4, 4.35, 12], n: [0, 0, -1], w: 1.5, h: 2.3 }, finds: ["page1", "clock"], badge: false, way: "fling", cover: "den8-panel", seen: [[4, 0, 8]] });
   }
@@ -4882,7 +4944,7 @@ const I3 = {
     denCover(h, { id: "cover18", way: "beam", seen: [[9.5, 0, 9]] });
     h.receivers.push({ pos: [12, 4.4, 10.5], n: [-1, 0, 0], w: 1.6, h: 1.6, door: "cover18" });
   },
-  "Gantry": h => { denCover(h, { id: "cover23", way: "sentry", seen: [[5.5, 0, 8]], sentry: 0 }); obsWindow(h, { w: "z0", a: 26, y: 10, lit: true, props: ["chair"] }); }, // the panel drops in when the guard does
+  "Gantry": h => { denCover(h, { id: "cover23", way: "sentry", seen: [[5.5, 0, 8]], sentry: 1 }); obsWindow(h, { w: "z0", a: 26, y: 10, lit: true, props: ["chair"] }); }, // the panel drops in when the guard does (v8.57: the lower guard, the one the crate knocks over)
   "Long Jump": h => denCover(h, { id: "cover24", way: "fling", seen: [[5, 0, 8]], ev: { min: [0.1, 16.2, 4.4], max: [3, 21.8, 7.6] } }),         // only a strip portal higher than the gantry throws you past it
   "Second Wind": h => { denCover(h, { id: "cover26", way: "pad", seen: [[5, 0, 8]], ev: { min: [24, 14.5, 0.3], max: [29, 18, 3.8] } }); obsWindow(h, { w: "z1", a: 40, y: 12, props: ["monitor", "mug"] }); }, // at the top of the pad's lob
   // ---- v8.39 Batch I-4: rooms 31 to 38. Updraft [32] has nothing at all
@@ -6712,8 +6774,9 @@ function cubesAfterStep() {
     if (!c.held && (c.kind === "cube" || c.kind === "sentry")) { const dv = Math.hypot(v.x - vx0, v.y - vy0, v.z - vz0);      // v8.41: it hit something (not a portal: that turns it without stopping it)
       if (dv > 2.4 && world.t - (c.clankT || -9) > 0.14 && c.pv && c.p.distanceToSquared(c.pv) < 0.3) { c.clankT = world.t; sndAt(c.p); sfx.clank(dv, c.kind); } }
     Loose.crate(c, sp0, vx0, vy0, vz0);              // v8.35: a fast crate knocks a loose panel in
-    if (c.kind === "cube" && !c.raft && !c.held && sp0 > 4.5) for (const sn of world.sentries) {      // a crate arriving at speed knocks a sentry over
-      if (sn.state === "off" || sn.held) continue; const sb = cubeBox(sn), m = 0.47 + sp0 / 120;      // reach one step further at speed: a fast crate has bounced off by the time it is looked at
+    const thrownBody = c.kind === "sentry" && c.state === "off" && world.lv.bodyKnock;      // v8.57: in a room that says so (Gantry), a fallen sentry sent fast through a portal knocks another over, as a crate does
+    if ((c.kind === "cube" || thrownBody) && !c.raft && !c.held && sp0 > 4.5) for (const sn of world.sentries) {      // a crate arriving at speed knocks a sentry over
+      if (sn === c || sn.state === "off" || sn.held) continue; const sb = cubeBox(sn), m = 0.47 + sp0 / 120;      // reach one step further at speed: a fast crate has bounced off by the time it is looked at
       if (c.p.x + m > sb.min[0] && c.p.x - m < sb.max[0] && c.p.y + m > sb.min[1] && c.p.y - m < sb.max[1] && c.p.z + m > sb.min[2] && c.p.z - m < sb.max[2]) tipSentry(sn, "cube", tmpA.set(vx0, 0, vz0));
     }
     if (c.kind === "cube" && !c.raft && !c.held) {          // a crate dropped or set down on top of a sentry topples it: top-heavy, and it can't see straight up
@@ -9489,7 +9552,7 @@ function makeSentry(d) {
   shadow.userData.ownMat = 1; shadow.frustumCulled = false; shadow.renderOrder = 2; levelGroup.add(shadow);
   return { kind: "sentry", group: g, inner: inn, base: new V3(...d.pos), p, v: new V3(), q, pv: p.clone(), spawn: [p.x, p.y, p.z], spawnQ: q.clone(), h: S_H, held: false, far: false,
     yaw0: d.yaw, yaw: d.yaw, eye, eyeMat, lights, mats: [mm.armor, mm.carbon, mm.steel], flaps, laser, jam, jamRing, jamFlash: 0, shadow, state: "on", wake: 0, hp: 2, seen: 0, cd: 0, burst: 0, open: 0, spray: 0, pingT: 0, sweep: Math.random() * 6,
-    dmg: d.dmg || 9, acc: d.acc, range: d.range || 40, cone: Math.cos((d.cone || 52) * Math.PI / 180), turn: d.turn || 1.15, bolt: !!d.bolt, still: !!d.still };
+    dmg: d.dmg || 9, acc: d.acc, range: d.range || 40, cone: Math.cos((d.cone || 52) * Math.PI / 180), turn: d.turn || 1.15, bolt: !!d.bolt, still: !!d.still, rest: !!d.rest };
 }
 const _se = new V3(), _sp = new V3(), _sf = new V3(), _su = new V3(), _sd = new V3(), _pc = new V3(), _ph = new V3();
 function sentryUp(s, out) { return out.set(0, 1, 0).applyQuaternion(s.q); }
@@ -9668,6 +9731,7 @@ function updateSentries(dt, time) {
         }
       }
     } else {
+      if (s.rest) s.cd = Math.max(0, s.cd - dt);      // v8.57: a `rest` sentry's cooldown runs down while it has nothing to shoot (Friendly Fire: one that has just shot the ledge sentry is ready again, so a pair still finishes each other together)
       s.seen = Math.max(0, s.seen - dt * 1.4); if (s.seen <= 0) { s.burst = 0; s.sweep += dt; s.open = Math.max(0, s.open - dt * 2.5); s.yaw += angDiff(s.yaw0 + (s.still ? 0 : Math.sin(s.sweep * 0.7) * 0.5), s.yaw) * Math.min(1, dt * 3); }      // a `still` sentry stares straight ahead instead of sweeping
     }
     s.inner.rotation.y = angDiff(s.yaw, s.yaw0);

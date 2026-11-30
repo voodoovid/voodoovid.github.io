@@ -93,7 +93,7 @@ iframe { position: fixed; left: -9999px; top: 0; width: 640px; height: 400px; bo
 <div id="tip" hidden></div>
 <script src="difficulty-bots.js"></script>
 <script>
-const VERSION = "v1.2";
+const VERSION = "v1.3";
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 $("ver").textContent = "Difficulty Check " + VERSION;
 const D = window.DIFF_BOTS, P = D.PLAN;
@@ -220,8 +220,9 @@ function curve(i) {
   if (!r.sol || r.sol.error || !r.sol.done || !p || !p.sol || p.sol.error || !p.sol.done) return { s: "", short: "NO ROBOT", sub: forced ? "" : later(i), text: "Needs solving robots for this room and the one it is compared with." };
   const a = r.sol.steps, b = p.sol.steps, fresh = P.fresh[i], ok = a >= b || (fresh && a >= b - 1);
   const vs = "Room " + prevI + (prevI !== i - 1 ? " (the room before the exam, room " + (i - 1) + ")" : "") + " took " + b + " steps; this room takes " + a + ".";
-  return { s: ok ? "pass" : forced ? "fail" : "warn", short: (a - b >= 0 ? "+" : "") + (a - b), sub: "vs room " + prevI,
-    text: vs + (ok ? (a < b ? " One fewer is allowed: this is the first room with " + fresh + "." : " It does not fall.") : " It falls" + (fresh ? " by more than the one step allowed for the first room with " + fresh : "") + "." + (forced ? "" : P.fall && P.fall[i] ? " Written reason: " + P.fall[i] : " From room 16 on, a fall needs a written reason.")) };
+  const why = P.fall && P.fall[i];      // v1.3 (v8.57): a fall the plan accepted in writing is amber in rooms 1 to 15 too ("or write each one down as an accepted fall", batchJ-plan.md section 13)
+  return { s: ok ? "pass" : forced && !why ? "fail" : "warn", short: (a - b >= 0 ? "+" : "") + (a - b), sub: "vs room " + prevI,
+    text: vs + (ok ? (a < b ? " One fewer is allowed: this is the first room with " + fresh + "." : " It does not fall.") : " It falls" + (fresh ? " by more than the one step allowed for the first room with " + fresh : "") + "." + (why ? " Written reason: " + why : forced ? " Rooms 1 to 15 may not fall without a written reason." : " From room 16 on, a fall needs a written reason.")) };
 }
 function detail(i) {
   const r = res[i]; if (!r) return;

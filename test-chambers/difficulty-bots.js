@@ -116,46 +116,62 @@
       B.walk(20, 6.4); B.aim(20, 0.2, 5); B.step(0.3); B.use('put on the button'); B.step(1); r.door = B.door();
       B.walk(23, 5); B.walk(28, 5, { time: 5 }); return B.res(r);
     },
-    "Drop Box": function (B, tc) {
-      const r = {}; B.load('Drop Box'); B.step(0.5); const c = B.world().cubes[0];
-      B.walk(17, 4); r.a = B.fire(1, 17, 2.49, 8.3);
-      B.walk(c.p.x + 1.1, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
-      B.walk(6, 3.4, { look: [6, 0, 5] }); B.aim(6, 0.1, 4.9); B.step(0.3); B.use('drop the crate into the held floor portal'); B.step(2); r.c = B.P(c); r.door = B.door();
+    "Drop Box": function (B, tc) {      // v8.57: fetch the crate off the shelf by the held floor portal, jump down with it, then drop it in
+      const r = {}; B.load('Drop Box'); B.step(0.5); const c = B.world().cubes[0], pl = B.pl();
+      B.walk(2, 8); r.a = B.fire(1, 12.95, 4.7, 1.7);
+      B.walk(3, 5); B.into(9, 5, () => pl.p.y > 3.2 && pl.ground, 0.7, 5); B.count('into the floor, out onto the shelf'); r.up = B.at();
+      B.walk(c.p.x - 1.1, c.p.z, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); r.held = !!B.held();
+      B.walk(10.5, 3.2); B.face(10.5, 6); tc.inp.fwd = 0.6; B.step(2.5, () => pl.ground && pl.p.y < 1.2); tc.inp.fwd = 0; B.step(0.5); r.down = B.at(); r.held1 = !!B.held();
+      B.walk(17, 4); r.b = B.fire(1, 17, 2.49, 8.3);
+      B.walk(6, 3.6, { look: [6, 0, 5] }); B.aim(6, 0.1, 5); B.step(0.4); B.use('drop the crate into the held floor portal'); B.step(2); r.c = B.P(c); r.door = B.door();
       B.walk(23, 5); B.walk(30, 5, { time: 5 }); return B.res(r);
     },
     "Freefall": function (B, tc) {
       const r = {}; B.load('Freefall'); B.step(0.5); const pl = B.pl();
       B.walk(5, 3.2, { r: 0.08 }); r.a = B.fire(0, 5, 0.02, 6.2); r.b = B.fire(1, 0.05, 9, 7); B.face(5, 9); tc.inp.fwd = 0.3; B.step(2, () => !pl.ground && pl.p.y < 13.9); tc.inp.fwd = 0; pl.v.set(0, pl.v.y, 1.2);
       B.step(3, () => pl.p.x > 1 && pl.v.x > 5); B.count('fall into the floor, fly across'); B.step(3); r.land = B.at();
-      B.walk(30, 6); B.walk(34, 6, { time: 5 }); return B.res(r);
+      B.walk(29, 2); B.aim(29.98, 1.4, 1.6); B.use('press the door switch'); B.step(1.5); r.door = B.door();
+      B.walk(28, 6); B.walk(34, 6, { time: 5 }); return B.res(r);
     },
-    "Lift": function (B, tc) {
+    "Lift": function (B, tc) {      // v8.57: down for the switch, back up through the roof, then fall into the floor and rise out of the block
       const r = {}; B.load('Lift'); B.step(0.5); const pl = B.pl();
-      B.walk(2.8, 4, { r: 0.08 }); r.a = B.fire(0, 4.8, 0.02, 4); r.b = B.fire(1, 8.4, 3.02, 4); B.face(9, 4); tc.inp.fwd = 0.3; B.step(2, () => !pl.ground && pl.p.y < 7.9); tc.inp.fwd = 0; pl.v.set(1.9, pl.v.y, 0);
+      B.face(6, 6); tc.inp.fwd = 0.6; B.step(3, () => pl.ground && pl.p.y < 1.2); tc.inp.fwd = 0; B.step(0.4); r.down = B.at();
+      B.walk(6.2, 6.4); B.aim(6.88, 1.4, 6.4); B.use('press the door switch'); B.step(1); r.door = B.door();
+      B.walk(6, 3); r.b = B.fire(1, 1.6, 15.98, 4);
+      B.walk(6.2, 4); B.into(3, 4, () => pl.p.y > 7.5 && pl.ground, 0.5, 6); B.count('into the floor, down out of the roof onto the pillar'); r.top = B.at();
+      B.walk(2, 4, { r: 0.1 }); r.c = B.fire(1, 8.4, 3.02, 4);
+      B.walk(2.8, 4, { r: 0.08 }); B.face(9, 4); tc.inp.fwd = 0.3; B.step(2, () => !pl.ground && pl.p.y < 7.9); tc.inp.fwd = 0; pl.v.set(1.9, pl.v.y, 0);
       B.step(3, () => pl.v.y > 5 && pl.p.y > 3); B.count('fall into the floor, rise out of the block'); pl.v.x = 1.6; B.step(2.5); r.land = B.at();
       B.walk(17, 4, { time: 5 }); return B.res(r);
     },
-    "Special Delivery": function (B, tc) {
+    "Special Delivery": function (B, tc) {      // v8.57: fall from the gantry with the crate, up out of the far floor onto the shelf; the button; home by the same far panel
       const r = {}; B.load('Special Delivery'); B.step(0.5); const pl = B.pl(), c = B.world().cubes[0];
-      B.walk(5, 3.2, { r: 0.08 }); r.a = B.fire(0, 5, 0.02, 6.2); r.b = B.fire(1, 0.05, 9, 7);
+      B.walk(5, 3.2, { r: 0.08 }); r.a = B.fire(0, 5, 0.02, 6.2); B.walk(8.6, 2.6); r.b = B.fire(1, 25.5, 0.1, 6);
       B.walk(5.4, 1.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); r.held = !!B.held();
-      B.walk(5, 3.2, { r: 0.08 }); B.face(5, 9); pl.pitch = 0; tc.inp.fwd = 0.3; B.step(2, () => !pl.ground && pl.p.y < 13.9); tc.inp.fwd = 0; pl.v.set(0, pl.v.y, 1.2);
-      B.step(3, () => pl.p.x > 1 && pl.v.x > 5); B.count('fall with the crate, fly across'); B.step(3); r.land = B.at(); r.held2 = !!B.held(); r.c = B.P(c);
-      B.walk(24.8, 6); B.aim(26, 0.2, 6); B.step(0.3); B.use('put on the button'); B.step(1); r.door = B.door();
-      r.c2 = B.P(c); B.walk(25, 8.5); B.walk(29, 8); B.walk(30, 6); r.p30 = B.at(); B.walk(36, 6, { time: 5 }); r.end = B.at(); r.doors = B.world().doors.map(d => d.id + ':' + d.t.toFixed(2) + ':' + d.box.min.map(v=>v.toFixed(1)) + '>' + d.box.max.map(v=>v.toFixed(1))); r.plates = B.world().plates.map(p => JSON.stringify(Object.keys(p))); return B.res(r);
+      B.walk(5, 3.2, { r: 0.08 });
+      B.face(5, 9); pl.pitch = 0; tc.inp.fwd = 0.3; B.step(2, () => !pl.ground && pl.p.y < 13.9); tc.inp.fwd = 0; pl.v.set(0, pl.v.y, 1.2);
+      B.step(4, () => pl.p.x > 20 && pl.v.y > 5); B.count('fall with the crate, up out of the far floor'); pl.v.x = 1.3; B.step(4, () => pl.ground); B.step(0.5); r.shelf = B.at(); r.held2 = !!B.held();
+      B.walk(28.6, 6, { look: [29.6, 4.5, 6] }); B.aim(29.6, 4.7, 6); B.step(0.3); B.use('put on the button'); B.step(1); r.door = B.door(); r.c = B.P(c);
+      B.walk(27.6, 6); B.face(20, 6); tc.inp.fwd = 0.4; B.step(3, () => !pl.ground && pl.p.y < 3.5); tc.inp.fwd = 0;
+      B.step(5, () => pl.p.x < 12 && pl.ground); B.count('step off into the far panel, home out of the near floor'); B.step(0.5); r.home = B.at();
+      B.walk(7.5, 2); B.walk(7.5, -3, { time: 5 }); return B.res(r);
     },
-    "Redirect": function (B, tc) {
+    "Redirect": function (B, tc) {      // v8.57: light the inner door, go through, feed the second receiver from past the wall (the inner door shuts), then back through the high window
       const r = {}; B.load('Redirect'); B.step(0.5); const pl = B.pl();
       B.walk(8, 6); r.a = B.fire(0, 14.95, 1.5, 2); r.b = B.fire(1, 0.05, 1.5, 10); B.step(1.5); r.d0 = B.door('d0');
-      B.walk(14, 6); B.walk(17.5, 6); B.walk(20, 8); r.c = B.fire(1, 16.05, 1.5, 10); B.step(1.5); r.d1 = B.door('d1');
-      B.walk(28, 6); B.walk(34, 6, { time: 5 }); return B.res(r);
+      B.walk(14, 6); B.walk(17.5, 6); B.walk(20, 8); r.c = B.fire(1, 16.05, 1.5, 10); B.step(1.5); r.d1 = B.door('d1'); r.d0b = B.door('d0');
+      B.walk(24, 6); r.d = B.fire(0, 23.5, 1.5, 11.95); B.walk(28.5, 9.9); r.e = B.fire(1, 0.05, 5.4, 9.9);
+      B.walk(23.5, 10.6); B.into(23.5, 14, () => pl.p.x < 10, 0.5, 4); B.count('through the far wall, out high on the back wall'); B.step(1); r.back = B.at();
+      B.walk(6, 9); B.walk(6, 15, { time: 5 }); return B.res(r);
     },
-    "Sentry Duty": function (B, tc) {
-      const r = {}; B.load('Sentry Duty'); B.step(0.5); const c = B.world().cubes[0];
-      B.walk(c.p.x - 1.1, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
-      for (const [x, z] of [[7, 11.4], [14.5, 11.4], [14.6, 4.6], [19, 4.2], [21, 2.4]]) B.walk(x, z);
-      B.walk(26, 3.2); B.aim(27, 0.2, 2.5); B.step(0.3); B.use('put on the button'); B.step(1); r.door = B.door();
-      B.walk(28.5, 6); B.walk(34, 6, { time: 5 }); r.hpMin = 0; return B.res(r);
+    "Sentry Duty": function (B, tc) {      // v8.57: out of the sentry's range the whole time. The crate in through the cage's ceiling, then you, out of the panel at its back
+      const r = {}; B.load('Sentry Duty'); B.step(0.5); const pl = B.pl(), c = B.world().cubes[0];
+      B.walk(c.p.x + 1.1, c.p.z - 0.4); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); r.held = !!B.held();
+      B.walk(3.2, 6); r.a = B.fire(1, 10.2, 2.5, 6); B.walk(2.2, 10.5); r.b = B.fire(0, 4.3, 0.1, 10.5);
+      B.walk(2.6, 10.5, { look: [4.3, 0, 10.5] }); B.aim(4.3, 0.1, 10.5); B.step(0.4); B.use('drop the crate in: it falls out of the cage ceiling'); B.step(2); r.c = B.P(c); r.door = B.door();
+      B.walk(2.5, 9.5); r.d = B.fire(1, 29.95, 1.5, 9.5);
+      B.walk(1.6, 10.5); B.into(6, 10.5, () => pl.p.x > 25, 0.5, 4); B.count('into the floor, out behind the sentry'); B.step(0.8); r.behind = B.at();
+      B.walk(25, 3); B.walk(25, -3, { time: 5 }); r.hpMin = 0; return B.res(r);
     },
     "Heavy Lifting": function (B, tc) {
       const r = {}; B.load('Heavy Lifting'); B.step(0.5); const pl = B.pl(), w = B.world(), c = w.cubes[0], S = w.sentries[0];
@@ -169,7 +185,9 @@
     },
     "Air Mail": function (B, tc) {
       const r = {}; B.load('Air Mail'); B.step(0.5); const pl = B.pl(), c = B.world().cubes[0];
-      B.walk(c.p.x - 1.1, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+      B.walk(5.5, 3.5); r.a = B.fire(0, 1.7, 0.02, 1.5); B.walk(7, 4.4); B.walk(7, 9); r.b = B.fire(1, 0.05, 1.3, 9.4);      // v8.57: the pen's floor under the crate, then the back wall: the crate drops out at your feet
+      B.step(2.5); r.c0 = B.P(c);
+      B.walk(c.p.x + 1.1, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); r.held = !!B.held();
       B.walk(3, 6, { look: [6, 1, 6] }); B.face(8, 6); tc.inp.fwd = 0.6; B.step(1.5, () => pl.p.y > 1.2); tc.inp.fwd = 0; B.count('ride the pad with the crate'); B.step(2.5); r.isl = B.at(); r.held = !!B.held();
       B.walk(20, 4.2, { look: [20, 0, 2.6] }); B.aim(20, 0.3, 2.6); B.step(0.3); B.use('drop the crate on the second pad'); B.step(3); r.c = B.P(c); r.door = B.door();
       B.walk(26, 6); B.walk(34, 6, { time: 5 }); return B.res(r);
@@ -778,11 +796,24 @@
     target: [0, 1, 2, 2, 5, 4, 4, 4, 7, 4, 5, 5, 4, 4, 5, 5, 6, 7, 7, 7, 6, 2, 6, 10, 6, 7, 6, 5, 5, 6, 8, 8, 7, 8, 7, 8, 8, 8, 10,
       6, 10, 9, 9, 10, 10, 10, 12, 17, 8, 8, 10, 9, 12, 13, 12, 1],         // v8.56: rooms 39 to 55, batchL-plan.md section 4 (counted from build notes, so a guide)
     // v8.45 (Batch J step 5): the written reason for each fall in steps from room 16 on (the Curve column shows them amber, not red)
-    fall: { 34: "Crate Seven is a timing room: its difficulty is the three-second door and the wrong way up, not the number of steps. The plan listed this fall.",
+    fall: { 5: "Delivery's count is high for room 4: its crate crosses two portal pairs, and the robot shoots four portals. Drop Box is the first room where things go through a portal without you, and its crate now has to be fetched off a shelf first (5 steps, up from 3). Raising it to 8 would bury the room's one lesson (written down in Batch 2, v8.57, as the plan allows).",
+      17: "Borrowed Cover takes ten because its sentry is carried three times. Friendly Fire is three sentries and an order that matters, in seven: the order is its difficulty, not the count (Batch 2, v8.57).",
+      20: "Field Trip's nine include one crate carried to two buttons. Two Keys is seven: its difficulty is which panel is safe, not the count (Batch 2, v8.57).",
+      21: "Mirror Test is the plan's deliberate exception: two steps, and the whole difficulty is the angle (batchJ-plan.md, sections 3 and 6).",
+      34: "Crate Seven is a timing room: its difficulty is the three-second door and the wrong way up, not the number of steps. The plan listed this fall.",
       37: "Retrieval takes one step fewer than Cold Storage, whose count includes two presses of the pump button. The plan lists both rooms at 8." },
     // v8.45 (Batch J step 5): two of the five tests cannot be measured by a robot. The room's builder writes down whether it passes each, and why.
     // A room that reaches its number of tests (4 in Act 5) is not marked red for a test it does not need
     judged: {
+      // v8.57 (Batch 2, Batch J step 3): rooms 16 to 23, written by the builder from each room's code and robots
+      16: { order: "The new sentry has to be shot before the shield goes down the corridor: no one thing you carry hides you from both.", second: "The cell's sentry is the gun that shoots the new one through the portals, then your shield against the far one, then the door's weight." },
+      17: { order: "The left sentry has to be shown the ledge sentry before the two floor sentries are shown each other. The other way round leaves the ledge one with nobody to show it anything.", second: "The left pillar's panel is the left sentry's window twice, then your way up to the ledge with a body in your arms." },
+      18: { order: "The light has to come last: lit, it stands across the tunnel and shuts off the pit. The far end of the pair has to be where you mean to come out before you go down.", second: "One pair of portals fetches the crate off the shelf, gets you out of the pit, and carries the light." },
+      19: { order: "The crate goes on this side's button first: only then is the far button's lid off.", second: "The field that stops the crate is also its way home, and home is beside the far button. One crate weighs both buttons." },
+      20: { order: "The crate goes in the niche first. With the sentry blind, the second crate and the lane plate are safe; lane plate first, and you walk back in full view.", second: "The first crate is the sentry's blindfold and one of the door's two weights." },
+      21: { order: null, second: "The sentry is the problem and the weapon: it is shown its own back." },
+      22: { order: "The crate has to be under the near panel before gravity turns, and gravity turns back only while it is past the field.", second: "The gravity panel sends the crate up and brings it down; a ceiling is a floor for the crate on the way up." },
+      23: { order: "The lower guard has to fall before the patch takes a portal, and the far guard before you take the fall yourself.", second: "The crate knocks the lower guard over; the lower guard is then the second thing thrown, then a weight. The floor patch starts every throw, and your own." },
       31: { order: "Taking the crate first puts the light out. The blue end has to move to the second light before the crate leaves its plate.", second: "The crate is the light's meter and then the door's weight. The walkway to the pier is carried by the first light and then by the second." },
       32: { order: null, second: "The stream carries the crate into the cell, then carries you up to the window to look, then carries you out of the ledge floor." },
       33: { order: "The first board you prime decides which boards can be reached next. The low slab, the nearest, leads nowhere.", second: "The portal under the nozzle feeds the paint and then is your own way across. The block takes one portal over the pocket and another over the ledge." },
@@ -812,6 +843,147 @@
     // from Chamber 17 (room 39), every room must pass all five tests (batchL-plan.md, section 3.1)
     minTests: i => i < 16 ? 0 : i < 31 ? 3 : i < 39 ? 4 : 5
   };
+  /* ---------- v8.57 (Batch 2 = Batch J steps 2 and 3): robots for the rooms of Act 3 (16 to 23), as each was built. Solving robots go in `solve`,
+     obvious-plan robots in `first`. ---------- */
+  {
+  const S = solve, F = first;
+  S["Two Keys"] = function (B, tc) {
+    const r = {}; B.load('Two Keys'); B.step(0.5); const pl = B.pl(), w = B.world(), [c1, c2] = w.cubes;
+    B.walk(4, 5); r.a = B.fire(0, 0.05, 1.5, 5); r.b = B.fire(1, 22.2, 1.4, 2.65);
+    B.walk(c1.p.x, c1.p.z + 1.1); B.aim(c1.p.x, c1.p.y, c1.p.z); B.use('grab the first crate'); r.h1 = !!B.held();
+    B.walk(1.4, 5); B.into(-2, 5, () => pl.p.x > 15, 0.5, 4); B.count('into the back wall, out of the safe panel by the booth'); B.step(0.6); r.out = B.at();
+    B.walk(23.4, 5, { look: [25, 1, 5] }); B.aim(25, 1.0, 5); B.step(0.3); B.use('put it on the plate in the niche'); B.step(1.2); r.c1 = B.P(c1);
+    B.walk(24.2, 6.9); B.walk(26.6, 8.4); B.aim(c2.p.x, c2.p.y, c2.p.z); B.use('grab the second crate'); r.h2 = !!B.held();
+    B.walk(24.2, 6.9); B.walk(12, 5); B.aim(10.5, 0.2, 5); B.step(0.3); B.use('put it on the lane plate'); B.step(1); r.door = B.door();
+    B.walk(24.2, 3.1); B.walk(27, 1.5); B.walk(34, 1.5, { time: 5 }); r.hp = Math.round(pl.hp); return B.res(r);
+  };
+  F["Two Keys"] = { what: "Shoot the lane panel nearest the booth and come up out of it, into the lane. It is inside the sentry's view. (A death by sentry, which the plan allows; you start again with everything where it was.)", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Two Keys'); B.step(0.5); const pl = B.pl();
+    B.walk(4, 5); B.fire(0, 0.05, 1.5, 5); B.fire(1, 18, 0.1, 5); B.walk(1.4, 5); B.into(-2, 5, () => pl.p.x > 12, 0.5, 4); r.at = B.at();
+    for (let i = 0; i < 40 && tc.state === 'play'; i++) B.step(0.1);
+    r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = r.died; B.step(3); r.recovered = B.state() === 'play' && pl.p.x < 8; return B.res(r);
+  } };
+  S["Friendly Fire"] = function (B, tc) {      // v8.57: the left one sees the ledge one first (pillar and ledge panel), then the two floor ones see each other; a body up through the pillar to the button
+    const r = {}; B.load('Friendly Fire'); B.step(0.5); const pl = B.pl(), w = B.world(), [S1, S2, S3] = w.sentries;
+    B.walk(3, 9.5); r.a = B.fire(1, 27.2, 5, 13.95); B.walk(17, 7); r.b = B.fire(0, 16.05, 1.5, 3);
+    B.step(10, () => S3.state !== 'on'); B.step(1); r.S3 = S3.state;
+    r.c = B.fire(1, 16.05, 1.5, 11); B.step(10, () => S1.state !== 'on' && S2.state !== 'on'); B.step(1.5); r.S = [S1.state, S2.state];
+    B.walk(19.7, 2.4); B.walk(S1.p.x - 1.0, S1.p.z - 0.5, { look: S1 }); B.aim(S1.p.x, S1.p.y + 0.3, S1.p.z); B.use('pick up what is left of one'); r.held = !!B.held();
+    B.walk(21, 7); r.d = B.fire(1, 27.2, 5, 13.95);
+    B.walk(17.6, 3, { look: [10, 1, 3] }); B.into(14, 3, () => pl.p.y > 2.4 && pl.p.x > 22, 0.5, 4); B.count('into the pillar, out onto the ledge'); B.step(0.8); r.up = B.at(); r.held2 = !!B.held();
+    B.walk(25.6, 6.8, { look: [24.9, 2.6, 7.8] }); B.aim(24.9, 2.8, 7.8); B.step(0.3); B.use('put it on the button'); B.step(1); r.door = B.door();
+    B.walk(27, 1.6); B.walk(27, -5, { time: 5 }); return B.res(r);
+  };
+  F["Friendly Fire"] = { what: "Show the two floor sentries each other first (both pillars). Both go down, and the one on the ledge is left with nobody to show it anything: going up to the button gets you shot. (A death by sentry, which the plan allows; you start again with everything where it was.)", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Friendly Fire'); B.step(0.5); const pl = B.pl(), w = B.world(), [S1, S2, S3] = w.sentries;
+    B.walk(17, 7); B.fire(0, 16.05, 1.5, 3); B.fire(1, 16.05, 1.5, 11); B.step(10, () => S1.state !== 'on' && S2.state !== 'on'); B.step(1.5);
+    B.walk(17.5, 3); B.walk(20, 2); B.fire(1, 27.2, 5, 13.95); B.walk(S1.p.x - 1.0, S1.p.z - 0.5, { look: S1 }); B.aim(S1.p.x, S1.p.y + 0.3, S1.p.z); B.use('pick up a body');
+    B.walk(17.6, 3, { look: [10, 1, 3] }); B.into(14, 3, () => pl.p.y > 2.4 && pl.p.x > 22, 0.5, 4); B.walk(25.6, 6.8, { look: [24.9, 2.6, 7.8], time: 4 });
+    for (let i = 0; i < 50 && tc.state === 'play'; i++) B.step(0.1);
+    r.S3 = S3.state; r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = r.died; B.step(3); r.recovered = B.state() === 'play' && pl.p.x < 8; return B.res(r);
+  } };
+  S["Borrowed Cover"] = function (B, tc) {      // v8.57: the cell's sentry is fetched, set down facing a portal whose partner shows the new one, then carried down the corridor as a shield to the button
+    const r = {}; B.load('Borrowed Cover'); B.step(0.5); const pl = B.pl(), w = B.world(), [S1, S2, S3] = w.sentries;
+    B.walk(5, 9); r.a = B.fire(0, 5.5, 1.5, 11.95); B.walk(8, 9.5); r.b = B.fire(1, 16.85, 1.6, 9.5);
+    B.walk(5.5, 10.6); B.into(5.5, 14, () => pl.p.x > 13, 0.5, 4); B.count('into the wall, out in the cell'); B.step(0.6); r.inCell = B.at();
+    B.walk(S2.p.x, S2.p.z - 1.0, { look: S2 }); B.aim(S2.p.x, S2.p.y + 0.3, S2.p.z); B.use('pick it up from behind'); r.held = !!B.held();
+    B.walk(15.6, 9.5); B.into(18, 9.5, () => pl.p.x < 11, 0.5, 4); B.count('back out through the cell wall'); B.step(0.6); r.out = B.at();
+    B.walk(5, 6); r.c = B.fire(0, 0.05, 1.5, 7.5); B.walk(9, 0.3, { r: 0.05 }); r.d = B.fire(1, 31.15, 1.3, 5.9);
+    B.walk(3.4, 7.5, { look: [0, 1, 7.5] }); B.face(-3, 7.5); B.step(0.3); B.use('set it down facing the back wall'); B.step(9, () => S3.state !== 'on'); B.step(2); r.S = [S1.state, S2.state, S3.state];
+    B.walk(S2.p.x + 1.0, S2.p.z, { look: S2 }); B.aim(S2.p.x, S2.p.y + 0.3, S2.p.z); B.use('pick it up again'); r.held2 = !!B.held();
+    B.walk(12, 1.2, { look: [30, 1, 3.5] }); B.walk(28.6, 1.2, { look: [30, 1, 3.5], time: 14 }); B.walk(31.6, 1.2, { look: [33, 0.5, 1] }); B.walk(31.9, 2.1, { look: [32.6, 0, 3.2] }); B.aim(32.6, 0.3, 3.2); B.step(0.3); B.use('put it on the button'); B.step(1); r.door = B.door(); r.hp = Math.round(pl.hp);
+    B.walk(31.4, 1.4); B.walk(31.4, -5, { time: 5 }); return B.res(r);
+  };
+  F["Borrowed Cover"] = { what: "Fetch the cell's sentry and carry it down the corridor as a shield, straight to the button. The new one by the button looks across the corridor, and the shield is the wrong way round for it. (A death by sentry, which the plan allows; you start again with everything where it was.)", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Borrowed Cover'); B.step(0.5); const pl = B.pl(), w = B.world(), [S1, S2, S3] = w.sentries;
+    B.walk(5, 9); B.fire(0, 5.5, 1.5, 11.95); B.walk(8, 9.5); B.fire(1, 16.85, 1.6, 9.5); B.walk(5.5, 10.6); B.into(5.5, 14, () => pl.p.x > 13, 0.5, 4);
+    B.walk(S2.p.x, S2.p.z - 1.0, { look: S2 }); B.aim(S2.p.x, S2.p.y + 0.3, S2.p.z); B.use('take it'); B.walk(15.6, 9.5); B.into(18, 9.5, () => pl.p.x < 11, 0.5, 4);
+    B.walk(12, 1.2, { look: [30, 1, 3.5] }); B.walk(28.6, 1.2, { look: [30, 1, 3.5], time: 14 }); B.walk(31.6, 1.2, { look: [33, 0.5, 1], time: 4 }); B.walk(31.9, 2.1, { look: [32.6, 0, 3.2], time: 3 });
+    for (let i = 0; i < 30 && tc.state === 'play'; i++) B.step(0.1);
+    r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = r.died && B.state() !== 'done'; B.step(3); r.recovered = B.state() === 'play' && pl.p.x < 12; return B.res(r);
+  } };
+  S["Skylight"] = function (B, tc) {      // v8.57: the crate off its shelf (floor panel and shelf panel), down into the pit with it, out by the pit's panel, then the light last
+    const r = {}; B.load('Skylight'); B.step(0.5); const pl = B.pl(), w = B.world(), c = w.cubes[0];
+    B.walk(5, 4); r.a = B.fire(0, 5, 0.1, 8); B.walk(6.5, 5); r.b = B.fire(1, 0.05, 4.4, 9.8);
+    B.walk(5, 5.4); B.into(5, 11, () => pl.p.y > 2.6 && pl.p.x < 3.2, 0.5, 4); B.count('into the floor, out onto the shelf'); B.step(0.6); r.up = B.at();
+    B.walk(c.p.x + 0.4, c.p.z - 1.0, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); r.held = !!B.held();
+    B.walk(2.6, 7.6); B.face(8, 7.6); tc.inp.fwd = 0.6; B.step(2, () => pl.ground && pl.p.y < 1); tc.inp.fwd = 0; B.step(0.4);
+    B.walk(10, 5.2); B.walk(20, 5); B.walk(20, 9.3); B.face(20, 12); tc.inp.fwd = 0.5; B.step(2, () => pl.ground && pl.p.y < -1.5); tc.inp.fwd = 0; B.step(0.4); r.pit = B.at(); r.held2 = !!B.held();
+    B.walk(22.6, 10.8, { look: [23.5, -2.6, 10.8] }); B.aim(23.5, -2.4, 10.8); B.step(0.3); B.use('put it on the plate'); B.step(1); r.c = B.P(c);
+    B.walk(16.2, 10.2); r.d = B.fire(1, 16.2, -1.4, 11.95);
+    B.walk(16.2, 10.9); B.into(16.2, 14, () => pl.p.y > -0.5, 0.5, 4); B.count('into the pit\'s panel, up out of the floor by the shelf'); B.step(0.8); r.out = B.at();
+    B.walk(8, 3); r.e = B.fire(0, 13.95, 1.5, 3); B.walk(12, 5); B.walk(17, 5); B.walk(20, 4.6); r.f = B.fire(1, 20, 0.1, 7.6); B.step(1.5); r.lit = w.receivers.map(q => +q.lit).join(''); r.door = B.door();
+    B.walk(27, 1.6); B.walk(27, -5, { time: 5 }); return B.res(r);
+  };
+  F["Skylight"] = { what: "Light the receiver first (the pillar and the tunnel floor), then go for the crate. The beam stands across the tunnel, so the pit cannot be reached while it is lit; moving either portal for the crate puts the light out, and that part is done again.", run: function (B, tc) {
+    const r = {}; B.load('Skylight'); B.step(0.5); const pl = B.pl(), w = B.world();
+    B.walk(8, 3); B.fire(0, 13.95, 1.5, 3); B.walk(12, 5); B.walk(17, 5); B.walk(20, 4.6); B.fire(1, 20, 0.1, 7.6); B.step(1.5); r.lit = !!w.receivers[0].lit;
+    // the receiver's beam stands up the middle of the tunnel: the pit is shut off while it is lit
+    r.failed = r.lit && B.door() === 0; r.recovered = r.failed && B.state() === 'play' && B.deaths() === 0; return B.res(r);
+  } };
+  S["Field Trip"] = function (B, tc) {      // v8.57: the crate over to this side by the far floor, the near button (the far lid lifts), then the field sends it home, beside the far button
+    const r = {}; B.load('Field Trip'); B.step(0.5); const pl = B.pl(), w = B.world(), c = w.cubes[0];
+    B.walk(12, 5); B.walk(19, 2.8); r.a = B.fire(0, 23, 0.1, 2.8); B.walk(19.5, 6); r.b = B.fire(1, 0.05, 1.5, 9);
+    B.walk(c.p.x + 1.1, c.p.z, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+    B.walk(20.6, 2.8, { look: [23, 0, 2.8] }); B.aim(23, 0.1, 2.8); B.step(0.4); B.use('drop it into the far floor: out of the back wall'); B.step(2); r.c0 = B.P(c);
+    B.walk(19, 6); B.walk(8, 6); B.walk(c.p.x + 1.1, c.p.z, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab it again'); r.h = !!B.held();
+    B.walk(5, 4.6, { look: [5, 0, 3] }); B.aim(5, 0.2, 3); B.step(0.3); B.use('put it on the near button'); B.step(1.5); r.lid = B.door('lid');
+    B.walk(c.p.x + 1.1, c.p.z + 0.4, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take it off again'); r.h2 = !!B.held();
+    B.walk(12, 3); B.walk(17, 3, { time: 3 }); B.step(2.5); r.home = B.P(c); r.lid2 = B.door('lid');
+    B.walk(c.p.x - 1.1, c.p.z, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab it where it started');
+    B.walk(25.8, 5.4, { look: [27.4, 0, 5.4] }); B.aim(27.4, 0.2, 5.4); B.step(0.3); B.use('put it on the far button'); B.step(1); r.door = B.door();
+    B.walk(28.5, 2.5); B.walk(30.3, 1.5); B.walk(30.3, -5, { time: 5 }); return B.res(r);
+  };
+  F["Field Trip"] = { what: "Carry the crate through the field to the button on this side. The field takes it and sends it back where it started.", run: function (B, tc) {
+    const r = {}; B.load('Field Trip'); B.step(0.5); const c = B.world().cubes[0], c0 = B.P(c);
+    B.walk(12, 5); B.walk(20, 3); B.walk(c.p.x - 1.1, c.p.z, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); B.walk(18, 3); B.walk(10, 3, { time: 4 }); B.step(2.5);
+    r.failed = !B.held() && B.door('lid') === 0; r.c = B.P(c); r.recovered = r.failed && Math.hypot(c.p.x - c0[0], c.p.z - c0[2]) < 1.5 && B.state() === 'play'; return B.res(r);
+  } };
+  S["Gantry"] = function (B, tc) {      // v8.57: drop the crate on the lower guard; down, pick up its body, up through the roof, throw it at the far guard; then the fall yourself; both bodies on the buttons
+    const r = {}; B.load('Gantry'); B.step(0.5); const pl = B.pl(), w = B.world(), c = w.cubes[0], [S2, S1] = w.sentries;
+    B.walk(5.4, 1.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+    B.walk(S1.p.x, 2.9, { r: 0.08 }); B.aim(S1.p.x, 1, S1.p.z + 0.2); B.step(0.3); B.use('drop it on the guard below'); B.step(3, () => S1.state !== 'on'); B.step(1.5); r.S1 = S1.state;
+    B.walk(1.6, 3.2); B.face(1.6, 6); tc.inp.fwd = 0.5; B.step(3, () => pl.ground && pl.p.y < 1.2); tc.inp.fwd = 0; B.step(0.5); r.down = B.at();
+    B.walk(S1.p.x + 1.1, S1.p.z + 0.3, { look: S1 }); B.aim(S1.p.x, S1.p.y + 0.2, S1.p.z); B.use('pick up the fallen guard'); r.held = !!B.held();
+    B.walk(5, 9); r.a = B.fire(0, 5, 0.1, 4.9);
+    B.walk(5, 11.4); r.b = B.fire(1, 4.75, 16.98, 3);
+    B.walk(5, 8.2); B.into(5, 3, () => pl.p.y > 12.5 && pl.ground, 0.5, 5); B.count('into the floor, down out of the roof onto the gantry'); B.step(0.5); r.top = B.at(); r.held2 = !!B.held();
+    B.walk(5, 3.3, { r: 0.08 }); r.c = B.fire(1, 0.05, 9.6, 4.6);
+    B.walk(5, 3.25, { r: 0.05 }); B.face(5, 9); B.step(0.3); B.use('let it go over the edge: into the floor, out of the back wall, across'); B.step(4, () => S2.state !== 'on'); B.step(1); r.S2 = S2.state;
+    B.walk(5, 3.2, { r: 0.08 }); B.face(5, 9); pl.pitch = 0; tc.inp.fwd = 0.3; B.step(2, () => !pl.ground && pl.p.y < 13.9); tc.inp.fwd = 0; pl.v.set(0, pl.v.y, 0.6);
+    B.step(3, () => pl.p.x > 1 && pl.v.x > 5); B.count('fall into the floor, fly across'); B.step(3); r.land = B.at();
+    const toPlate = (S, pz, label) => { B.walk(S.p.x + 1.1, S.p.z, { look: S }); B.aim(S.p.x, S.p.y + 0.2, S.p.z); B.use('pick up ' + label); const ok = !!B.held();
+      B.walk(pz[0] - 1.3, pz[1], { look: [pz[0], 0, pz[1]] }); B.aim(pz[0], 0.2, pz[1]); B.step(0.3); B.use('put ' + label + ' on a button'); B.step(1); return ok; };
+    r.bodies = [B.P(S1), B.P(S2)]; r.h1 = toPlate(S2, [23, 7.5], 'the far guard'); r.h2 = toPlate(S1, [24, 2.2], 'the thrown guard'); r.door = B.door();
+    B.walk(22.4, 4.8); B.walk(28.4, 3.4); B.walk(28.4, -5, { time: 5 }); return B.res(r);
+  };
+  F["Gantry"] = { what: "Freefall's way: the floor under the gantry and the back wall, then the fall. The guard on the lower floor stands on the patch, and while it is up the patch takes no portal.", run: function (B, tc) {
+    const r = {}; B.load('Gantry'); B.step(0.5); const w = B.world(), S1 = w.sentries[1];
+    B.walk(5, 3.3, { r: 0.08 }); B.fire(1, 0.05, 9.6, 4.6); r.floor = B.fire(0, 5, 0.1, 4.9); r.S1 = S1.state;
+    r.failed = !r.floor && S1.state === 'on'; r.recovered = r.failed && B.state() === 'play' && B.deaths() === 0; return B.res(r);
+  } };
+  F["Mirror Test"] = { what: "Both portals on the walls in front of it, level with each other: it looks into one and sees the far wall out of the other. Nothing happens.", run: function (B, tc) {
+    const r = {}; B.load('Mirror Test'); B.step(0.5); const S0 = B.world().sentries[0];
+    B.fire(0, 15, 1.4, 0.05); B.fire(1, 15, 1.4, 11.95); B.step(8);
+    r.failed = S0.state === 'on'; r.recovered = r.failed && B.state() === 'play' && B.deaths() === 0; return B.res(r);
+  } };
+  S["Dead Drop"] = function (B, tc) {
+    const r = {}; B.load('Dead Drop'); B.step(0.5); const pl = B.pl(), c = B.world().cubes[0], H = 10.5;
+    B.walk(c.p.x, c.p.z - 1.1); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+    B.walk(9.3, 5.8, { look: [9.3, 0.3, 4.5] }); B.aim(9.3, 0.3, 4.5); B.step(0.3); B.use('set it down under the near ceiling panel'); B.step(1); r.c0 = B.P(c);
+    B.walk(7, 6); r.a = B.fire(0, 9.3, H - 0.02, 4.5); B.walk(12.5, 6); r.b = B.fire(1, 20.3, H - 0.02, 6);
+    B.walk(4.5, 3.5); B.walk(3, 2, { time: 2 }); B.count('step on the gravity panel: it falls up'); B.walk(5, 4);
+    B.step(8, () => c.p.x > 15 && c.p.y < 1.6); r.cAt = B.P(c);
+    B.walk(3, 2, { time: 2 }); B.count('step on it again while the crate is over the plate'); B.step(3); r.c = B.P(c); r.door = B.door();
+    B.walk(12, 9); B.walk(25, 9); B.walk(26.5, 6); B.walk(32, 6, { time: 5 }); return B.res(r);
+  };
+  F["Dead Drop"] = { what: "Carry the crate through the field to the plate. The field takes it and it is back where it started.", run: function (B, tc) {
+    const r = {}; B.load('Dead Drop'); B.step(0.5); const c = B.world().cubes[0], c0 = B.P(c);
+    B.walk(c.p.x, c.p.z - 1.1); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); B.walk(12, 6); B.walk(17, 6, { time: 4 }); B.step(2);
+    r.failed = !B.held() && B.door() === 0; r.c = B.P(c); r.recovered = r.failed && Math.hypot(c.p.x - c0[0], c.p.z - c0[2]) < 1.5 && B.state() === 'play'; return B.res(r);
+  } };
+  }
+
   const actOf = i => PLAN.acts.findIndex(a => i >= a[0] && i <= a[1]);
 
   /* ---------- measuring a room as built (all from the game's own world after B.load) ---------- */
