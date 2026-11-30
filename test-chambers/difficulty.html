@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#07090c">
 <style>
-/* Test Chambers Difficulty Check (v1.1, for game v8.45, Batch J step 5, Nov 27, 2026; v1.0 was Batch J step 1, v8.40): one row per room, 1 to 38, green and red, for the Batch J plan.
+/* Test Chambers Difficulty Check (v1.2, for game v8.56, Batch 1C = Batch L step L-1, Nov 30, 2026: every room to the last, the backstage chamber climb, sealed rooms;
+   v1.1 was v8.45, Batch J step 5; v1.0 was Batch J step 1, v8.40): one row per room, green and red, for the Batch J and Batch L plans.
    It loads the game in a hidden frame with ?diffcheck (no frame loop, no lift rides, its own saves, so nothing you have found or finished changes),
    then runs the robots in difficulty-bots.js and measures each room as the game builds it. Everything starts below the status bar. */
 :root { color-scheme: dark; --bg: #07090c; --panel: #0e1318; --line: rgba(255,255,255,.08); --ink: #eef2f5; --dim: rgba(238,242,245,.58);
@@ -92,27 +93,27 @@ iframe { position: fixed; left: -9999px; top: 0; width: 640px; height: 400px; bo
 <div id="tip" hidden></div>
 <script src="difficulty-bots.js"></script>
 <script>
-const VERSION = "v1.0";
+const VERSION = "v1.2";
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 $("ver").textContent = "Difficulty Check " + VERSION;
 const D = window.DIFF_BOTS, P = D.PLAN;
 // [id, heading, what it means (the hint on its heading)]
 const COLS = [
   ["solver", "SOLVER", "A robot finishes the room with no deaths. Shows its steps, and the plan's target after the Batch J work."],
-  ["curve", "CURVE", "No room takes fewer steps than the room before it. The first room for a new device may take one fewer; the room after an act's exam is compared with the room before the exam. Forced for rooms 1 to 15."],
+  ["curve", "CURVE", "Rooms 1 to 38: no room takes fewer steps than the room before it (the first room for a new device may take one fewer; the room after an act's exam is compared with the room before the exam; forced for rooms 1 to 15). From room 39 (Chamber 17) the Batch L rule: no chamber's average steps, and no chamber's hardest room, is lower than the chamber it is compared with."],
   ["doorway", "DOORWAY", "From the start you can see less than half of the panels and goals the robot needed. Required from room 16 on."],
   ["choices", "CHOICES", "Three or more white surfaces in view at most of the robot's stops. Required from room 16 on."],
   ["first", "FIRST PLAN", "A recorded 'obvious plan' robot fails, and can still finish without restarting. A plan may only get you killed where a sentry does it. Required from room 16 on."],
   ["shortcut", "SHORTCUT", "No way round the puzzle: the room's shortcut robots, a room that needs no portal at all, and an exit with no door in a room with sentries."],
   ["shape", "SHAPE", "In reworked rooms, the exit is not straight ahead in the far end wall."],
   ["touch", "TOUCH", "No timing window shorter than 1.5 seconds."],
-  ["secrets", "SECRETS", "The room passes the Secrets Check and the Den Check."]
+  ["secrets", "SECRETS", "The room passes the Secrets Check and the Den Check, and the robots of any sealed room in it (out on foot, no jump gets in, in by the intended way, not on the solving route)."]
 ];
 $("heads").innerHTML = "<th>ROOM</th>" + COLS.map(([id, h, t]) => '<th data-tip="' + esc(t) + '">' + h + "</th>").join("");
 const roomLabel = (tc, i) => { const R = tc.ROOM[i - 1]; return "Chamber " + (R.c + 1) + " Room " + (R.part + 1) + " [" + i + "]"; };
-const later = i => i < 16 ? "" : i <= 23 ? "Step 3" : i <= 30 ? "Step 4" : "Step 5";      // the plan's step that builds each act
+const later = i => i < 16 ? "" : i <= 23 ? "Step 3" : i <= 30 ? "Step 4" : i <= 38 ? "Step 5" : "L-1";      // the plan's step that builds each act
 const res = {};   // per room: { cells: { id: { s, short, text } }, ... }
-let frame = null, running = false;
+let frame = null, running = false, N = 38;
 function chip(st, short, sub) { return '<span class="c ' + st + '">' + esc(short) + (sub ? "<em>" + esc(sub) + "</em>" : "") + "</span>"; }
 function paint(i) {
   const r = res[i], tr = $("r" + i); if (!tr) return;
@@ -122,8 +123,8 @@ function buildRows(tc) {
   const T = $("rows"); T.innerHTML = "";
   for (let a = 0; a < P.acts.length; a++) {
     const [f, l, nm] = P.acts[a], tests = P.minTests(f);
-    const h = document.createElement("tr"); h.className = "act"; h.innerHTML = '<td colspan="' + (COLS.length + 1) + '">' + esc(nm.toUpperCase() + ", ROOMS " + f + " TO " + l + (tests ? ", AT LEAST " + tests + " OF THE FIVE TESTS" : a === 1 ? ", AT LEAST 1 OF THE FIVE TESTS" : ", TEACHING ROOMS")) + "</td>"; T.appendChild(h);
-    for (let i = f; i <= l; i++) {
+    const h = document.createElement("tr"); h.className = "act"; h.innerHTML = '<td colspan="' + (COLS.length + 1) + '">' + esc(nm.toUpperCase() + ", ROOMS " + f + " TO " + l + (tests >= 5 ? ", ALL FIVE TESTS" : tests ? ", AT LEAST " + tests + " OF THE FIVE TESTS" : a === 1 ? ", AT LEAST 1 OF THE FIVE TESTS" : ", TEACHING ROOMS")) + "</td>"; T.appendChild(h);
+    for (let i = f; i <= Math.min(l, N); i++) {
       const tr = document.createElement("tr"); tr.id = "r" + i; const k = P.change[i];
       tr.innerHTML = '<td><div class="rn">' + esc(roomLabel(tc, i)) + ' <span class="kind ' + k.split(" ")[0] + '" data-tip="The plan\'s change for this room.">' + esc(k) + "</span><small>" + esc(tc.names[i - 1]) + "</small></div></td>" +
         COLS.map(([id]) => '<td data-c="' + id + '">' + chip("", "…") + "</td>").join("");
@@ -174,7 +175,8 @@ function judge(i, name, sol, sc, m, aud, fp) {
     if (sc) (sc.hole ? holes : fine).push(sc.what);
     if (sol && !sol.error && sol.done && sol.nShots === 0 && !m.held && !sol.log.some(l => /portal|through|fall|floor|wall/i.test(l))) holes.push("The solving robot finished without using a portal at all.");
     else if (sol && !sol.error && sol.done) fine.push("The solving robot needed a portal.");
-    if (m.sentries) (m.exitDoor === "real" ? fine : holes).push(m.exitDoor === "real" ? "The exit has a door the puzzle opens (no running past the sentries)." : "The exit has no door of its own, and the room has sentries: a run past them gets out.");
+    if (m.sentries && P.noDoorOk && P.noDoorOk[i]) fine.push(P.noDoorOk[i]);
+    else if (m.sentries) (m.exitDoor === "real" ? fine : holes).push(m.exitDoor === "real" ? "The exit has a door the puzzle opens (no running past the sentries)." : "The exit has no door of its own, and the room has sentries: a run past them gets out.");
     C.shortcut = holes.length ? { s: "fail", short: "HOLE", sub: holes.length > 1 ? holes.length + " found" : "", text: holes.join(" ") + (fine.length ? " Checked and fine: " + fine.join(" ") : "") }
       : fine.length ? { s: "pass", short: "NONE FOUND", sub: fine.length + " check" + (fine.length > 1 ? "s" : ""), text: "Checked: " + fine.join(" ") } : { s: "", short: "NO ROBOT", sub: "", text: "No shortcut robot for this room, no sentries, and no solving robot yet." }; }
   // Shape
@@ -189,9 +191,29 @@ function judge(i, name, sol, sc, m, aud, fp) {
   { const sa = aud.sec && aud.sec.rows.find(r => r.i === i - 1), da = aud.den && aud.den.rows.find(r => r.i === i - 1), probs = [];
     if (sa) probs.push(...sa.bad.map(b => "Secrets: " + b)); if (da) probs.push(...(da.err ? ["Dens: " + da.err] : da.bad.map(b => "Dens: " + b)));
     C.secrets = !aud.sec ? { s: "fail", short: "ERROR", sub: "", text: aud.secErr || "The Secrets Check did not run." } : probs.length ? { s: "fail", short: probs.length + " PROBLEM" + (probs.length > 1 ? "S" : ""), sub: "", text: probs.join(" ") } : { s: "pass", short: "PASS", sub: "", text: "Passes the Secrets Check" + (aud.den ? " and the Den Check." : ".") }; }
+  if (P.walk && P.walk[i]) for (const k of ["doorway", "choices", "first", "shortcut", "shape", "touch"]) C[k] = { s: "", short: "—", sub: "a walk", text: "The Way Out is a walk to the end: there is nothing here to judge but that it finishes." };
   return C;
 }
+// v1.2: from room 39 (Chamber 17), the backstage climb is judged by chamber (batchL-plan.md, section 3.1)
+function chamberOf(i) { return window.__tcRef.ROOM[i - 1].c + 1; }
+function chamberStats(ch) {
+  const rooms = []; for (let i = 1; i <= N; i++) if (chamberOf(i) === ch && !(P.walk && P.walk[i])) rooms.push(i);
+  const st = rooms.map(i => res[i] && res[i].sol && res[i].sol.done && !res[i].sol.error ? res[i].sol.steps : null);
+  if (!rooms.length || st.some(v => v == null)) return null;
+  return { rooms, steps: st, avg: st.reduce((a, b) => a + b, 0) / st.length, max: Math.max(...st) };
+}
+function chamberCurve(i) {
+  const ch = chamberOf(i), me = chamberStats(ch); if (!me) return { s: "", short: "NO ROBOT", sub: "", text: "Needs a solving robot for every room in this chamber." };
+  const line = "Chamber " + ch + ": rooms " + me.rooms.join(", ") + " take " + me.steps.join(", ") + " steps (average " + me.avg.toFixed(1) + ", hardest " + me.max + ").";
+  if (P.walk && P.walk[i]) return { s: "", short: "—", sub: "a walk", text: "The Way Out is a walk; it is left out of its chamber's average. " + line };
+  if (ch === P.ramp2) return { s: "pass", short: "AVG " + me.avg.toFixed(1), sub: "starts the climb", text: line + " Chamber " + ch + " starts the second climb: from here every room must pass all five tests, and steps climb again chamber by chamber." };
+  const vs = P.chamberVs[ch], o = vs && chamberStats(vs); if (!o) return { s: "", short: "NO ROBOT", sub: "", text: line + " Needs the robots of the chamber it is compared with." };
+  const ok = me.avg >= o.avg - 1e-9 && me.max >= o.max, fresh = P.chamberFresh[ch];
+  return { s: ok || fresh ? "pass" : "fail", short: "AVG " + me.avg.toFixed(1), sub: "vs " + o.avg.toFixed(1) + " (ch " + vs + ")",
+    text: line + " Compared with Chamber " + vs + " (average " + o.avg.toFixed(1) + ", hardest " + o.max + ")" + (vs !== ch - 1 ? ", as the plan says (Chamber 20 is the exam and Chamber 21 teaches)" : "") + ". " + (ok ? "It does not fall." : fresh ? "It falls, which is allowed: Chamber " + ch + " teaches " + fresh + "." : "It falls: " + (me.avg < o.avg ? "the average is lower" : "") + (me.avg < o.avg && me.max < o.max ? " and " : "") + (me.max < o.max ? "the hardest room is easier" : "") + ".") };
+}
 function curve(i) {
+  if (i >= 39) return { s: "", short: "…", sub: "chamber", text: "Judged by chamber once every room in it has run." };
   const r = res[i], prevI = P.exams.includes(i - 1) && i - 2 >= 1 ? i - 2 : i - 1, p = res[prevI];
   if (i === 1) return { s: "pass", short: "FIRST", sub: "", text: "The first room." };
   const forced = i <= 15;
@@ -204,7 +226,7 @@ function curve(i) {
 function detail(i) {
   const r = res[i]; if (!r) return;
   $("popTitle").textContent = roomLabel(window.__tcRef, i) + " " + r.name;
-  let h = "<p>Plan: <b>" + esc(P.change[i]) + "</b>. " + (i < 16 ? "A teaching room." : "Must pass at least " + P.minTests(i) + " of the five tests.") + "</p>";
+  let h = "<p>Plan: <b>" + esc(P.change[i]) + "</b>. " + (P.walk && P.walk[i] ? "A walk." : i < 16 ? "A teaching room." : P.minTests(i) >= 5 ? "Must pass all five tests." : "Must pass at least " + P.minTests(i) + " of the five tests.") + "</p>";
   for (const [id, head] of COLS) { const c = r.cells[id]; if (!c) continue; h += "<h5>" + head + '</h5><p class="' + (c.s || "") + '">' + esc(c.short + (c.sub ? " (" + c.sub + ")" : "")) + "</p><p>" + esc(c.text || "") + "</p>"; }
   if (r.sol && r.sol.log) h += "<h5>THE ROBOT'S STEPS</h5><ol>" + r.sol.log.map(l => "<li>" + esc(l) + "</li>").join("") + "</ol>";
   $("popBody").innerHTML = h; $("pop").hidden = false;
@@ -222,35 +244,37 @@ function start() {
   }, 250);
 }
 function run(win) {
-  const tc = win.__tc; window.__tcRef = tc; D.install(win); buildRows(tc);
+  const tc = win.__tc; window.__tcRef = tc; N = tc.names.length; D.install(win); buildRows(tc);
   const aud = {}; $("sumText").textContent = "Running the Secrets Check and the Den Check.";
   setTimeout(() => {
     try { aud.sec = tc.secretAudit(); } catch (e) { aud.secErr = "The Secrets Check stopped: " + e; }
     try { aud.den = tc.denAudit(); } catch (e) { aud.den = null; }
+    if (aud.sec && D.sealedCheck) { $("sumText").textContent = "Running the sealed rooms' robots."; try { aud.sealed = D.sealedCheck(win, aud.sec); } catch (e) { aud.secErr = "The sealed rooms' robots stopped: " + e; } }
     let i = 1;
     const next = () => {
-      if (i > 38) return finish(tc);
-      const name = tc.names[i - 1]; $("sumText").textContent = "Room " + i + " of 38: " + name + ".";
+      if (i > N) return finish(tc, aud);
+      const name = tc.names[i - 1]; $("sumText").textContent = "Room " + i + " of " + N + ": " + name + ".";
       let sol = null, sc = null, m = null, fp = null;
       try { sol = D.runSolve(win, name); } catch (e) { sol = { error: String(e) }; }
       try { sc = D.runShortcut(win, name); } catch (e) { sc = null; }
       try { fp = D.runFirst ? D.runFirst(win, name) : null; } catch (e) { fp = null; }
       try { m = D.measure(win, name, sol && !sol.error ? sol : null); m.held = !!(tc.world.lv.held && tc.world.lv.held.length); } catch (e) { m = { white: 0, seen0: 0, stopCounts: [], windows: [], err: String(e) }; }
       res[i] = { name, sol, sc, m, fp }; res[i].cells = judge(i, name, sol, sc, m, aud, fp); res[i].cells.curve = curve(i); paint(i);
-      $("bar").firstChild.style.width = (i / 38 * 100) + "%"; i++; setTimeout(next, 20);
+      $("bar").firstChild.style.width = (i / N * 100) + "%"; i++; setTimeout(next, 20);
     };
     next();
   }, 40);
 }
-function finish(tc) {
+function finish(tc, aud0 = {}) {
+  for (let i = 39; i <= N; i++) { res[i].cells.curve = chamberCurve(i); paint(i); }      // v1.2: the chamber climb, once every room has run
   const reds = {}, early = []; for (const [id] of COLS) reds[id] = 0;
-  for (let i = 1; i <= 38; i++) for (const [id] of COLS) if (res[i].cells[id] && res[i].cells[id].s === "fail") reds[id]++;
+  for (let i = 1; i <= N; i++) for (const [id] of COLS) if (res[i].cells[id] && res[i].cells[id].s === "fail") reds[id]++;
   for (let i = 2; i <= 15; i++) if (res[i].cells.curve.s === "fail") early.push(i);
   const total = Object.values(reds).reduce((a, b) => a + b, 0);
-  $("sumHead").textContent = total ? total + " red result" + (total > 1 ? "s" : "") + " in 38 rooms" : "All green";
+  $("sumHead").textContent = total ? total + " red result" + (total > 1 ? "s" : "") + " in " + N + " rooms" : "All green";
   $("sumText").textContent = "Game " + (tc.version || "") + ". Curve: " + (early.length ? "falls at room" + (early.length > 1 ? "s " : " ") + early.join(", ") : "no falls in rooms 1 to 15") + ". " +
     COLS.filter(([id]) => reds[id]).map(([id, h]) => h.charAt(0) + h.slice(1).toLowerCase() + " " + reds[id]).join(", ") + (total ? " red." : "");
-  window.__diffcheck = { reds, early, rooms: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, { name: v.name, cells: Object.fromEntries(Object.entries(v.cells).map(([c, x]) => [c, x.s + " " + x.short])) }])) };
+  window.__diffcheck = { reds, early, sealed: aud0.sealed, rooms: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, { name: v.name, cells: Object.fromEntries(Object.entries(v.cells).map(([c, x]) => [c, x.s + " " + x.short])) }])) };
   running = false; $("bRun").disabled = false; frame.remove(); frame = null;
 }
 $("bRun").addEventListener("click", start);

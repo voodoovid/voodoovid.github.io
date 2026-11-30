@@ -709,7 +709,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.55";
+const VERSION = "v8.56";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -4166,8 +4166,9 @@ const I2 = {
     (h.items = h.items || []).push({ id: "hat", gid: "Heavy Hat:hat", kind: "pickup", look: "hat", name: "A hard hat, size HEAVY, dented", pos: [21.7, 0, -5.2] });
     bsDen(h, { old: true, finds: [[0, "card"], [0, Object.assign({ id: "page8", kind: "page" }, BS_PAGE8)]] }, 47);
     { const lm = lamp(20.35, 2.6, 0.5, .4, 4, ...WARM); lm.bare = true; h.lamps.push(lm); }
-    (h.secrets = h.secrets || []).push({ kind: "den", what: "den", id: "hut", open: { c: [21.6, 4, 0.5], n: [0, 1, 0], w: 3.0, h: 0.8 }, finds: ["page8", "hat"], badge: true, way: "fling",
-      seen: [[15, 7.0, 2.65]], tell: { min: [19.6, 0, 0], max: [23.6, 4, 1.2] } });
+    // v8.56: the hut is the first SEALED room (sealed-rooms-plan.md): meant to be seen, no door, no cover; the Secrets Check and its robots prove the rest
+    (h.secrets = h.secrets || []).push({ kind: "sealed", what: "sealed room", id: "hut", air: { min: [19.8, 0, 0], max: [23.4, 4, 1.0] }, inside: [20.3, 0, 0.5], out: [[21.2, 0.5], [23.0, 0.5, "jump"], [24.8, 0.6], [25.6, 2.4]],
+      open: { c: [21.6, 4, 0.5], n: [0, 1, 0], w: 3.0, h: 0.8 }, finds: ["page8", "hat"], badge: true, way: "fling", seen: [[15, 7.0, 2.65]] });
     h.signs.push(scrawl("THE HUT HAS NO DOOR.", "I NEVER MISSED IT.  - O.", [25.4, 1.25, 0.001], [0, 0, 1], 2.3, 0.72));
     ajar(h, "z1", 24);
   },
@@ -4662,7 +4663,37 @@ function secretAudit(only) {
     R.routeN = route.length;
     for (const S of lv.secrets || []) {
       const X = { kind: S.kind, id: S.id, what: S.what || S.kind, way: S.way || "", probs: [], finds: (S.finds || []).length };
-      if (S.kind === "seam" && S.what === "ajar") {             // a panel left ajar: a slit too narrow to enter, nothing white, nothing to take
+      if (S.kind === "sealed") {             // v8.56 (sealed-rooms-plan.md, section 4): a sealed room is MEANT to be seen. No door, no cover, no trigger, nothing white inside, too high to jump into.
+        // What the check proves here, from the level data alone; the robots in difficulty-bots.js (`sealed`) prove the rest with physics: out on foot, no way in by a walk or a jump, the room's own solve never passes through it
+        const A = S.air, inA = (p, m = 0) => p[0] > A.min[0] - m && p[0] < A.max[0] + m && p[1] > A.min[1] - m && p[1] < A.max[1] + m && p[2] > A.min[2] - m && p[2] < A.max[2] + m;
+        const hitA = (b, m = 0.03) => [0, 1, 2].every(k => b.max[k] > A.min[k] - m && b.min[k] < A.max[k] + m);
+        const look = []; for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.5, 0.9]) for (const fz of [0.15, 0.5, 0.85]) look.push([A.min[0] + (A.max[0] - A.min[0]) * fx, A.min[1] + (A.max[1] - A.min[1]) * fy + 0.05, A.min[2] + (A.max[2] - A.min[2]) * fz]);
+        const tops = [0, 2].flatMap(k => [-1, 1].map(sg => { const q = [(A.min[0] + A.max[0]) / 2, A.max[1] + 0.05, (A.min[2] + A.max[2]) / 2]; q[k] = sg > 0 ? A.max[k] + 0.12 : A.min[k] - 0.12; return q; }));      // just over the top of each wall
+        let inView = null; for (const e of route) { if (tops.concat(look).some(p => clear(e, p, 0.12))) { inView = e; break; } }
+        if (!inView) X.probs.push("sealed room: cannot be seen from the room (rule 1: it is a thing you can see)");
+        X.seenFrom = inView;
+        if (S.cover) X.probs.push("sealed room: has a cover (" + S.cover + "); rule 2 is no door, no cover, no trigger");
+        for (const d of lv.doors || []) if (d.min && hitA(d, 0)) X.probs.push("sealed room: a door (" + d.id + ") opens into it");
+        for (const b of lv.boxes) if (b.portal && hitA(b)) { X.probs.push("sealed room: a white surface inside (rule 6)"); break; }
+        // the lowest lip: for points 0.45 m outside each wall, the least height (over the floor out there) at which you can see straight in. A jump gets your feet 1.08 m up
+        let lip = 99, lipAt = null;
+        const sides = [[0, -1], [0, 1], [2, -1], [2, 1]];
+        for (const [k, sg] of sides) { const o = k === 0 ? 2 : 0;
+          for (let f = 0.1; f <= 0.901; f += 0.2) {
+            const p = [0, 0, 0]; p[k] = sg > 0 ? A.max[k] + 0.45 : A.min[k] - 0.45; p[o] = A.min[o] + (A.max[o] - A.min[o]) * f; p[1] = A.min[1] + 1.2;
+            const q = p.slice(); q[k] = sg > 0 ? A.max[k] - 0.25 : A.min[k] + 0.25;
+            if (!inAir(p) || inSolid(p) || (lv.denAir || []).some(a => p[0] > a[0] && p[0] < a[3] && p[2] > a[2] && p[2] < a[5])) continue; const fl = floorUnder(p); if (fl < -20) continue;      // (a den reached only through the sealed room is not outside it)
+            for (let y = fl + 0.4; y < A.max[1] + 1; y += 0.05) { p[1] = y; q[1] = y; if (!inSolid(p) && inAir(p) && clear(p, q, 0.02)) { const L0 = y - fl; if (L0 < lip) { lip = L0; lipAt = p.map(v => +v.toFixed(1)); } break; } }
+          } }
+        X.lip = +lip.toFixed(2); X.lipAt = lipAt;
+        if (lip < 1.6) X.probs.push("sealed room: a walk or jump gets in (lowest lip " + lip.toFixed(2) + " m over the floor at " + (lipAt || []).join(", ") + ")");
+        if (!S.inside || !S.out || !S.out.length) X.probs.push("sealed room: no robot spots (inside, out)");
+        else if (!inA([S.inside[0], S.inside[1] + 0.5, S.inside[2]])) X.probs.push("sealed room: its inside spot is not inside it");
+        const free = (S.finds || []).filter(id => { const it = (lv.items || []).find(t => t.id === id); return it && !it.need && !it.cards; });
+        if (!free.length && !(S.badge && lv.badge) && !(S.more || []).length) X.probs.push("holds nothing you can take without key cards");
+        if (S.way) (wayTally[S.way] = wayTally[S.way] || []).push(lv.name);
+        R.sealed = (R.sealed || []).concat([{ id: S.id, air: A, inside: S.inside, out: S.out, lip: X.lip }]);
+      } else if (S.kind === "seam" && S.what === "ajar") {             // a panel left ajar: a slit too narrow to enter, nothing white, nothing to take
         if (S.open.w > 0.36) X.probs.push("wide enough to walk into (" + S.open.w.toFixed(2) + " m)");
         if (lv.boxes.some(b => b.portal && S.air && [0, 1, 2].every(k => b.max[k] > S.air.min[k] - 0.02 && b.min[k] < S.air.max[k] + 0.02))) X.probs.push("adds or touches a white surface");
       } else if (S.kind === "seam") {

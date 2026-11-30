@@ -1,4 +1,5 @@
-/* Test Chambers: the Difficulty Check robots (v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three, which the page does not show: it stops at room 38).
+/* Test Chambers: the Difficulty Check robots (v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three;
+   v8.56 (Batch 1C = Batch L step L-1, Nov 30, 2026) adds solving and obvious-plan robots for rooms 39 to 55, a Prism shortcut robot, and the robots for sealed rooms).
    Used by difficulty.html, which loads the game in a hidden frame with ?diffcheck (no frame loop, no lift rides, its own saves) and
    drives it one physics step at a time. One file for the page and for the headless runs, so both run the same robots.
    - DIFF_BOTS.install(win): puts the robot's hands, B, into the game's window (walk, aim, fire, use, step...).
@@ -382,6 +383,13 @@
       B.step(10, () => S.state !== 'on'); B.walk(34, 6, { time: 4 }); r.leftAfter = B.state() === 'done';
       r.ok = r.Son && !r.leftWhileOn && r.leftAfter; return B.res(r);
     } }
+    // v8.56 (L-1): Prism. The plate just outside the inner door (18.2, 5.8) opens that door for 3 s, so the prism can be carried in with no receiver lit
+    ,"Prism": { what: "Carry the prism to the inner door with nothing lit, and step on the plate just outside it: the door opens for three seconds and you walk in with the prism. The room's order (both portals while the door is open, then lift the prism) is skipped.", run: function (B, tc) {
+      const r = {}; B.load('Prism'); B.step(1); const w = B.world(), c = w.cubes[0], pl = B.pl();
+      B.walk(3.1, 10.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the prism'); r.held = !!B.held();
+      B.walk(6, 7.2); B.walk(17.6, 5.8, { time: 10 }); B.walk(18.2, 5.8, { time: 2, r: 0.15 }); B.step(0.4); r.lit = w.receivers.map(q => +q.lit).join(''); r.d0 = B.door('d0');
+      B.walk(26, 8.6, { time: 5 }); r.at = B.at(); r.held2 = !!B.held(); r.skipped = pl.p.x > 21 && r.held2 && !w.receivers.some(q => q.lit) && B.deaths() === 0; return B.res(r);
+    } }
     ,"Walkway": { what: "Stand on the meter yourself with the crate in your hands, set the walkway, and step off towards it: the light must go out as you leave the plate.", run: function (B, tc) {
       const r = {}; B.load('Walkway'); B.step(0.5); const w = B.world(), c = w.cubes[0];
       B.walk(3.9, 8.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(3, 9, { r: 0.1 }); B.step(0.5); r.onPlate = w.plates[0].pressed;
@@ -482,15 +490,293 @@
     } }
   };
 
+
+  /* ---------- v8.56 (Batch 1C, Batch L step L-1): solving robots for rooms 39 to 55, ported from the build scripts of Batches 6 and 7 and the v8.26 redesign
+     (Project docs bot-scripts-batch6.md, bot-scripts-batch7.md, redesign-v8.26-notes.md) and re-run on v8.55. Waiting for a camera or a press, standing by the glass,
+     and walking through a timed door are not steps (the page's rule), so a few rooms count lower than their build notes. ---------- */
+  {
+  const S = solve;
+  S["Second Opinion"] = function (B, tc) {
+    const r = {}; B.load('Second Opinion'); B.step(1); const w = B.world(), [S1, S2] = w.sentries, pl = B.pl();
+    r.s1 = B.fire(0, 19, 1.2, 11.95); r.s2 = B.fire(1, 20.5, 1.2, 0.05); B.step(8, () => S1.state === 'off'); B.step(2); r.S1 = S1.state;
+    B.walk(8, 9); B.walk(14, 10.3);
+    r.s3 = B.fire(1, 32.65, 1.2, 0.05); B.step(8, () => S2.state === 'off'); B.step(2.5); r.S2 = S2.state;
+    B.walk(13, 7.2); B.aim(S1.p.x, S1.p.y, S1.p.z); B.use('take a dead sentry'); r.held = !!B.held();
+    B.walk(22, 4); B.walk(31.5, 5.5); r.s4 = B.fire(1, 31, 1.2, 11.95);
+    B.walk(19, 10.2); B.walk(19, 12.6, { time: 2, until: () => pl.p.x > 29 }); B.count('through the left panel into the bay, with the body'); B.step(0.5); r.held2 = !!B.held();
+    B.walk(31.4, 10.3); B.aim(32.75, 0.2, 10.5); B.step(0.3); B.use('sentry on the scale'); B.step(1); r.door = B.door();
+    B.walk(31, 10.8); B.walk(31, 12.6, { time: 2, until: () => pl.p.x < 25 }); B.count('back out of the bay'); B.step(0.5);
+    B.walk(22, 8); B.walk(31, 6); B.walk(39, 6, { time: 5 }); return B.res(r);
+  };
+  S["Prism"] = function (B, tc) {
+    const r = {}; B.load('Prism'); B.step(1); const w = B.world(), c = w.cubes[0];
+    B.walk(3.1, 10.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the prism'); r.held = !!B.held();
+    B.walk(3.0, 9, { look: [0, 0.9, 9] }); B.aim(0, 0.5, 9); B.step(0.4); B.use('set it down facing the receiver'); B.step(1); r.d0a = B.door('d0');
+    B.walk(4.5, 6.2); r.s1 = B.fire(0, 1.5, 1.2, 0.05); r.s2 = B.fire(1, 33.95, 1.2, 4.6); B.step(0.5);
+    B.walk(3.0, 9); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the prism again'); B.step(0.6);
+    B.walk(6, 7.2); B.walk(18.5, 6.4); B.walk(22.5, 6.4); B.walk(26, 8.6); r.inside = B.at();
+    r.s3 = B.fire(1, 20.65, 1.2, 10.8); B.step(1.2);
+    B.walk(27, 9.2, { look: [27, 0.9, 12] }); B.aim(27, 0.5, 12); B.step(0.4); B.use('set it in the beam facing the receiver'); B.step(1.2); r.door = B.door();
+    B.walk(31, 9); B.walk(38, 9, { time: 5 }); return B.res(r);
+  };
+  S["Hot Seat"] = function (B, tc) {
+    const r = {}; B.load('Hot Seat'); B.step(1); const w = B.world(), [S1, S2] = w.sentries;
+    B.walk(3, 6.5); r.s1 = B.fire(0, 8.95, 1.2, 3); r.s2 = B.fire(1, 20, 1.2, 0.05); B.step(4, () => S1.state === 'off'); B.step(1.5);
+    r.s3 = B.fire(1, 24, 1.2, 11.95); B.step(4, () => S2.state === 'off'); B.step(2.5); r.S = S1.state + S2.state;
+    B.walk(12, 6); B.walk(22.9, S2.p.z + 0.6); B.aim(S2.p.x, S2.p.y, S2.p.z); B.use('take a burned-out sentry'); r.held = !!B.held();
+    B.walk(21.5, 6); r.s4 = B.fire(1, 16, 1.2, 11.95); B.step(0.5);
+    B.walk(27, 6.5); B.walk(28.4, 9.2); B.aim(29.5, 0.3, 9.8); B.step(0.3); B.use('sentry on the plate'); B.step(1);
+    B.walk(28.5, 6); r.s5 = B.fire(1, 26, 1.2, 11.95); B.step(1.5); r.door = B.door();
+    B.walk(30.5, 6); B.walk(37, 6, { time: 5 }); return B.res(r);
+  };
+  S["Heavy Hat"] = function (B, tc) {
+    const r = {}; B.load('Heavy Hat'); B.step(1); const w = B.world(), c = w.cubes[0], [S1, S2] = w.sentries;
+    r.s1 = B.fire(0, 4.4, 0.05, 6); r.s2 = B.fire(1, 18, 9.95, 2.5);
+    B.walk(2.6, 8.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held = !!B.held();
+    B.walk(3.0, 6, { look: [4.4, 0, 6] }); B.aim(4.4, 0, 6); B.step(0.4); B.use('drop it in'); B.step(4, () => S1.state === 'off'); B.step(3); r.S1 = S1.state;
+    B.walk(2.5, 6); r.s4 = B.fire(1, 18, 9.95, 9.5); r.s3 = B.fire(0, c.p.x, 0.05, c.p.z); B.step(4, () => S2.state === 'off'); B.step(3); r.S2 = S2.state;
+    B.walk(c.p.x - 1.3, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held2 = !!B.held();
+    B.walk(23.7, 6); B.aim(25, 0.3, 6); B.step(0.3); B.use('crate on the plate'); B.step(1); r.door = B.door();
+    B.walk(25, 8); B.walk(27, 6); B.walk(35, 6, { time: 5 }); return B.res(r);
+  };
+  S["Lift Off"] = function (B, tc) {
+    const r = {}; B.load('Lift Off'); B.step(1); const w = B.world(), c = w.cubes[0], [S1, S2, S3] = w.sentries;
+    B.walk(6, 6, { r: 0.2 }); B.count('gravity panel'); B.step(3); B.walk(4, 6); B.step(0.6); B.walk(6, 6, { r: 0.2 }); B.count('gravity panel again'); B.step(3); r.S12 = S1.state + S2.state;
+    B.walk(4, 5); r.s1 = B.fire(0, 3.5, 0.05, 3); B.walk(12.6, 6); r.s2 = B.fire(1, 26, 8.95, 6);
+    B.walk(9, 7); B.walk(3.6, 8.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held = !!B.held();
+    B.walk(3.5, 5, { look: [3.5, 0, 3] }); B.aim(3.5, 0, 3); B.step(0.4); B.use('drop it in'); B.step(4, () => S3.state === 'off'); B.step(3); r.S3 = S3.state;
+    B.walk(12.6, 6); B.walk(c.p.x - 1.3, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held2 = !!B.held();
+    B.walk(27.8, 3.2); B.aim(29, 0.3, 3); B.step(0.3); B.use('crate on the plate'); B.step(1); r.door = B.door();
+    B.walk(29, 5.5); B.walk(30.5, 6); B.walk(37, 6, { time: 5 }); return B.res(r);
+  };
+  S["Live Wire"] = function (B, tc) {
+    const r = {}; B.load('Live Wire'); B.step(1); const w = B.world(), c = w.cubes[0], sk = w.sparkers[0];
+    B.walk(6, 6.5); r.s1 = B.fire(0, 5.5, 1.2, 0.05); r.s2 = B.fire(1, 31.95, 1.2, 2);
+    B.walk(4, 3.7); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held = !!B.held();
+    B.walk(5.5, 1.6); B.walk(5.5, -0.6, { time: 2, until: () => B.pl().p.x > 25 }); B.count('through the wall with the crate'); B.step(0.4); r.held2 = !!B.held();
+    B.walk(18.4, 4); B.aim(17, 0.3, 4); B.step(0.3); B.use('crate on the plate'); B.step(1);
+    B.walk(30.3, 2); B.walk(32.6, 2, { time: 2, until: () => B.pl().p.x < 10 }); B.count('back through'); B.step(0.4);
+    B.walk(6.5, 7.5); B.step(30, () => sk.live && sk.life > 17.6);
+    r.s3 = B.fire(0, 7.95, 1.2, 10.2);
+    B.step(6, () => sk.live && sk.p.x > 14);
+    B.walk(11, 6); B.walk(14.5, 6.3);
+    r.s4 = B.fire(1, 31.95, 1.2, 2); r.s5 = B.fire(0, 12.45, 1.2, 10);
+    B.step(12, () => w.sockets[0].lit); B.step(1.2); r.lit = w.sockets[0].lit;
+    B.walk(20, 7); B.walk(28, 8); B.walk(37, 8, { time: 5 }); return B.res(r);
+  };
+  S["Paperweight"] = function (B, tc) {
+    const r = {}; B.load('Paperweight'); B.step(1); const w = B.world();
+    r.s1 = B.fire(0, 23.5, 5.3, 11.95); B.step(2.5);
+    r.s2 = B.fire(1, 0.05, 4.9, 9.5); B.step(2.5);
+    const near = w.camProps.find(c => c.p.x < 10), far = w.camProps.find(c => c.p.x > 18); r.cams = w.camProps.length;
+    B.walk(near.p.x + 1.2, near.p.z - 0.4); B.aim(near.p.x, near.p.y, near.p.z); B.use('take the camera'); r.held = !!B.held();
+    B.walk(5.0, 6, { look: [6.5, 0.3, 6] }); B.aim(6.5, 0.4, 6); B.step(0.4); B.use('camera on the pad'); B.step(3);
+    B.walk(6.5, 6, { time: 3, until: () => B.pl().v.y > 3 }); B.count('ride the pad'); B.step(2.2);
+    for (const c of [near, far]) { B.walk(c.p.x - 1.1, c.p.z - 0.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take a camera'); B.walk(24.8, 8.6); B.aim(26, 0.4, 9); B.step(0.3); B.use('camera on the scale'); B.step(1); }
+    r.door = B.door(); B.walk(28, 6); B.walk(37, 6, { time: 5 }); return B.res(r);
+  };
+  S["Hall Of Mirrors"] = function (B, tc) {
+    const r = {}; B.load('Hall Of Mirrors'); B.step(1); const w = B.world(), [S1, S2] = w.sentries;
+    r.s1 = B.fire(1, 10.85, 1.2, 2); r.s2 = B.fire(0, 18, 1.2, 13.95); B.step(6, () => S1.state === 'off'); r.S1 = S1.state;
+    r.s5 = B.fire(0, 20, 8.95, 9.5); B.step(2.5); r.s6 = B.fire(1, 0.05, 5.2, 12); B.step(2.5);
+    B.walk(8, 8); B.walk(13, 12.5); r.s4 = B.fire(1, 34.8, 1.2, 0.05); r.s3 = B.fire(0, 23.8, 1.2, 13.95); B.step(8, () => S2.state === 'off'); B.step(2); r.S2 = S2.state;
+    r.cp = w.camProps.map(c => B.P(c));
+    const near = w.camProps.find(c => c.p.x < 10), far = w.camProps.find(c => c.p.x > 10);
+    for (const c of [near, far]) { if (!c) continue; B.walk(8, 7); B.walk(c.p.x + (c === near ? 1.1 : -1.1), c.p.z - 0.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take a camera'); B.walk(8, 7); B.walk(30.8, 10.6); B.aim(32, 0.4, 11); B.step(0.3); B.use('camera on the scale'); B.step(1); }
+    B.walk(8, 6); r.s7 = B.fire(1, 10.85, 1.2, 2); r.s8 = B.fire(0, 25, 1.2, 13.95); B.step(1.5); r.door = B.door();
+    B.walk(30, 7); B.walk(41, 7, { time: 6 }); return B.res(r);
+  };
+  S["Final Exam"] = function (B, tc) {
+    const r = {}; B.load('Final Exam'); B.step(1); const w = B.world(), c = w.cubes[0], S0 = w.sentries[0], pl = B.pl();
+    r.s1 = B.fire(0, 7, 5.9, 1.85); r.s2 = B.fire(1, 3, 1.2, 13.95);
+    B.walk(3.5, 9, { r: 0.2 }); B.count('gravity panel'); B.step(4, () => c.p.z > 6); B.step(3);
+    B.walk(10.8, 4.5); r.f1 = B.fire(0, 14.95, 3.5, 7); r.f2 = B.fire(1, 9.45, 8.6, 2.65);
+    B.walk(c.p.x + 0.2, c.p.z - 1.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held = !!B.held();
+    B.walk(8.1, 7, { look: [9.5, 0.3, 7] }); B.aim(9.5, 0.4, 7); B.step(0.4); B.use('crate on the pad'); B.step(4);
+    B.walk(9.5, 7, { time: 3, until: () => pl.v.y > 3 }); B.count('ride the pad, in at the hook, out of the soffit'); B.step(3, () => pl.ground && pl.p.x > 18); B.step(0.5); r.landed = B.at();
+    B.walk(22.8, 3); B.walk(22.8, 5.6); B.walk(24.5, 5.6); r.s3 = B.fire(0, 40, 9.95, 7); B.walk(23, 5.6); r.s4 = B.fire(1, 21.4, 0.05, 3.2);
+    B.walk(22.9, 5.6); B.walk(22.9, 2); B.walk(c.p.x - 1.2, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held2 = !!B.held();
+    B.walk(23.0, 3.2, { look: [21.4, 0, 3.2] }); B.aim(21.4, 0, 3.2); B.step(0.4); B.use('drop it in'); B.step(4, () => S0.state === 'off'); B.step(3); r.S = S0.state;
+    B.walk(22.8, 5.6); B.walk(25, 5.6); r.s5 = B.fire(0, 31.7, 7.9, 13.95); B.step(3);
+    B.walk(26.5, 7); B.walk(30, 7);
+    B.walk(c.p.x - 1.2, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held3 = !!B.held();
+    B.walk(33.8, 7); B.aim(35, 0.3, 7); B.step(0.3); B.use('crate on the plate'); B.step(1);
+    B.walk(36, 10); r.s6 = B.fire(0, 31.7, 7.9, 13.95); B.walk(41, 10); B.walk(44.5, 10.5); r.s7 = B.fire(1, 44, 2, 13.95); B.step(1.5); r.door = B.door();
+    B.walk(45.5, 7); B.walk(53, 7, { time: 5 }); return B.res(r);
+  };
+  S["Out Of Order"] = function (B, tc) {
+    const r = {}; B.load('Out Of Order'); B.step(1); const w = B.world(), pl = B.pl();
+    r.s1 = B.fire(0, 16.3, 5.2, 0.05); r.s2 = B.fire(1, 4, 1.2, 0.05);
+    B.walk(4, 1.2); B.walk(4, -0.6, { time: 2, until: () => pl.p.y > 3 }); B.count('up to the gallery'); B.step(0.6); r.gallery = B.at();
+    const G = w.glass[0]; r.trips = 0;
+    for (let k = 0; k < 12 && !G.broken && B.state() === 'play'; k++) {
+      B.walk(19.8, 1.3, { time: 3 }); r.trips++; B.face(19.8, 9.5);
+      for (let i = 0; i < 200 && !G.broken && pl.hp > 42 && B.state() === 'play'; i++) B.step(0.05);
+      if (G.broken) break;
+      B.walk(16.3, 1.0, { time: 3 }); B.walk(16.3, -0.6, { time: 2, until: () => pl.p.y < 3 }); B.step(6);
+      B.walk(4, 1.2); B.walk(4, -0.6, { time: 2, until: () => pl.p.y > 3 }); B.step(0.4);
+    }
+    r.broken = !!G.broken; 
+    B.walk(19.8, -0.5, { jump: true, time: 4 }); B.walk(19.8, -3, { jump: true, time: 4 }); r.inside = B.at();
+    B.walk(19.6, -4.6); r.s3 = B.fire(0, 22.7, 5.2, -1.25); B.walk(19.2, -4.15); r.s4 = B.fire(1, 17.55, 5.2, -4.15);
+    B.walk(17.2, -4.15, { time: 2, until: () => pl.p.x > 21.9 }); B.count('through the partition'); B.step(0.5);
+    B.walk(22.8, -4.6); B.walk(24.5, -4.6, { time: 3 }); return B.res(r);
+  };
+  S["Corridor Nine"] = function (B, tc) {
+    const r = {}; let cam; const w0 = () => B.world();
+    B.load('Corridor Nine'); B.step(1); const c0 = tc.run.caught || 0; cam = w0().cams[0];
+    B.step(20, () => cam.dir.x > 0.6); B.walk(11, 9.4); B.walk(12.5, 9.35); 
+    let prev = cam.dir.x; B.step(20, () => { const c = cam.dir.x, ok = c < -0.3 && c < prev; prev = c; return ok; }); B.walk(15.4, 6, { r: 0.4 }); B.walk(16.8, 1.5); 
+    B.walk(16.6, 2.4); r.s1 = B.fire(0, 28.95, 1.2, 8.65); B.walk(16.8, 1.4); r.s2 = B.fire(1, 17.9, 1.2, 1.35);
+    B.walk(18.6, 1.35, { time: 2, until: () => B.pl().p.x > 25 }); B.count('to the corner'); B.step(0.5);
+    B.walk(27.8, 6.6); r.s3 = B.fire(1, 33, 1.2, 1.4);
+    B.walk(27.9, 8.65); B.walk(29.6, 8.65, { time: 2, until: () => B.pl().p.x > 31 || B.pl().p.z < 4 }); B.count('through the hatch'); B.step(0.5);
+    B.walk(31.5, 5); B.walk(41, 5, { time: 5 }); r.caught = (tc.run.caught || 0) - c0; return B.res(r);
+  };
+  S["Sorting Hall"] = function (B, tc) {
+    const r = {}; B.load('Sorting Hall'); B.step(1); const w = B.world(), c = w.cubes[0], sp = w.spinners[0], pl = B.pl(), P = tc.portals;
+    const inside = () => P[0].on && P[0].n.x > 0.5 && !sp.turning;
+    r.s1 = B.fire(0, 22, 6.3, 4.9); r.s2 = B.fire(1, 0.06, 1.2, 10.1);
+    B.walk(1.6, 10.1); B.step(12, inside); B.walk(-0.6, 10.1, { time: 2, until: () => pl.p.x > 20 }); B.count('ride through, on the failed side'); B.step(2.5);
+    B.walk(c.p.x - 1.2, c.p.z + 0.4); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); r.held = !!B.held();
+    B.walk(24.2, 9.5); r.s3 = B.fire(0, 22.5, 1.2, 9.55);
+    B.walk(23.4, 9.55); B.walk(21.8, 9.55, { time: 2, until: () => pl.p.x < 10 }); B.count('walk out with the crate'); B.step(0.6); r.held2 = !!B.held();
+    B.walk(3, 8.5); B.step(12, () => !sp.turning); r.s4 = B.fire(0, 22, 6.3, 7.1);
+    B.walk(1.6, 10.1); B.step(12, inside); B.walk(-0.6, 10.1, { time: 2, until: () => pl.p.x > 20 }); B.count('ride through, on the passed side'); B.step(1.2); r.held3 = !!B.held();
+    B.walk(24.4, 1.8); B.aim(25.5, 5.3, 1.3); B.step(0.3); B.use('crate on the plate'); B.step(1); r.door = B.door();
+    B.walk(26.5, 3); B.walk(33, 3, { time: 4 }); r.caught = tc.run.caught || 0; return B.res(r);
+  };
+  S["The Argument"] = function (B, tc) {
+    const r = {}; B.load('The Argument'); B.step(1); const w = B.world(), pl = B.pl(), so = w.sockets, sk = w.sparkers, cr = w.crushers;
+    const pass = (k, x1) => { let prev = cr[k].box.min[1]; B.step(10, () => { const y = cr[k].box.min[1], ok = y > 5.1 && prev <= 5.1; prev = y; return ok; }); B.walk(x1, pl.p.z, { time: 3 }); };
+    const both = (a, b) => { let okA = false, okB = false; for (let i = 0; i < 40 && !(okA && okB); i++) { if (!okA) okA = B.fire(...a); if (!okB) okB = B.fire(...b); if (!(okA && okB)) { B.steps--; B.log.pop(); B.step(0.3); } } return okA && okB; };
+    B.walk(5.6, 8); B.step(0.5); B.walk(4, 5.5);
+    r.s1 = B.fire(1, 0.05, 3.9, 8); r.s2 = B.fire(0, 10, 3.9, 15.95); B.step(20, () => so[0].lit); B.step(1.5); r.one = so[0].lit;
+    r.p2 = both([1, 0.05, 3.9, 8], [0, 18, 3.9, 0.05]);
+    B.walk(1.6, 12.2); r.tries = 0;
+    for (let k = 0; k < 8 && !so[1].lit; k++) { B.step(25, () => sk[0].live && sk[0].d.x < 0 && sk[0].p.x < 5); B.aim(0, 1.4, 12.6); B.use('hold shutter 2 open'); r.tries++; B.step(7.5, () => so[1].lit); if (!so[1].lit) { B.steps--; B.log.pop(); } } B.step(1.5); r.two = so[1].lit;
+    B.walk(4, 9); r.p3 = both([1, 14, 1.25, 15.95], [0, 25.6, 1.25, 15.95]); B.step(25, () => so[3].lit); B.step(2); r.relay = so[3].lit;
+    r.p4 = both([0, 14, 0.05, 8], [1, 0.05, 3.9, 8]); B.step(25, () => so[2].lit); B.step(1.5); r.three = so[2].lit;
+    B.walk(5.3, 11); pass(0, 10.5); B.walk(18.7, 11, { time: 4 }); pass(1, 23.5); B.walk(27, 8, { time: 4 }); B.walk(33, 8, { time: 4 }); return B.res(r);
+  };
+  S["The Last Order"] = function (B, tc) {
+    const r = {}; B.load('The Last Order'); B.step(1); const w = B.world(), [cA, cB] = w.cubes, pl = B.pl(), mv = w.movers[0];
+    const far = () => mv.box.min[0] > 24.99, near = () => mv.box.min[0] < 17.01;
+    B.walk(6, 4.6); r.s1 = B.fire(1, 11.95, 1.2, 3); B.step(14, near); r.s2 = B.fire(0, 18.1, 5.5, 0.25);
+    B.walk(4, 9.8); B.aim(cA.p.x, cA.p.y, cA.p.z); B.use('take a cube'); r.held = !!B.held();
+    B.walk(9.6, 3.9); B.walk(10.6, 3.75); B.aim(12, 1.25, 3.4); B.step(0.3);
+    B.step(14, far); B.step(0.5); B.use('cube in at the pillar, alone, while the panel is at the far end'); B.step(3.3); r.A = B.P(cA);
+    B.walk(9, 5); B.walk(7.8, 7.5); B.aim(cB.p.x, cB.p.y, cB.p.z); B.use('take the other cube'); r.heldB = B.held() === cB;
+    B.walk(9.5, 4.4); B.step(14, () => near()); B.step(0.2); B.walk(10.6, 3); B.walk(12.6, 3, { time: 2, until: () => pl.p.y > 3 }); B.count('in at the pillar, out of the panel'); B.step(2); r.held2 = !!B.held();
+    B.walk(18, 11.5); B.walk(27.5, 12.6); B.walk(28.6, 12.3); B.aim(29, 0.3, 12.2); B.step(0.3); B.use('cube on the scale'); B.step(1);
+    B.walk(32.6, 10.6); B.step(15, () => B.door() > 0.6); r.door = B.door(); B.walk(33.4, 7.6, { time: 2 }); B.walk(38.5, 7, { time: 2.5 });
+    r.caught = tc.run.caught || 0; return B.res(r);
+  };
+  S["The Way Out"] = function (B, tc) {
+    const r = {}; B.load('The Way Out'); B.step(1); B.walk(21, 4, { time: 8 }); return B.res(r);
+  };
+  }
+  /* ---------- v8.56: obvious-plan robots for rooms 39 to 54 (The Way Out is a walk) ---------- */
+  {
+  const F = first;
+  F["Second Opinion"] = { what: "Show the near sentry to itself: a portal on the floor in front of it. Nothing in front of the near one takes a portal, so the shot is refused and nothing changes.", run: function (B, tc) {
+    const r = {}; B.load('Second Opinion'); B.step(0.5); const [S1] = B.world().sentries;
+    r.a = B.fire(0, 11.5, 0.02, 6); r.b = B.fire(1, 13, 0.02, 3.5); B.step(3);
+    r.failed = !(r.a && r.b) && S1.state === 'on'; r.recovered = B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["Prism"] = { what: "Set the prism in the beam so the inner door opens, then pick it up and carry it to that door. The door shuts as soon as the prism leaves the beam; put it back and the door opens again.", run: function (B, tc) {
+    const r = {}; B.load('Prism'); B.step(1); const c = B.world().cubes[0];
+    B.walk(3.1, 10.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the prism'); B.walk(3.0, 9, { look: [0, 0.9, 9] }); B.aim(0, 0.5, 9); B.step(0.4); B.use('set it down facing the receiver'); B.step(1); r.d0open = B.door('d0');
+    B.aim(c.p.x, c.p.y, c.p.z); B.use('take it to the door'); B.walk(6, 7.2); B.walk(18.5, 6.4); B.step(1.5); r.d0atDoor = B.door('d0'); B.walk(26, 8.6, { time: 4 }); r.at = B.at();
+    r.failed = r.d0open > 0.9 && B.pl().p.x < 21 && B.state() !== 'done';
+    B.walk(6, 7.2); B.walk(3.0, 9, { look: [0, 0.9, 9] }); B.aim(0, 0.5, 9); B.step(0.4); B.use('put it back'); B.step(1.2); r.d0back = B.door('d0');
+    r.recovered = r.d0back > 0.9 && B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["Hot Seat"] = { what: "Send the beam out of the long panel straight across at the near sentry. That stretch of panel is in its jamming ring, so the shot is refused; the short panel on the near wall is the one that works.", run: function (B, tc) {
+    const r = {}; B.load('Hot Seat'); B.step(1); const [S1] = B.world().sentries;
+    B.walk(3, 6.5); r.a = B.fire(0, 8.95, 1.2, 3); r.b = B.fire(1, 20, 1.2, 11.95); B.step(3);
+    r.failed = !r.b && S1.state === 'on'; r.recovered = B.state() === 'play' && B.deaths() === 0; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["Heavy Hat"] = { what: "Carry the crate to the plate as a shield. It hides you from one sentry, never from both. (A death by sentry, which the plan allows; you start again with everything where it was.)", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Heavy Hat'); B.step(1); const c = B.world().cubes[0];
+    B.walk(2.6, 8.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(14, 6, { look: [18, 1, 6], time: 10 }); B.walk(23.7, 6, { look: [18, 1, 6], time: 10 }); B.step(3);
+    r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = r.died && B.state() !== 'done'; B.step(3); r.recovered = B.state() === 'play' && Math.abs(c.p.x - 2.2) < 0.6; return B.res(r);
+  } };
+  F["Lift Off"] = { what: "Flip the gravity panel so the two loose sentries fall up and come down hard, then carry the crate past the bolted one to the plate as a shield.", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Lift Off'); B.step(1); const c = B.world().cubes[0], [S1, S2, S3] = B.world().sentries;
+    B.walk(6, 6, { r: 0.2 }); B.count('gravity panel'); B.step(3); B.walk(4, 6); B.step(0.6); B.walk(6, 6, { r: 0.2 }); B.step(3); r.loose = S1.state + S2.state;
+    B.walk(3.6, 8.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(12.6, 6); B.walk(20, 4.5, { look: [26, 1, 6], time: 10 }); B.walk(27.8, 3.2, { look: [26, 1, 6], time: 10 }); r.hpAtPlate = Math.round(B.pl().hp);
+    if (B.state() === 'play' && B.held()) { B.aim(29, 0.3, 3); B.step(0.3); B.use('crate on the plate'); B.step(1); B.walk(30.5, 6); B.walk(37, 6, { time: 5 }); }
+    r.S3 = S3.state; r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = B.state() !== 'done'; B.step(3); r.recovered = r.failed && B.state() === 'play'; return B.res(r);
+  } };
+  F["Live Wire"] = { what: "Carry the crate through the field to the plate. The field sends it back to where it started; your hands are empty on the far side.", run: function (B, tc) {
+    const r = {}; B.load('Live Wire'); B.step(1); const c = B.world().cubes[0];
+    B.walk(4, 3.7); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(10, 6); B.walk(14.5, 6, { time: 4 }); B.step(1); r.held = !!B.held(); r.c = B.P(c);
+    r.failed = !r.held && c.p.x < 10 && B.state() !== 'done'; r.recovered = B.state() === 'play' && B.deaths() === 0; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["Paperweight"] = { what: "Ride the launch pad over the acid to the scale. The camera across the pit watches the landing: it sees you arrive and puts you back at the start, no harm done.", run: function (B, tc) {
+    const r = {}; B.load('Paperweight'); B.step(1); const c0 = tc.run.caught || 0;
+    B.walk(6.5, 6, { time: 3, until: () => B.pl().v.y > 3 }); B.count('ride the pad'); B.step(6); r.caught = (tc.run.caught || 0) - c0; r.at = B.at();
+    r.failed = r.caught > 0 && B.state() !== 'done'; r.recovered = B.state() === 'play' && B.pl().p.x < 10; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["Hall Of Mirrors"] = { what: "Burn the near sentry with the beam (the first pair you can see), then walk on to the scale. The far sentry is still up and covers it. (A death by sentry, which the plan allows.)", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Hall Of Mirrors'); B.step(1); const [S1, S2] = B.world().sentries;
+    B.fire(1, 10.85, 1.2, 2); B.fire(0, 18, 1.2, 13.95); B.step(6, () => S1.state === 'off'); r.S1 = S1.state;
+    B.walk(8, 8); B.walk(22, 11, { time: 8 }); B.walk(30.8, 10.6, { time: 8 }); B.step(3);
+    r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = r.died && B.state() !== 'done'; B.step(3); r.recovered = B.state() === 'play' && S2.state === 'on'; return B.res(r);
+  } };
+  F["Final Exam"] = { what: "Get the crate out of the pen and put it on the launch pad with no portals. The pad throws it into the acid; it comes back to its pen.", run: function (B, tc) {
+    const r = {}; B.load('Final Exam'); B.step(1); const c = B.world().cubes[0];
+    B.fire(0, 7, 5.9, 1.85); B.fire(1, 3, 1.2, 13.95); B.walk(3.5, 9, { r: 0.2 }); B.count('gravity panel'); B.step(4, () => c.p.z > 6); B.step(3);
+    B.walk(c.p.x + 0.2, c.p.z - 1.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(8.1, 7, { look: [9.5, 0.3, 7] }); B.aim(9.5, 0.4, 7); B.step(0.4); B.use('crate on the pad'); B.step(7); r.c = B.P(c);
+    r.failed = c.p.x < 18 && B.state() !== 'done'; r.recovered = B.state() === 'play' && B.deaths() === 0 && c.p.x < 12; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["Out Of Order"] = { what: "Walk to the exit and wait for it, as the sign says. It never opens. (The old sentry may wing you on the way; you can still walk back.)", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Out Of Order'); B.step(1);
+    B.walk(27, 4, { time: 10 }); B.walk(29, 6, { time: 4 }); B.step(10); r.door = B.door('dx');
+    r.failed = r.door < 0.1 && B.state() !== 'done'; r.died = B.deaths() > 0; B.walk(4, 4, { time: 10 }); r.recovered = B.state() === 'play'; return B.res(r);
+  } };
+  F["Corridor Nine"] = { what: "Walk straight down the corridor to the far door. The sweeping camera finds you and you are put back at the start, no harm done.", run: function (B, tc) {
+    const r = {}; B.load('Corridor Nine'); B.step(1); const c0 = tc.run.caught || 0;
+    B.walk(17, 5, { time: 10, until: () => (tc.run.caught || 0) > c0 }); B.walk(34, 5, { time: 10, until: () => (tc.run.caught || 0) > c0 }); B.step(2); r.caught = (tc.run.caught || 0) - c0;
+    r.failed = r.caught > 0 && B.state() !== 'done'; r.recovered = B.state() === 'play' && B.pl().p.x < 12; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["Sorting Hall"] = { what: "Walk up to the holding room's slot and take the crate through it. You can see it and shoot through the slot, but you cannot reach the crate or climb in.", run: function (B, tc) {
+    const r = {}; B.load('Sorting Hall'); B.step(1); const c = B.world().cubes[0];
+    B.walk(20.6, 8.2, { time: 10 }); B.walk(21.5, 8.2, { time: 3 }); B.aim(c.p.x, c.p.y, c.p.z); B.use('reach for the crate through the slot'); r.held = !!B.held();
+    B.walk(23.5, 8.2, { time: 3, jump: true }); r.at = B.at(); r.failed = !r.held && B.pl().p.x < 22 && B.state() !== 'done'; r.recovered = B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["The Argument"] = { what: "Send the spark straight at the second interlock, the one you can see across the hall. It is shuttered until the first is lit, so nothing happens. Lighting the first still works afterwards.", run: function (B, tc) {
+    const r = {}; B.load('The Argument'); B.step(1); const so = B.world().sockets;
+    const both = (a, b) => { let okA = false, okB = false; for (let i = 0; i < 40 && !(okA && okB); i++) { if (!okA) okA = B.fire(...a); if (!okB) okB = B.fire(...b); if (!(okA && okB)) B.step(0.3); } return okA && okB; };
+    B.walk(5.6, 8); B.step(0.5); B.walk(4, 5.5); r.pair = both([1, 0.05, 3.9, 8], [0, 18, 3.9, 0.05]); B.step(18); r.lit = so.map(s => +s.lit).join('');
+    r.failed = !so[1].lit && B.state() !== 'done';
+    both([1, 0.05, 3.9, 8], [0, 10, 3.9, 15.95]); B.step(20, () => so[0].lit); r.recovered = so[0].lit && B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  F["The Last Order"] = { what: "Carry a cube down the room to the scales. The field sends it back to where it started; your hands are empty on the far side.", run: function (B, tc) {
+    const r = {}; B.load('The Last Order'); B.step(1); const [cA] = B.world().cubes;
+    B.walk(4, 9.8); B.aim(cA.p.x, cA.p.y, cA.p.z); B.use('take a cube'); B.walk(8, 12.5); B.walk(18, 12.8, { time: 6 }); B.step(1); r.held = !!B.held(); r.A = B.P(cA);
+    r.failed = !r.held && cA.p.x < 12 && B.state() !== 'done'; r.recovered = B.state() === 'play' && B.deaths() === 0; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  }
   /* ---------- the plan (Batch J, approved Nov 25, 2026, with the early-room amendment) ---------- */
   const PLAN = {
-    acts: [[1, 8, "Act 1, Opening"], [9, 15, "Act 2, Mechanics"], [16, 23, "Act 3, Combinations"], [24, 30, "Act 4, Momentum"], [31, 38, "Act 5, Multi-step"]],
+    acts: [[1, 8, "Act 1, Opening"], [9, 15, "Act 2, Mechanics"], [16, 23, "Act 3, Combinations"], [24, 30, "Act 4, Momentum"], [31, 38, "Act 5, Multi-step"], [39, 45, "Act 6, Advanced"], [46, 55, "Act 7, Finale"]],
     exams: [8, 15, 23, 30, 38],                                            // each act's last room: the room after it is compared with the room before it
     // the first room for a new device or a new idea may take one step fewer than the room before it, never more
     fresh: { 4: "the crate", 5: "things go through a portal without you", 6: "speed through portals", 9: "the laser", 10: "sentries", 12: "launch pads", 13: "the reset field", 14: "the camera scale", 15: "the gravity panel" },
-    change: (() => { const c = {}; for (let i = 1; i <= 38; i++) c[i] = "Choice pass"; for (const i of [1, 2, 3, 4, 11, 13, 14, 15]) c[i] = "Keep"; for (const i of [8, 10, 16, 17, 18, 19, 23, 24, 25, 27, 30, 31]) c[i] = "Rework"; return c; })(),
+    // v8.56 (L-1): rooms 39 to 55 take the kinds of batchL-plan.md, section 4 (Pilot Light [49] is "New", The Way Out [55] is a walk)
+    change: (() => { const c = {}; for (let i = 1; i <= 38; i++) c[i] = "Choice pass"; for (const i of [1, 2, 3, 4, 11, 13, 14, 15]) c[i] = "Keep"; for (const i of [8, 10, 16, 17, 18, 19, 23, 24, 25, 27, 30, 31]) c[i] = "Rework";
+      Object.assign(c, { 39: "Keep", 40: "Rework", 41: "Choice pass", 42: "Choice pass", 43: "Choice pass", 44: "Rework", 45: "Choice pass", 46: "Keep", 47: "Keep", 48: "Choice pass", 49: "New room", 50: "Rework", 51: "Rework", 52: "Choice pass", 53: "Choice pass", 54: "Rework", 55: "Keep" }); return c; })(),
+    walk: { 55: true },
+    // rooms with sentries whose exit has no door of its own, and why that is not a way to run past them
+    noDoorOk: { 48: "The way out is the office, up past the old sentry by portal; its drift is what breaks the glass. There is nothing to run past on foot (the solving robot, and the obvious-plan robot at the official exit, show it)." },                                                     // The Way Out: a walk. Nothing to judge but that it finishes
+    // the backstage climb (batchL-plan.md, section 3.1): from Chamber 17, no chamber's average and no chamber's hardest room is lower than the chamber it is compared with.
+    // Chamber 17 starts the second climb; Chamber 21 teaches fire (allowed lower); Chamber 22 is compared with Chamber 19, since 20 is the exam and 21 teaches
+    chamberVs: { 18: 17, 19: 18, 20: 19, 21: 20, 22: 19, 23: 22 }, chamberFresh: { 21: "fire" }, ramp2: 17,
     // the plan's step targets after the work (section 4 and 6). The plan counted steps from the build notes; this page counts its own way (see the page), so these are a guide
-    target: [0, 1, 2, 2, 5, 4, 4, 4, 7, 4, 5, 5, 4, 4, 5, 5, 6, 7, 7, 7, 6, 2, 6, 10, 6, 7, 6, 5, 5, 6, 8, 8, 7, 8, 7, 8, 8, 8, 10],
+    target: [0, 1, 2, 2, 5, 4, 4, 4, 7, 4, 5, 5, 4, 4, 5, 5, 6, 7, 7, 7, 6, 2, 6, 10, 6, 7, 6, 5, 5, 6, 8, 8, 7, 8, 7, 8, 8, 8, 10,
+      6, 10, 9, 9, 10, 10, 10, 12, 17, 8, 8, 10, 9, 12, 13, 12, 1],         // v8.56: rooms 39 to 55, batchL-plan.md section 4 (counted from build notes, so a guide)
     // v8.45 (Batch J step 5): the written reason for each fall in steps from room 16 on (the Curve column shows them amber, not red)
     fall: { 34: "Crate Seven is a timing room: its difficulty is the three-second door and the wrong way up, not the number of steps. The plan listed this fall.",
       37: "Retrieval takes one step fewer than Cold Storage, whose count includes two presses of the pump button. The plan lists both rooms at 8." },
@@ -504,9 +790,27 @@
       35: { order: "The sentry has to be carried off before the cell's panel will take a portal. The crate has to go in before the light, because the light can only be set from the far side.", second: "The cell's one panel takes the crate in, lets you back out, and then carries the light." },
       36: { order: null, second: "The pump button runs the float both ways. The sentry is the passenger and then the door's weight." },
       37: { order: "The crate has to leave the cell by its own panel before the light is sent to the far bank: the cell's field closes whatever portals you had.", second: "The same landing panel carries both walkways. The back-wall panel is the first walkway and then the crate's way out." },
-      38: { order: "The crate rides the pad before you do. Both sentries go on the buttons before you give up the portal that took you behind them.", second: "The crate is a missile, not a weight. The sentries are the weights. The terrace portal is your way down and then the light's way across." }
+      38: { order: "The crate rides the pad before you do. Both sentries go on the buttons before you give up the portal that took you behind them.", second: "The crate is a missile, not a weight. The sentries are the weights. The terrace portal is your way down and then the light's way across." },
+      // v8.56 (Batch 1C, L-1): written by the builder of the robots, from each room's code and robot. A claim is left out (null) where the room does not make it
+      39: { order: "The near sentry goes first: the far one's mirror panel shows only from ground the near one covered. The bay panel shows only once the far one is down.", second: "The left-hand panel is a window for the far sentry, then its mirror, then your door into the bay with a body in your arms." },
+      40: { order: null, second: "The beam's landing panel carries the bare beam to the second receiver, then the light the prism turns to the third." },
+      41: { order: "The body goes on the plate before the light, and the light is moved behind you first: the receiver's beam crosses the room, and it is hot.", second: "The facility's laser burns both guards, then lights the receiver. A burned-out guard is then the door's weight." },
+      42: { order: "The first sentry has to fall first: the crate comes to rest by it, and that is where the second drop starts.", second: "One crate hits both sentries from the ceiling, then weighs the door." },
+      43: { order: "The loose two fall first; only then can you reach the doorway to put a portal over the bolted one.", second: "The crate falls on the bolted sentry from the ceiling, then weighs the door." },
+      44: { order: "The crate goes round the field first, to lift the shutter. The spark is sent only when you are ready to walk through the field while it is on the far side.", second: "The end-wall panel carries the crate round the field, then catches the spark." },
+      45: { order: "Both cameras come down before you ride: the one across the pit watches where the pad lands you.", second: "The camera that watches the landing is the weight. The pad throws a camera, then you." },
+      46: { order: "The near sentry burns first: the far one's mirror pair shows only from ground the near one covered. The cameras come down before the beam goes to the receiver.", second: "The long panel carries the beam that burns a sentry, then the mirror, then the light. The cameras are knocked down, then weigh the scale." },
+      47: { order: "The crate rides the pad before you, the sentry is dropped on before the camera is knocked down, and the camera falls before you cross the field.", second: "The floor patch is the pen's way out, the crate's drop onto the sentry and part of the return; the camera's panel is also the receiver's." },
+      48: { order: null, second: null },
+      49: { order: "The pilot before the strap; a portal has to come off the fire to get out of the pit.", second: "The pilot's flame burns the boards and the strap. K carries the flame, then you." },
+      50: { order: "The second panel has to be used before the third can be seen.", second: null },
+      51: { order: null, second: "The long fall fills the pond, then carries you over it." },
+      52: { order: "You ride through on the failed side first, to fetch the crate; the passed side only after.", second: "The spinner's portal takes you in on one half and out on the other. The holding room's own panel is your way back out." },
+      53: { order: "Each interlock is shuttered until the one before it is lit, and the switch has to be pressed as the spark passes.", second: "The same back-wall panel sends the spark to all three interlocks and the relay." },
+      54: { order: "One cube is sent alone while the panel is at the far end, before you cross with the other.", second: "The pillar's portal carries the beam, then the first cube on its own, then you with the second." }
     },
-    minTests: i => i < 16 ? 0 : i < 31 ? 3 : 4
+    // from Chamber 17 (room 39), every room must pass all five tests (batchL-plan.md, section 3.1)
+    minTests: i => i < 16 ? 0 : i < 31 ? 3 : i < 39 ? 4 : 5
   };
   const actOf = i => PLAN.acts.findIndex(a => i >= a[0] && i <= a[1]);
 
@@ -597,5 +901,70 @@
     let r; try { r = f.run(win.B, win.__tc); } catch (e) { return { error: String(e && e.message || e), what: f.what }; }
     return { what: f.what, failed: !!r.failed, recovered: !!r.recovered, died: !!r.died, sentry: !!f.sentry, raw: r };
   }
-  root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces };
+  /* ---------- v8.56: the robots for a SEALED room (sealed-rooms-plan.md, sections 4 and 9). secretAudit proves what the level data can (in view, no door, nothing
+     white inside, the lowest lip); these prove the rest with the game's own physics:
+     - out: put inside it with no portals, you walk out by its own way out (steps, a drop) with no deaths;
+     - no way in: from three spots off each outer wall, a running jump at the wall never ends inside;
+     - the room's solve: the solving robot never passes through it (the way in is not on the route). ---------- */
+  function runSealed(win, name, S) {
+    const B = win.B, tc = win.__tc, A = S.air, res = { id: S.id, probs: [] };
+    const inA = p => p.x > A.min[0] && p.x < A.max[0] && p.z > A.min[2] && p.z < A.max[2] && p.y - 0.9 > A.min[1] - 0.3 && p.y - 0.9 < A.max[1];
+    const tp = (x, y, z) => { const pl = tc.player; for (let k = 0; k < 2; k++) { pl.p.set(x, y + 0.92, z); pl.v.set(0, 0, 0); B.step(k ? 0.3 : 1 / 120); } };
+    // 1. out on foot
+    B.load(name); B.step(0.3); if (tc.clearPortals) tc.clearPortals(); tp(S.inside[0], S.inside[1], S.inside[2]);
+    res.startedIn = inA(tc.player.p);
+    for (const w of S.out) B.walk(w[0], w[1], { jump: w[2] === "jump", time: 6 });
+    res.outAt = B.at(); res.out = res.startedIn && !inA(tc.player.p) && B.state() === "play" && B.deaths() === 0 && !tc.portals.some(p => p.on);
+    if (!res.startedIn) res.probs.push("the robot could not be put inside it");
+    else if (!res.out) res.probs.push("the robot did not get out on foot (ended at " + res.outAt.join(", ") + ", deaths " + B.deaths() + ")");
+    // 2. no way in by a walk or a jump
+    const lv = tc.world.lv, inAir = p => lv.air.some(a => p[0] > a[0] && p[0] < a[3] && p[1] > a[1] && p[1] < a[4] && p[2] > a[2] && p[2] < a[5]), inDen = p => (lv.denAir || []).some(a => p[0] > a[0] && p[0] < a[3] && p[2] > a[2] && p[2] < a[5]);
+    res.tries = 0; res.gotIn = [];
+    for (const [k, sg] of [[0, -1], [0, 1], [2, -1], [2, 1]]) { const o = k === 0 ? 2 : 0;
+      for (const f of [0.25, 0.5, 0.75]) {
+        const s = [0, S.inside[1] + 1, 0], t = [0, 0, 0]; s[k] = sg > 0 ? A.max[k] + 2.6 : A.min[k] - 2.6; s[o] = A.min[o] + (A.max[o] - A.min[o]) * f; t[k] = (A.min[k] + A.max[k]) / 2; t[o] = s[o];
+        if (!inAir(s) || inDen(s)) continue;
+        B.load(name); B.step(0.2); if (tc.clearPortals) tc.clearPortals(); tp(s[0], S.inside[1], s[2]); if (Math.abs(tc.player.p.y - 0.92 - S.inside[1]) > 0.6) continue;
+        res.tries++; const pl = tc.player, wallAt = sg > 0 ? A.max[k] : A.min[k];
+        B.walk(t[0], t[2], { time: 3, until: () => { if (Math.abs(pl.p.getComponent(k) - wallAt) < 1.0 && pl.ground) tc.inp.jumpQ = true; return false; } });
+        B.step(1); if (inA(pl.p)) res.gotIn.push(s.map(v => +v.toFixed(1)).join(","));
+      } }
+    if (res.gotIn.length) res.probs.push("a running jump gets in (from " + res.gotIn.join("; ") + ")");
+    // 3. in by the intended way (where a robot for it exists), and out again
+    if (sealedIn[name]) { let ok = false; try { ok = sealedIn[name](B, tc, inA); } catch (e) { res.inErr = String(e); } res.inOk = ok; if (!ok) res.probs.push("the robot could not get in by the intended way" + (res.inErr ? " (" + res.inErr + ")" : "")); }
+    // 4. the room's own solve never passes through it
+    if (solve[name]) { const orig = tc.physicsStep; let thru = null; tc.physicsStep = dt => { orig(dt); if (!thru && inA(tc.player.p)) thru = B.at(); };
+      let sr = null; try { sr = solve[name](B, tc); } catch (e) { sr = { error: String(e) }; } tc.physicsStep = orig;
+      res.solveDone = !!sr && sr.state === "done"; res.solveThrough = thru;
+      if (thru) res.probs.push("the room's solving robot passes through it (at " + thru.join(", ") + ")"); }
+    return res;
+  }
+  // the way into each sealed room, the way a player gets in. Returns true when the robot ends inside with no deaths
+  const sealedIn = {
+    // Final Exam's hut: cross by the fling as the room asks, put orange on the floor patch by the hut, ride the return pad home, then ride the first pad again.
+    // Blue is still on the hook's panel, so the throw comes up out of the floor patch beside the hut, over its front wall: step off the top, inward
+    "Final Exam": function (B, tc, inA) {
+      B.load('Final Exam'); B.step(1); const pl = B.pl();
+      B.walk(10.8, 4.5); B.fire(0, 14.95, 3.5, 7); B.fire(1, 9.45, 8.6, 2.65);
+      B.walk(6, 7); B.walk(9.5, 7, { time: 3, until: () => pl.v.y > 3 }); B.step(3, () => pl.ground && pl.p.x > 18); B.step(0.5);
+      B.walk(23, 5.6); B.fire(1, 21.4, 0.05, 3.2);
+      B.walk(22, 11.6); B.walk(19.6, 11.6, { time: 4, until: () => pl.v.y > 3 }); B.step(5, () => pl.ground && pl.p.x < 12); B.step(0.5);
+      B.walk(6, 7); B.walk(9.5, 7, { time: 3, until: () => pl.v.y > 3 }); B.step(4, () => pl.ground && pl.p.x > 15); B.step(0.5);
+      if (!inA(pl.p)) B.walk(pl.p.x, 0.5, { time: 2 }); B.step(1);
+      return inA(pl.p) && B.deaths() === 0 && B.state() === "play";
+    }
+  };
+  // run the robots for every sealed room in a secretAudit result, and add what they find to that room's problems
+  function sealedCheck(win, audit, only) {
+    const out = [];
+    for (const r of audit.rows) for (const S of r.sealed || []) {
+      if (only && only !== r.name) continue;
+      let res; try { res = runSealed(win, r.name, S); } catch (e) { res = { id: S.id, probs: ["the robots stopped with an error: " + e] }; }
+      for (const p of res.probs) r.bad.push("sealed room " + S.id + ": " + p);
+      (r.notes = r.notes || []).push("sealed room " + S.id + ": lip " + S.lip + " m, out on foot " + (res.out ? "yes" : "no") + ", " + (res.tries || 0) + " jumps at its walls, none in" + (res.gotIn && res.gotIn.length ? " (FAILED)" : ""));
+      out.push(Object.assign({ room: r.name }, res));
+    }
+    return out;
+  }
+  root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck };
 })(typeof window !== "undefined" ? window : globalThis);
