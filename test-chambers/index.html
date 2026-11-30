@@ -94,6 +94,77 @@ body.emerg #vig { background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(1
 .stkGrid .chbtn span { margin-top: 8px; }
 .stkGrid .chbtn.cur { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
 .stkGrid .chbtn.cur span { color: var(--ink); }
+/* v8.55: one menu window. Pause, Settings, Bonuses and the guide share a rail on the left (#mRail, moved into whichever is open while a run is held);
+   opened from the title they show their pane alone (.solo) */
+.ov .card.menu { width: min(1000px, 100%); height: min(660px, 100%); padding: 0; display: grid; grid-template-columns: 232px 1fr; overflow: hidden; }
+.ov .card.menu.solo { grid-template-columns: 1fr; width: min(780px, 100%); }
+.ov .card.menu.guide.solo { width: min(1040px, 100%); }
+.card.menu.solo .mrail { display: none; }
+.mfoot button:not(.btn) { font: 700 11px var(--font) !important; letter-spacing: .12em; text-transform: uppercase; padding: 7px 14px !important; border-radius: 3px !important; border: 1px solid rgba(255,255,255,.35) !important; background: rgba(255,255,255,.06) !important; color: var(--ink) !important; width: auto !important; margin: 0 !important; }
+.mrail { background: rgba(255,255,255,.035); border-right: 1px solid rgba(255,255,255,.1); padding: 22px 16px 16px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+.mroom { margin: 0 4px 12px; font-size: 10px; letter-spacing: .22em; color: var(--dim); font-weight: 800; line-height: 1.6; }
+.mroom b { display: block; color: var(--ink); font-size: 13px; letter-spacing: .12em; }
+.mroom span:last-child { display: block; letter-spacing: .1em; text-transform: uppercase; }
+.mrail .btn { text-align: center; margin: 0; }
+.mtabs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; flex: 1; }
+.mtab { text-align: left; padding: 12px 14px; border-radius: 3px; font: 800 13px/1.1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); background: none; border: 1px solid transparent; cursor: pointer; }
+.mtab:hover { color: var(--ink); background: rgba(255,255,255,.05); }
+.mtab.cur { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); color: var(--ink); box-shadow: inset 3px 0 0 #f4b942; }
+.mrail .vtag { margin: 10px 4px 0; text-align: left; }
+.mpane { padding: 22px 26px 16px; min-height: 0; overflow: auto; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.mhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.mhead h2.ttl { margin: 0; }
+.mhead .btn { width: auto; margin: 0; padding: 10px 22px; text-align: center; }
+.mgrp { font-size: 10px; letter-spacing: .3em; color: #f4b942; font-weight: 800; text-transform: uppercase; margin: 14px 0 2px; }
+.mcols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+.mpane .opt { padding: 8px 0; font-size: 13px; }
+.mval { font: 700 12px var(--font); letter-spacing: .12em; padding: 7px 14px; min-width: 84px; text-align: center; border-radius: 3px; border: 1px solid rgba(255,255,255,.25); font-variant-numeric: tabular-nums; }
+.mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
+.mgrid .btn { margin: 0; } .mgrid .btn small { display: block; margin-top: 6px; font-size: 10px; letter-spacing: .12em; color: var(--dim); font-weight: 600; }
+.mfoot { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.mfoot .vtag { margin: 0; } .mnote { font-size: 11px; letter-spacing: .14em; color: rgba(255,255,255,.4); }
+.mfoot .btn { width: auto; margin: 0; }
+.card.menu:not(.solo) .mguide { display: none; }     /* the rail has its own How to play tab */
+.card.menu #bBody, .card.menu .gscroll { max-height: none; }
+@media (max-height: 560px), (max-width: 700px) {
+  .card.menu { grid-template-columns: 168px 1fr; }
+  .mrail { padding: 46px 10px 10px; gap: 4px; }      /* clear of the Games button / controller chip in the top-left corner */ .mroom { margin-bottom: 6px; } .mtab { padding: 8px 10px; font-size: 11px; } .mtabs { gap: 3px; margin-top: 6px; }
+  .mpane { padding: 12px 16px 10px; } .mhead .btn { padding: 8px 16px; } .mgrid .btn { padding: 10px 12px; } .mpane .opt { padding: 5px 0; } .mgrp { margin-top: 8px; }
+}
+@media (max-width: 620px) { .mcols { grid-template-columns: 1fr; } }
+/* v8.55: the Chamber Complete card */
+.card.dcard { width: min(660px, 100%); padding: 0; }
+.dtop { display: flex; align-items: center; gap: 16px; padding: 20px 28px 16px; border-bottom: 1px solid rgba(255,255,255,.1); position: relative; }
+.dtop::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, var(--orange) 0 50%, var(--blue) 50% 100%); }
+.dtop h2.ttl { margin: 0; } .dtop .eyebrow { margin-bottom: 4px; }
+.dtick { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2px solid #57d68d; color: #57d68d; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; }
+.dbody { padding: 18px 28px 22px; }
+.dhero { display: grid; grid-template-columns: 148px 1fr; gap: 20px; align-items: center; }
+.ddisc { width: 148px; height: 148px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  box-shadow: inset 0 0 0 6px rgba(255,255,255,.18), inset 0 -8px 18px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.5); }
+.ddisc b { font-size: 22px; letter-spacing: .2em; margin-left: .2em; } .ddisc small { font-size: 9px; letter-spacing: .2em; font-weight: 800; margin-top: 5px; padding: 0 12px; line-height: 1.3; }
+.ddisc.m3 { background: radial-gradient(circle at 35% 30%, #ffe9a8, #e0a93a 45%, #8a5d12 100%); color: #2a1c04; }
+.ddisc.m2 { background: radial-gradient(circle at 35% 30%, #ffffff, #c4ccd3 45%, #6c757d 100%); color: #1b2228; }
+.ddisc.m1 { background: radial-gradient(circle at 35% 30%, #f6c79a, #c98a52 45%, #6b3f16 100%); color: #2a1404; }
+.ddisc.m0 { background: radial-gradient(circle at 35% 30%, #5b646c, #2b3238 60%, #14181b 100%); color: var(--dim); }
+.drows { display: flex; flex-direction: column; gap: 8px; }
+.drow { display: grid; grid-template-columns: 104px 1fr auto; align-items: baseline; gap: 10px; padding: 9px 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; background: rgba(255,255,255,.03); }
+.drow span { font-size: 10px; letter-spacing: .22em; color: var(--dim); font-weight: 800; } .drow b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.drow em { font-style: normal; font-size: 12px; letter-spacing: .08em; color: var(--dim); } .drow em.ok { color: #57d68d; }
+.dsec { margin-top: 16px; font-size: 10px; letter-spacing: .3em; color: var(--dim); font-weight: 800; text-transform: uppercase; }
+.dchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dchips span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; padding: 6px 10px; border-radius: 3px; border: 1px solid rgba(255,255,255,.25); color: var(--dim); }
+.dchips span.got { background: #f4b942; border-color: #f4b942; color: #0b0f13; } .dchips span.aw { border-color: #ffd166; color: #ffd166; }
+.dcard .quote { margin: 16px 0 0; padding: 12px 16px; border-left: 3px solid var(--orange); background: rgba(255,157,46,.06); }
+.dbtns { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 8px; margin-top: 18px; }
+.dbtns .btn { margin: 0; text-align: center; white-space: nowrap; letter-spacing: .12em; }
+.dbtns .btn[hidden] + .btn { } 
+@media (max-height: 560px) {
+  .dtop { padding: 10px 18px 10px; } .dtick { width: 34px; height: 34px; font-size: 17px; } .dbody { padding: 10px 18px 12px; }
+  .dhero { grid-template-columns: 104px 1fr; gap: 14px; } .ddisc { width: 104px; height: 104px; } .ddisc b { font-size: 16px; } .ddisc small { font-size: 8px; }
+  .card.dcard { width: min(780px, 100%); } .dcard .quote { display: none; }      /* her line is also on screen as a subtitle */
+  .drow { padding: 5px 12px; } .drow b { font-size: 19px; } .drows { gap: 5px; } .dsec { margin-top: 8px; } .dcard .quote { margin-top: 8px; padding: 7px 12px; font-size: 13px; } .dbtns { margin-top: 10px; }
+}
 .finds { margin: 4px auto 12px; max-width: 460px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: stretch; }
 .finds span { text-align: center; }
 .finds span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; padding: 4px 8px; border-radius: 3px; border: 1px solid rgba(255,255,255,.25); color: var(--dim); }
@@ -423,40 +494,52 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
     </div>
   </div>
   <div class="ov" id="ovBonus" hidden>
-    <div class="card wide">
-      <div class="bhead"><h2 class="ttl">Bonuses</h2><button class="btn primary" id="bBonusDone" type="button">Done</button></div>
+    <div class="card wide menu"><div class="mpane">
+      <div class="mhead"><h2 class="ttl">Bonuses</h2><button class="btn primary" id="bBonusDone" type="button">Done</button></div>
       <div class="btabs" id="bTabs"></div>
       <div id="bBody"></div>
-    </div>
+    </div></div>
   </div>
   <div class="ov" id="ovOptions" hidden>
-    <div class="card">
-      <h2 class="ttl">Settings</h2>
-      <div class="opt">Music <button id="oMusic" type="button">On</button></div>
-      <div class="opt">Sound effects <button id="oSfx" type="button">On</button></div>
-      <div class="opt">Ambient sound <button id="oAmb" type="button" data-tip="The quiet room tone and the far-off noises of the building. Needs Sound effects on.">On</button></div>
-      <div class="opt">SaDos voice <button id="oVoice" type="button">On</button></div>
-      <div class="opt">Look speed <input id="oSens" type="range" min="0.4" max="2.2" step="0.05" value="1"></div>
-      <div class="opt">Invert look (up/down) <button id="oInvert" type="button">Off</button></div>
-      <div class="opt">Gun hand <button id="oHand" type="button">Left</button></div>
-      <div class="opt">How to play <button id="oGuide" type="button">Open</button></div>
-      <div class="opt">Trackpad: swipe up walks <button id="oScroll" type="button">Forward</button></div>
-      <div class="opt">Picture <button id="oQuality" type="button">Auto</button></div>
-      <div class="opt">Full screen <button id="oFull" type="button">Enter</button></div>
-      <div class="opt">Challenge: portal limit <button id="oChal" type="button">Off</button></div>
-      <div class="opt">Watch opening movie <button id="oStory" type="button" data-tip="Watch the opening movie again (Skip or Esc comes back here)">Watch</button></div>
-      <div class="opt">Watch closing movie <button id="oEnding" type="button" data-tip="Watch the closing movie, the very end of the game (Skip or Esc comes back here)">Watch</button></div>
-      <div class="opt">Unlock all levels (beta) <button id="oUnlock" type="button" data-tip="Beta testing only: every chamber can be picked from Chambers, whatever you have reached. This switch will be removed before release.">Off</button></div>
-      <div class="opt">Saved progress <button id="oReset" type="button">Reset</button></div>
-      <button class="btn" id="bOptBack" type="button" style="margin-top:16px">&lsaquo; Back</button>
-      <p class="vtag" id="vOpt"></p>
+    <div class="card menu">
+      <div class="mpane">
+        <div class="mhead"><h2 class="ttl">Settings</h2><button class="btn primary" id="bOptBack" type="button">Done</button></div>
+        <div class="mcols">
+          <div>
+            <div class="mgrp">Sound</div>
+            <div class="opt">Music <button id="oMusic" type="button">On</button></div>
+            <div class="opt">Sound effects <button id="oSfx" type="button">On</button></div>
+            <div class="opt">Ambient sound <button id="oAmb" type="button" data-tip="The quiet room tone and the far-off noises of the building. Needs Sound effects on.">On</button></div>
+            <div class="opt">SaDos voice <button id="oVoice" type="button">On</button></div>
+            <div class="mgrp">Picture</div>
+            <div class="opt">Picture <button id="oQuality" type="button">Auto</button></div>
+            <div class="opt">Full screen <button id="oFull" type="button">Enter</button></div>
+            <div class="mgrp">Movies</div>
+            <div class="opt">Opening movie <button id="oStory" type="button" data-tip="Watch the opening movie again (Skip or Esc comes back here)">Watch</button></div>
+            <div class="opt">Closing movie <button id="oEnding" type="button" data-tip="Watch the closing movie, the very end of the game (Skip or Esc comes back here)">Watch</button></div>
+          </div>
+          <div>
+            <div class="mgrp">Controls</div>
+            <div class="opt">Look speed <input id="oSens" type="range" min="0.4" max="2.2" step="0.05" value="1"></div>
+            <div class="opt">Invert look <button id="oInvert" type="button">Off</button></div>
+            <div class="opt">Gun hand <button id="oHand" type="button">Left</button></div>
+            <div class="opt">Swipe up walks <button id="oScroll" type="button">Forward</button></div>
+            <div class="opt mguide">How to play <button id="oGuide" type="button">Open</button></div>
+            <div class="mgrp">Game</div>
+            <div class="opt">Portal limit <button id="oChal" type="button">Off</button></div>
+            <div class="opt">Unlock all (beta) <button id="oUnlock" type="button" data-tip="Beta testing only: every chamber can be picked from Chambers, whatever you have reached. This switch will be removed before release.">Off</button></div>
+            <div class="opt">Saved progress <button id="oReset" type="button">Reset</button></div>
+          </div>
+        </div>
+        <div class="mfoot"><span class="mnote">Tap outside, Esc or B to close</span><p class="vtag" id="vOpt"></p></div>
+      </div>
     </div>
   </div>
 
   <!-- how to play -->
   <div class="ov" id="ovHow" hidden>
-    <div class="card guide">
-      <h2 class="ttl">How to play</h2>
+    <div class="card guide menu"><div class="mpane">
+      <div class="mhead"><h2 class="ttl">How to play</h2><button class="btn primary" id="bHowBack" type="button">Done</button></div>
       <div class="gscroll">
         <div class="gsec"><h3>The goal</h3>
           <p>Reach the green <b>EXIT</b> of each chamber. Your portal gun fires two portals, <b style="color:var(--blue)">blue</b> and <b style="color:var(--orange)">orange</b>, onto <b>white panels only</b>. Step into one and you come out of the other. Speed and direction carry through, so whatever you fall into, you leave at the same speed. Dark panels refuse portals.</p></div>
@@ -513,37 +596,64 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
             <li><b>Chambers have several rooms.</b> Each door between them is a checkpoint: the arrow button (or <kbd>R</kbd>) restarts the room you are in, and Play carries on from it next time.</li></ul></div>
         </div>
       </div>
-      <button class="btn primary" id="bHowBack" type="button" style="margin-top:14px;text-align:center">Done</button>
-    </div>
+    </div></div>
   </div>
 
-  <!-- pause -->
+  <!-- pause (v8.55: one window with Settings, Bonuses and the guide; the rail on the left is shared by all four and moves into whichever is open) -->
   <div class="ov" id="ovPause" hidden>
-    <div class="card">
-      <h2 class="ttl">Paused</h2>
-      <button class="btn primary" id="bResume" type="button">Resume</button>
-      <button class="btn" id="bRetry" type="button">Restart room</button>
-      <button class="btn" id="bPauseBonus" type="button">Bonuses</button>
-      <button class="btn" id="bPauseOpt" type="button">Settings</button>
-      <button class="btn" id="bPauseCh" type="button">Chambers</button>
-      <button class="btn" id="bPauseMenu" type="button">Main menu</button>
-      <p class="vtag" id="vPause"></p>
+    <div class="card menu">
+      <div class="mrail" id="mRail">
+        <div class="mroom"><span>PAUSED</span><b id="mRoomNum">Chamber 1 Room 1</b><span id="mRoomName">Doorway</span></div>
+        <button class="btn primary" id="bResume" type="button">Resume</button>
+        <div class="mtabs">
+          <button class="mtab" id="mtRoom" type="button">Room</button>
+          <button class="mtab" id="bPauseBonus" type="button">Bonuses</button>
+          <button class="mtab" id="bPauseOpt" type="button">Settings</button>
+          <button class="mtab" id="mtHow" type="button">How to play</button>
+        </div>
+        <p class="vtag" id="vPause"></p>
+      </div>
+      <div class="mpane">
+        <div class="mhead"><h2 class="ttl">Room</h2><button class="btn primary" id="bPauseDone" type="button">Done</button></div>
+        <div class="mgrid">
+          <button class="btn" id="bRetry" type="button">Restart room<small>Back to the lift door</small></button>
+          <button class="btn" id="bPauseHint" type="button">Hint<small id="mHintSub">Ask SaDos</small></button>
+          <button class="btn" id="bPauseCh" type="button">Chambers<small>Pick another chamber</small></button>
+          <button class="btn" id="bPauseMenu" type="button">Main menu<small>Saved at this room</small></button>
+        </div>
+        <div class="mgrp">This chamber so far</div>
+        <div class="opt">Time <span class="mval" id="mTime">0:00</span></div>
+        <div class="opt">Portals <span class="mval" id="mPortals">0</span></div>
+        <div class="opt">Par <span class="mval" id="mPar">-</span></div>
+        <div class="opt">Hidden finds <span class="mval" id="mFinds">-</span></div>
+        <div class="mfoot"><span class="mnote">Tap outside, Esc or B to resume</span></div>
+      </div>
     </div>
   </div>
 
-  <!-- chamber complete -->
+  <!-- chamber complete (v8.55: redesigned; the eyebrow and title keep their look) -->
   <div class="ov" id="ovDone" hidden>
-    <div class="card">
-      <p class="eyebrow" id="dNum">CHAMBER 01</p>
-      <h2 class="ttl" id="dTitle">Chamber complete</h2>
-      <div class="stats"><div><b id="dTime">0:00</b><span>TIME</span></div><div><b id="dPortals">0</b><span>PORTALS</span></div><div><b id="dSpeed">0</b><span>TOP SPEED M/S</span></div></div>
-      <div class="medal" id="dMedal"></div>
-      <div class="finds" id="dFinds" hidden></div>
-      <p class="quote" id="dQuote"></p>
-      <button class="btn primary" id="bNext" type="button">Next chamber</button>
-      <button class="btn" id="bAgain" type="button">Play it again</button>
-      <button class="btn" id="bCredits" type="button" hidden>Credits</button>
-      <button class="btn" id="bDoneMenu" type="button">Main menu</button>
+    <div class="card dcard">
+      <div class="dtop"><div class="dtick">&#10003;</div><div><p class="eyebrow" id="dNum">CHAMBER 01</p><h2 class="ttl" id="dTitle">Chamber complete</h2></div></div>
+      <div class="dbody">
+        <div class="dhero">
+          <div class="ddisc m3" id="dDisc"><b id="dMedal">GOLD</b><small id="dMedalSub">BOTH PARS BEATEN</small></div>
+          <div class="drows">
+            <div class="drow"><span>TIME</span><b id="dTime">0:00</b><em id="dParT"></em></div>
+            <div class="drow"><span>PORTALS</span><b id="dPortals">0</b><em id="dParP"></em></div>
+            <div class="drow"><span>TOP SPEED</span><b id="dSpeed">0</b><em>m/s</em></div>
+          </div>
+        </div>
+        <div class="dsec">This chamber</div>
+        <div class="dchips" id="dFinds"></div>
+        <p class="quote" id="dQuote"></p>
+        <div class="dbtns">
+          <button class="btn primary" id="bNext" type="button">Next chamber &rsaquo;</button>
+          <button class="btn" id="bCredits" type="button" hidden>Credits</button>
+          <button class="btn" id="bAgain" type="button">Play again</button>
+          <button class="btn" id="bDoneMenu" type="button">Main menu</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -599,7 +709,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.54";
+const VERSION = "v8.55";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -8045,16 +8155,24 @@ function completeLevel() {
   $("dTime").textContent = m + ":" + String(s).padStart(2, "0"); $("dPortals").textContent = run.portals; $("dSpeed").textContent = run.top.toFixed(1);
   const [parT, parP] = chamberPar(CH), medal = (run.time <= parT ? 1 : 0) + (run.portals <= parP ? 1 : 0) + 1, best = store.get("best", {});
   if (!run.ventSkip && !(best[CH] >= medal)) { best[CH] = medal; store.set("best", best); }       // v8.14: a run that skipped a room through a vent gets no medal
-  { const R = []; R.push(run.ventSkip ? "<b>No medal</b> &middot; " + run.ventSkip + " skipped through a vent" : '<b class="m' + medal + '">' + MEDAL[medal] + "</b> &middot; par " + fmtT(parT) + ", " + parP + " portals"); if (run.refunds) R.push("Explorer's refund &middot; " + run.refunds * 15 + " s and " + run.refunds * 2 + " portals back");      // v8.32: one clean row per award
-    R.push(store.get("badges", []).includes(CH) ? "Key card found" : "Key card not found");
-    { const [cd, ct] = chamberCams(CH); if (ct) R.push("Cameras down " + cd + " of " + ct + (cd === ct ? ' &middot; <b class="m3">Lens Cap award</b>' : "")); }
-    if (world.lv.hatch) R.push(Parcel.done ? "Parcel delivered and signed for" : "Parcel not delivered");
-    if (world.lv.lint && LintRoom.taken) R.push('<b class="m3">Lint found</b>');
-    if (sevenBonusCh === CH) R.push('<b class="m3">Crate Seven returned, 0:30 off</b>');
-    $("dMedal").innerHTML = R.map(r => '<span class="ar">' + r + "</span>").join(""); }
+  // v8.55: the redesigned card. A medal disc, time and portals against par, then one chip per thing this chamber holds or awarded
+  { const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), chip = (cls, txt, tip) => '<span class="' + cls + '" data-tip="' + esc(tip) + '">' + txt + "</span>";
+    const disc = $("dDisc"); disc.className = "ddisc " + (run.ventSkip ? "m0" : "m" + medal);
+    $("dMedal").textContent = run.ventSkip ? "NO MEDAL" : MEDAL[medal];
+    $("dMedalSub").textContent = run.ventSkip ? "A ROOM SKIPPED BY VENT" : medal === 3 ? "BOTH PARS BEATEN" : medal === 2 ? "ONE PAR BEATEN" : "CHAMBER FINISHED";
+    const tOk = run.time <= parT, pOk = run.portals <= parP;
+    $("dParT").className = tOk ? "ok" : ""; $("dParT").textContent = (tOk ? "\u2713 " : "") + "par " + fmtT(parT);
+    $("dParP").className = pOk ? "ok" : ""; $("dParP").textContent = (pOk ? "\u2713 " : "") + "par " + parP;
+    const C = [], kc = store.get("badges", []).includes(CH);
+    if (BADGE_CH.has(CH)) C.push(kc ? chip("got", "Key card " + (CH + 1), "Found: this chamber's key card") : chip("", "Key card not found", "This chamber hides a key card you have not found yet"));
+    const F = findsOf(CH); for (const f of F.all) C.push(F.got.includes(f) ? chip("got", esc(f.name), "Found: " + f.name) : chip("", "Not found yet", "A hidden find in this chamber that you have not found yet"));
+    { const [cd, ct] = chamberCams(CH); if (ct) C.push(chip(cd === ct ? "aw" : "", (cd === ct ? "Lens Cap &middot; " : "Cameras down ") + cd + " of " + ct, cd === ct ? "Every camera in this chamber knocked down" : "Cameras knocked down in this chamber")); }
+    if (run.refunds) C.push(chip("aw", "Explorer's refund &middot; " + run.refunds * 15 + " s", "Time and portals given back for finding hidden things: " + run.refunds * 15 + " s and " + run.refunds * 2 + " portals"));
+    if (world.lv.hatch) C.push(Parcel.done ? chip("aw", "Parcel signed for", "You handed the parcel over") : chip("", "Parcel not delivered", "The parcel is still in your bag"));
+    if (world.lv.lint && LintRoom.taken) C.push(chip("aw", "Lint found", "Lint rides out with you"));
+    if (sevenBonusCh === CH) C.push(chip("aw", "Crate Seven returned &middot; 0:30 off", "Crate Seven went into O.'s slot"));
+    const el = $("dFinds"); el.innerHTML = C.join(""); el.hidden = !C.length; el.previousElementSibling.hidden = !C.length; }
   sevenBonusCh = -1;
-  { const F = findsOf(CH), el = $("dFinds"); el.hidden = !F.all.length;          // v8.5: the chamber's finds, found ones named, the rest "?"
-    if (F.all.length) { $("dMedal").insertAdjacentHTML("beforeend", '<span class="ar">Hidden finds ' + F.got.length + " of " + F.all.length + "</span>"); el.innerHTML = '<b class="fl">Hidden finds</b>' + F.all.map(f => F.got.includes(f) ? '<span class="got" data-tip="Found: ' + f.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;") + '">' + f.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>" : '<span data-tip="A hidden find in this chamber that you have not found yet">Not found yet</span>').join(""); } }      // v8.21: a lone "?" was unexplained: now labelled, with a hover hint
   Items.stopTape();
   $("bCredits").hidden = !lastCh;
   const lines = lastCh && allBadges() ? [LINES.allBadges[0]] : (took7 && world.lv.say.done7) || (away7 && world.lv.say.doneAway) || world.lv.say.done; const q = pick(lines);
@@ -8800,8 +8918,25 @@ function flash(kind) { flashEl.className = kind === "g" ? "g" : ""; void flashEl
 const isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
 const OVS = ["ovTitle", "ovChambers", "ovOptions", "ovHow", "ovPause", "ovDone", "ovReset", "ovCredits", "ovShow", "ovStickers", "ovLog", "ovMonitor", "ovBonus"];
 let lastOv = "ovTitle", optsFrom = "ovTitle", chFrom = "ovTitle";
+// v8.55 (todo 8): Pause, Settings, Bonuses and the guide are one window while a run is held: the rail (#mRail: room, Resume, the four tabs) moves into
+// whichever of them is open, and Done, Esc, B or a tap outside goes straight back to play. From the title they show alone (.solo), as before.
+const MENU = ["ovPause", "ovOptions", "ovBonus", "ovHow"], MTAB = { ovPause: "mtRoom", ovBonus: "bPauseBonus", ovOptions: "bPauseOpt", ovHow: "mtHow" };
+function menuInRun() { return state === "paused" && !$("hud").hidden; }
+function menuRail(id) {
+  const card = $(id).querySelector(".card"), rail = $("mRail"), on = id === "ovPause" || menuInRun();
+  card.classList.toggle("solo", !on); if (!on) return;
+  if (rail.parentNode !== card) card.prepend(rail);
+  for (const k in MTAB) $(MTAB[k]).classList.toggle("cur", k === id);
+  try { const R = ROOM[levelIdx]; $("mRoomNum").textContent = "Chamber " + (R.c + 1) + " Room " + (R.part + 1); $("mRoomName").textContent = ROOM_NAMES[levelIdx] + (run ? " \u00b7 " + fmtT(run.time) : "");
+    if (id === "ovPause" && run) { const [pt, pp] = chamberPar(R.c), F = findsOf(R.c); $("mTime").textContent = fmtT(run.time); $("mPortals").textContent = run.portals; $("mPar").textContent = fmtT(pt) + " \u00b7 " + pp;
+      $("mFinds").textContent = F.all.length ? F.got.length + " of " + F.all.length : "None here";
+      const two = world && world.lv.say.hint2 && world.lv.say.hint2.length, none = !world || world.lv.nohint || !(world.lv.say.hint && world.lv.say.hint.length);
+      $("mHintSub").textContent = none ? "None in this room" : run.hintLv ? run.hintLv + " of " + (two ? 2 : 1) + " heard" : "Ask SaDos"; } } catch (e) {}
+}
+function menuResume() { optsFrom = "ovTitle"; resume(); }
 function showOv(id) {
   if (id && window.__clearKeys) __clearKeys();      // v8.44: a window opening lets go of any held walk key
+  if (MENU.includes(id)) menuRail(id);
   for (const o of OVS) $(o).hidden = o !== id;
   if (id) lastOv = id;
   syncTouch();
@@ -8832,10 +8967,10 @@ const TIPS = {
   bPlay: "Start, or carry on from the last chamber you reached", bChambers: "Choose any chamber you have reached", bOptions: "Sound, look speed, picture quality, progress", bHow: "Controls, and everything you will meet",
   bBonus: "Bonuses: key cards, O.'s pages, tapes, gun stickers, videos (B)", bSettings: "Settings: sound, look, gun hand, the guide", bBonusDone: "Close Bonuses (Esc, B, or tap outside)", bPauseBonus: "Key cards, O.'s pages, tapes, gun stickers", oGuide: "Controls, and everything you will meet", bLogBack: "Close (Esc)", bMonBack: "Close the monitor (Esc)", bStkBack: "Back to Options (Esc)",
   bShowBack: "Stop and go back (Esc)", bShowAgain: "Play the show again from the start",
-  bChBack: "Back to where you were (Esc, or tap outside)", bOptBack: "Back to where you were (Esc, or tap outside)", bHowBack: "Close the guide (Esc, or tap outside it)",
+  bChBack: "Back to where you were (Esc, or tap outside)", bOptBack: "Close Settings (Esc, or tap outside)", bHowBack: "Close the guide (Esc, or tap outside it)",
   oMusic: "Music on or off", oSfx: "Sound effects on or off", oVoice: "SaDos and the sentries speak, or only subtitles", oSens: "How fast the view turns", oInvert: "Push up to look down", oHand: "Which hand holds the portal gun (left or right)",
   oScroll: "Which way a two-finger swipe walks", oQuality: "Auto adjusts to keep the game smooth; High is sharper; Low is fastest", oFull: "Full screen on or off", oReset: "Lock the chambers again and start over (asks first)", cutSkip: "Skip the opening (Esc)",
-  bResume: "Back to the chamber (Esc, or tap outside)", bRetry: "Start this room again", bPauseOpt: "Sound, look speed, gun hand, the guide", bPauseCh: "Choose any chamber you have reached", bPauseMenu: "Leave the chamber and go to the title",
+  bResume: "Back to the chamber (Esc, or tap outside)", bPauseDone: "Back to the chamber (Esc, or tap outside)", mtRoom: "Restart, a hint, chambers, main menu", mtHow: "Controls, and everything you will meet", bPauseHint: "Back to the chamber and ask SaDos for a hint", bRetry: "Start this room again", bPauseOpt: "Sound, look speed, gun hand, the guide", bPauseCh: "Choose any chamber you have reached", bPauseMenu: "Leave the chamber and go to the title",
   bNext: "On to the next chamber (Return)", bAgain: "Play this chamber again from its first room", bDoneMenu: "Go to the title", bResetYes: "Erase progress. This cannot be undone", bResetNo: "Change nothing",
   tBlue: "Fire the blue portal", tOrange: "Fire the orange portal", tJump: "Jump", tUse: "Pick up or put down a cube or sentry"
 };
@@ -8849,7 +8984,7 @@ function showTip(el) {
   let y = r.bottom + 8 - sr.top; if (y + th > sr.height - 6) y = r.top - th - 8 - sr.top;
   tipEl.style.left = clamp(r.left + r.width / 2 - tw / 2 - sr.left, 6, Math.max(6, sr.width - tw - 6)) + "px"; tipEl.style.top = Math.max(4, y) + "px";
 }
-document.addEventListener("pointerover", e => { if (e.pointerType === "touch") return; const el = e.target.closest && e.target.closest("button, .tbtn, #gamesPill, #gpChip, input[type=range], .finds span"); if (el) showTip(el); else hideTip(); });
+document.addEventListener("pointerover", e => { if (e.pointerType === "touch") return; const el = e.target.closest && e.target.closest("button, .tbtn, #gamesPill, #gpChip, input[type=range], .finds span, .dchips span"); if (el) showTip(el); else hideTip(); });
 document.addEventListener("pointerdown", hideTip, true); addEventListener("blur", hideTip);
 
 /* ---------- state transitions ---------- */
@@ -8877,6 +9012,7 @@ function optsBack() { if (optsFrom === "play") { optsFrom = "ovTitle"; resume();
 // one Back for every floating window: Esc, the controller's B and a tap outside the card all come here
 function ovBack() {
   const o = anyOv(); if (!o) return;
+  if (MENU.includes(o) && menuInRun()) { menuResume(); return; }      // v8.55: one window: closing any tab goes back to play
   if (o === "ovPause") { if (state === "paused") resume(); }
   else if (o === "ovChambers") showOv(chFrom); else if (o === "ovOptions") optsBack(); else if (o === "ovHow") showOv(howFrom);
   else if (o === "ovReset") { syncOpts(); showOv("ovOptions"); } else if (o === "ovShow") showClose(); else if (o === "ovStickers") { syncOpts(); showOv("ovOptions"); }
@@ -8906,7 +9042,7 @@ function showTape(n, back) { showReel = n; showBack = back || null; $("showTtl")
 function showHold(back) { showReel = 0; showBack = back || null; $("showTtl").textContent = "Hold Music"; showOv("ovShow"); showStart(); }
 click("bStkBack", () => { syncOpts(); showOv("ovOptions"); });
 click("bBonus", () => Bonus.open(null, "play"));             // v8.23: straight from play; the game holds while it is open
-click("bBonusDone", () => Bonus.close());
+click("bBonusDone", () => { if (menuInRun()) menuResume(); else Bonus.close(); });
 click("bPauseBonus", () => Bonus.open(null, "ovPause"));
 click("bSettings", openSettings);
 click("oGuide", () => { howFrom = "ovOptions"; showOv("ovHow"); });
@@ -8934,9 +9070,11 @@ function askHint() { if (state !== "play") return; const now = performance.now()
   const two = !!(world.lv.say.hint2 && world.lv.say.hint2.length); run.hintLv = two ? Math.min(run.hintLv + 1, 2) : 1;
   if (two) toast("Hint " + run.hintLv + " of 2"); say(run.hintLv === 2 ? "hint2" : "hint"); }
 click("bHint", askHint);
-click("bHowBack", () => showOv(howFrom));
-click("bOptBack", optsBack);
-click("bResume", resume);
+click("bHowBack", () => { if (menuInRun()) menuResume(); else showOv(howFrom); });
+click("bOptBack", () => { if (menuInRun()) menuResume(); else optsBack(); });
+click("bPauseDone", menuResume); click("mtRoom", () => { if (menuInRun()) showOv("ovPause"); }); click("mtHow", () => { howFrom = "ovPause"; showOv("ovHow"); });
+click("bPauseHint", () => { menuResume(); askHint(); });
+click("bResume", menuResume);
 click("bRetry", () => { hideOv(); beginLevel(levelIdx, true); });
 click("bPauseOpt", () => { optsFrom = "ovPause"; syncOpts(); showOv("ovOptions"); });
 click("bPauseCh", () => { chFrom = "ovPause"; buildChambers(); showOv("ovChambers"); });
