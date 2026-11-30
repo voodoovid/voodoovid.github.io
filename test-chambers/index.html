@@ -709,7 +709,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.58";
+const VERSION = "v8.59";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -2110,22 +2110,33 @@ function level14() {
     done: ["You went upstairs without stairs. Your ancestors would be confused, and a little proud."] } });
 }
 function level15() {
-  // v6.3 Long Jump: two white surfaces in the whole room, the near floor and one tall strip of back wall beside the gantry. Walk off the
-  // gantry into a floor portal and the strip throws you. How high the strip portal sits decides how far you go: the lower half lands in the acid
-  const L = 40, W = 12, H = 22, h = hall({ L, W, H, zc: 6, pits: [[10, 31]] }); darkAll(h);
-  h.boxes.push(bx(0, 15, 0, 4, 16, 4, "dark"));                                                             // the gantry you start on
+  // v8.59 (Batch 3 = Batch J step 4): Long Jump reworked. Still one white strip on the back wall and the gantry fall into the near floor, but the
+  // fall now has three places to end: low out of the strip and you meet the island's face and the acid; a middle height lands you on the island,
+  // where the switch for the door is; high, and you clear it all and land on the far floor, by the door. The far floor is no use until the switch
+  // is on. Each landing has a way home: a floor patch behind the island's hut, and one behind a low wall on the far floor, neither seen from the gantry
+  const L = 40, W = 12, H = 22, h = hall({ L, W, H, zc: 6, pits: [[10, 31]], exit: { wall: "z0", at: 36 } }); darkAll(h);
+  const B = h.boxes;
+  B.push(bx(0, 15, 0, 4, 16, 4, "dark"));                                                                  // the gantry you start on
   whiteOn(h, bx(0.1, 0, 0.1, 10, 0.1, W - 0.1));                                                           // the near floor
   whiteOn(h, bx(0, 2, 4.5, 0.1, H - 0.4, 7.5));                                                           // the strip on the back wall
-  whiteOn(h, bx(0.4, H - 0.1, 0.4, 3.6, H, 3.6)).roost = true;                                                       // v7.8: the roof over the gantry: fall short and you can portal back up
+  whiteOn(h, bx(0.4, H - 0.1, 0.4, 3.6, H, 3.6)).roost = true;                                            // v7.8: the roof over the gantry
+  B.push(bx(16, -4, 2, 23, 5, 10, "dark"));                                                                // the island, 5 m up out of the acid
+  B.push(bx(20.6, 5, 3.4, 20.85, 7.9, 8.6, "dark"));                                                       // a hut wall across it: the switch on this side, the way home behind
+  whiteOn(h, bx(21.15, 5, 4.85, 22.65, 5.1, 7.15));                                                        // behind the hut wall: the way home (the gantry cannot see over it)
+  h.switches = [{ pos: [20.58, 6.3, 6], n: [-1, 0, 0], hold: 0, door: "d1" }];
+  B.push(bx(31.05, 0, 8, 31.35, 2.6, W, "dark"));                                                           // the far floor: a low wall by the pit, and behind it a second way home
+  whiteOn(h, bx(31.55, 0, 9.3, 33.85, 0.1, 11.6));
+  h.doors = [sideDoor(h, "d1", 1)];
   h.start = { pos: [2, 16, 2], yaw: -Math.PI / 2, pitch: -0.3 };
-  h.lamps.push(lamp(3, 13, 6, .45, 9)); h.par = [60, 2];
+  h.lamps.push(lamp(3, 13, 6, .45, 9), lamp(19.5, 9.5, 6, .45, 7)); h.par = [120, 6];
   h.signs.push(chSign(24, "LONG JUMP", 9, 5));
-  den(h, { W: 12, side: 1, x: 5, y: 3.3, scr: ["THE LONG JUMP ENDS OVER THERE.", "THE SHORT ONE ENDS IN HERE.  - O."],      // v7.6: the far wall over the white floor, before the acid
-    line: "The jump is that way. A long way that way. You have found the one direction I did not mean." });
+  // v8.59: the den is a balcony now (a sealed room: sealed-rooms-plan.md). It is over the far floor, on the side wall, lit; only the very top of the
+  // strip throws you high enough to clear its rail, and then only if you steer for it. I3["Long Jump"] registers it
+  den(h, { W: 12, side: 1, x: 36.4, y: 2.2, scr: ["THE LONG JUMP ENDS OVER THERE.", "THE LONGEST ONE ENDS UP HERE.  - O."] });
   return Object.assign(h, { badge: [1.6, 20.6, 6], num: 24, name: "Long Jump", track: 2, say: {
-    intro: ["Two white surfaces. That is all you get. I had a third one, but it was being used to hold up the ceiling.", "The far side is twenty one metres away. I did not measure it with a subject this time. I measured it with a falling subject. The results were similar."],
-    hint: ["You have tried it once and arrived in the acid. You are welcome to keep the same plan and hope the acid changes."], hint2: ["The higher the portal you fall out of, the further you fly. Use all of the strip."],
-    done: ["Higher out, further across. Somebody should write that on a wall. Not me. I have walls to keep clean."] } });
+    intro: ["One white strip, on the back wall. Below it, a long way below it, everything else.", "The door is over there. The switch for the door is not. I would not call either of them close."],
+    hint: ["There is more than one place to land in here. Count them from the gantry."], hint2: ["The higher the portal you fall out of, the further you fly. The furthest place is not always the one worth landing on first."],
+    done: ["Higher out, further across. And somewhere in the middle, a switch. You found all three. Most subjects only find the acid."] } });
 }
 function level16() {
   const L = 34, W = 14, H = 12, h = hall({ L, W, H, zc: 7, pits: [[9, 26]] });
@@ -2232,27 +2243,31 @@ function level19() {
     done: ["You ran the gauntlet. It ran out of ideas before you did. That has not happened before, and I would like it not to happen again."] } });
 }
 function level20() {
-  // v6.3 Second Wind: three white surfaces. The gantry fall through the near floor and out of the back-wall strip lands you on the island,
-  // if the strip portal is not too high. On the island the pad lobs you very high and drops you on a white floor panel. Put a portal on the
-  // panel and the long fall comes out of the back wall instead, faster than the gantry fall, and carries you over the island and the second pit
-  const L = 46, W = 12, H = 30, h = hall({ L, W, H, zc: 6, pits: [[8, 22], [31, 36]] }); darkAll(h);
+  // v6.3 Second Wind: two flings. The gantry fall through the near floor and out of the back-wall strip lands you on the island; on the island the
+  // pad lobs you very high and drops you on a white floor panel, and a portal there sends that much longer fall out of the strip, over the island
+  // and the second pit. v8.59 (Batch 3, choice pass): the strip is two pieces with dark wall between, and the gantry is higher, so each fall has
+  // its own piece: the gantry fall wants the low piece (out of the high one it clears the island and drops in the second pit), and the exit is up
+  // on a 6 m ledge now, which only the pad's fall out of the HIGH piece reaches (out of the low one it meets the ledge's face). You move the portal while standing on the island
+  const L = 46, W = 12, H = 30, h = hall({ L, W, H, zc: 6, pits: [[8, 22], [31, 36]], ey: 6, ledge: 7 }); darkAll(h);
   const B = h.boxes;
-  B.push(bx(0, 9, 0, 6, 10, 4, "dark"));                                                                    // the start gantry
+  whiteOn(h, bx(36.3, 0, 8.8, 38.6, 0.1, 11.1));                                                           // v8.59: the floor at the foot of the exit ledge, and a way back to wherever your other portal is
+  B.push(bx(0, 12, 0, 6, 13, 4, "dark"));                                                                   // the start gantry, 13 m up
   B.push(bx(22, 0, 0, 31, 4, W, "dark"));                                                                   // the island
   whiteOn(h, bx(0.1, 0, 0.1, 8, 0.1, W - 0.1));                                                           // the near floor
-  whiteOn(h, bx(0, 6, 4.5, 0.1, 19, 7.5));                                                              // the strip on the back wall: too high and you miss the island
+  whiteOn(h, bx(0, 11.9, 4.5, 0.1, 16.4, 7.5));                                                            // the strip, low piece
+  whiteOn(h, bx(0, 19.6, 4.5, 0.1, 23.2, 7.5));                                                            // the strip, high piece
   whiteOn(h, bx(27.3, 4, 0.8, 29.7, 4.1, 3.2));                                                           // the panel the pad drops you on
   whiteOn(h, bx(0.5, H - 0.1, 0.4, 5.5, H, 3.6)).roost = true;                                                       // v7.8: the roof over the gantry: fall short and you can portal back up
-  h.start = { pos: [3, 10, 2], yaw: Math.PI, pitch: -0.3 };
+  h.start = { pos: [3, 13, 2], yaw: Math.PI, pitch: -0.3 };
   h.pads = [{ pos: [24, 4.02, 2], from: [24, 4.94, 2], to: [28.5, 5.02, 2], T: 3.1 }];                     // a very high lob onto the panel, from anywhere on the pad
-  h.lamps.push(lamp(3, 13, 6, .45, 10), lamp(26.5, 14, 6, .5, 10)); h.par = [90, 3];
+  h.lamps.push(lamp(3, 11, 6, .45, 10), lamp(26.5, 14, 6, .5, 10)); h.par = [100, 4];
   h.signs.push(chSign(26, "SECOND WIND", 10, 5));
-  den(h, { W: 12, side: 1, x: 5, y: 3.3, scr: ["I LOST MY FIRST WIND HERE.", "MY SECOND WAS IN THE WALL.  - O."],      // v7.6: the far wall over the white floor, before the first acid
-    line: "Catch your breath, by all means. Catch it in the test, where I can see it." });
+  // v8.59: the den is behind a catwalk high over the island (a sealed room: sealed-rooms-plan.md). The gantry fall out of the HIGH piece (the wrong one for it), steered toward the wall, lands on it
+  den(h, { W: 12, side: 1, x: 29.25, y: 9, scr: ["I LOST MY FIRST WIND HERE.", "MY SECOND WAS IN THE WALL.  - O."] });
   return Object.assign(h, { num: 26, name: "Second Wind", track: 1, say: {
     intro: ["Two pits. One island. One pad on the island, which throws you straight up and drops you back where it likes. I find that restful to watch.", "Get to the island. Then get off the island. In that order, ideally."],
-    hint: ["The pad always drops you on the same white square. It is very strong and very stupid. You are holding something that can change what the square is."], hint2: ["Put a portal on the square where the pad drops you. The fall that follows can come out somewhere else."],
-    done: ["Two pits, no swimming, and the same portal twice. You are becoming difficult to impress, which makes two of us."] } });
+    hint: ["The strip on the back wall is in two pieces. Neither of them is a spare."], hint2: ["The pad gives you a great deal of fall. A fall keeps its speed, wherever it comes out."],
+    done: ["Two pits, no swimming, and two pieces of wall. You are becoming difficult to impress, which makes two of us."] } });
 }
 function level21() {
   // v6.4 Retrieval: the crate is in a walled cell on an island in the acid, and the light walkway is the only way over. The cell's doorway holds a
@@ -2301,21 +2316,33 @@ function level22() {
     done: ["You dropped a box on one sentry and hid behind its body from the others. I am not sure which of us should be more ashamed."] } });
 }
 function level23() {
-  // v6.3 Terminal Velocity (act exam): three white panels, a floor one, the ceiling straight above it and one on the back wall. The crate has to
-  // go with you: fall round the floor-to-ceiling loop holding it until you are fast, then move the ceiling portal to the back wall mid-fall
-  const L = 50, W = 12, H = 16, h = hall({ L, W, H, zc: 6, pits: [[10, 44]] }); darkAll(h);
+  // v8.59 (Batch 3 = Batch J step 4): Terminal Velocity reworked. Speed is something you set now. The loop (the floor panel under the ceiling
+  // panel) makes the speed; the tall back-wall panel lets it out, and how high you put the portal there decides how far it goes. The door's
+  // button is just past the acid, against a 4 m wall: anything thrown out low and fast enough hits that wall and drops onto the button, so the
+  // crate goes round the loop on its own and leaves early and low. The door is up on a 5 m shelf at the far end: only a fast, high exit gets you
+  // up there, so you leave late, and high. Too slow and you land on the far floor below the shelf; a patch under the mezzanine takes you home
+  const L = 50, W = 12, H = 16, h = hall({ L, W, H, zc: 6, pits: [[10, 27.5]], exit: { wall: "z0", at: 46, y: 5 } }); darkAll(h);
+  const B = h.boxes;
   whiteOn(h, bx(3, 0, 4, 7, 0.1, 8));                                                                       // the floor panel
   whiteOn(h, bx(3, H - 0.1, 4, 7, H, 8));                                                                   // the ceiling straight above it
-  whiteOn(h, bx(0, 4, 3.5, 0.1, 12, 8.5));                                                                // the back wall
-  h.cubes = [[8, 0.35, 2]]; h.plates = [{ pos: [47, 0, 9], door: "d1" }]; h.doors = [exitDoor(L, 6)]; h.par = [70, 4];
+  whiteOn(h, bx(0, 1.2, 3.5, 0.1, 12, 8.5));                                                              // the back wall: tall, so you choose the height you leave at
+  // the button is at the bottom of a well just past the acid, 2.5 m deep, with a tall backstop: a crate thrown in low and fast hits the backstop and drops in
+  carveBoxes(B, { min: [28, -2.5, 5.1], max: [32.4, 0, 6.9] }); B.push(bx(28, -3, 4.9, 32.8, -2.5, 7.1, "dark"));
+  h.air.push([28, -2.5, 5.1, 32.4, 0, 6.9]);
+  B.push(bx(32.4, -2.5, 3.6, 32.8, 4, 8.4, "dark"));                                                       // the backstop
+  B.push(bx(31.6, -2.5, 5.1, 32.4, -1.6, 6.9, "dark"), bx(30.8, -2.5, 5.1, 31.6, -2.0, 6.9, "dark"));   // two steps in the far corner, so a subject who falls in can climb out
+  B.push(bx(42, 0, 0, L, 5, W, "dark"));                                                                    // the exit shelf, 5 m up, wall to wall
+  B.push(bx(38.7, 0, 9.0, 38.9, 0.6, W, "dark"));                                                         // under the mezzanine, behind a kerb: the way home
+  whiteOn(h, bx(39.3, 0, 9.6, 41.6, 0.1, 11.1));
+  h.cubes = [[8, 0.35, 2]]; h.plates = [28.7, 29.9].map(x => ({ pos: [x, -2.5, 6], door: "d1" })); h.doors = [sideDoor(h, "d1", 1)]; h.par = [90, 6];      // the well floor is all button: wherever the crate comes to rest in it
   h.signs.push(chSign(30, "TERMINAL VELOCITY", 4, 5.6));
-  h.lamps.push(lamp(5, 14, 6, .5, 10));
-  den(h, { W: 12, side: 1, x: 5, scr: ["I FELL SIXTEEN METRES.", "THEN I FELL FOR THIS WALL.  - O."],      // v7.6: the far wall over the start floor, before the acid
-    line: "Terminal velocity is reached out there. In here, you have only reached a wall." });
+  h.lamps.push(lamp(5, 14, 6, .5, 10), lamp(29, 6, 6, .45, 6));
+  // v8.59: the den is behind a mezzanine on the side wall over the far floor (a sealed room: sealed-rooms-plan.md). Too slow, you fall short of it; too fast or too high, you sail past
+  den(h, { W: 12, side: 1, x: 36.5, y: 2.4, scr: ["I FELL SIXTEEN METRES.", "THEN I FELL FOR THIS WALL.  - O."] });
   return Object.assign(h, { badge: [27, 6, 6, 2.4], num: 30, name: "Terminal Velocity", track: 1, say: {
-    intro: ["This pit is thirty four metres long. Nothing in here can throw you that far.", "The door wants the crate. The crate is coming with you. I did not say it would enjoy it."],
-    hint: ["You are falling in circles. Some of my best subjects ended up doing that. Most of them are still at it."], hint2: ["A floor portal under a ceiling portal makes a fall that never stops. Once it is fast enough, move the exit."],
-    done: ["Seventy metres a second, with luggage. You have never been more streamlined. Or more like a projectile."] } });
+    intro: ["The door wants the crate on its button. The button is across the acid. So is the door, a good deal further across, and higher.", "Speed is the only thing in this room I did not have to buy. Help yourself."],
+    hint: ["The back wall is tall for a reason. So is the wall behind the button."], hint2: ["How long you fall decides how fast you leave. How high you leave decides how far that takes you."],
+    done: ["Two speeds, two heights, one crate. You have never been more streamlined. Or more like a projectile."] } });
 }
 function level24() {
   // v7.0 Final Exam (Batch 7, the peak): one crate does everything. It is penned (gravity and a ceiling panel get it out), it goes over the acid on
@@ -2449,22 +2476,29 @@ function level28() {
     done: ["The crate fell up, then sideways, then down. It has now seen more of this facility than you have. Let us keep it that way."] } });
 }
 function level29() {
-  // v6.3 Short Notice: three white panels. The crate crosses the acid by the near panel and the one by its plate. The exit is on a ledge
-  // that only the third panel reaches, so before you step off the amber plate (three seconds) the far portal has to be moved up there
+  // v6.3 Short Notice: the crate crosses the acid by the near panel and the one by its plate. The exit is on a ledge that only the ledge panel
+  // reaches, so before you step off the amber plate (three seconds) the far portal has to be moved up there.
+  // v8.59 (Batch 3, choice pass, and Batch F): the near panel is behind the room's own sign, hung low and crooked over it with one fixing gone and
+  // a strip of white showing under it. A shot brings the sign down (signFall). A fourth panel, on the face of the exit ledge, is a wrong pairing:
+  // it puts you at the foot of the ledge, not on it
   const L = 30, W = 12, H = 7, h = hall({ L, W, H, zc: 6, pits: [[12, 18]], ey: 2.8, ledge: 5 }); darkAll(h);
   h.cubes = [[3, 0.35, 9.5]];
   h.plates = [{ pos: [9, 0, 2], door: "d1", hold: 3 }, { pos: [21, 0, 9.5], door: "d1" }]; h.doors = [exitDoor(L, 6, "d1", 2, 2.8)];
-  whiteOn(h, bx(10.2, 0.1, 0, 11.8, 2.6, 0.1));                                                           // beside the amber plate
+  whiteOn(h, bx(10.2, 0.1, 0, 11.8, 2.6, 0.1));                                                           // beside the amber plate: behind the sign
   whiteOn(h, bx(19.5, 0.1, W - 0.1, 21.5, 6.6, W));                                                       // by the far plate, tall
   whiteOn(h, bx(L - 0.1, 2.9, 8.8, L, 5.4, 11.2));                                                        // on the ledge, beside the door
+  whiteOn(h, bx(24.9, 0.05, 2.2, 25, 2.35, 3.7));                                                         // v8.59: on the ledge's face: the wrong one
   office(h, 19.5, 25.5, 4.3, 6.2, 0);
-  h.par = [90, 4];
-  h.signs.push(chSign(28, "SHORT NOTICE", 4.6, 5), scrawl("DAY 412. STILL", "'ONE MORE TEST'.  - O.", [24, 1.2, 12 - 0.02], [0, 0, -1], 2.8, 0.95));
+  h.par = [90, 5];
+  h.signs.push({ kind: "chamber", a: "TEST CHAMBER 28", b: "SHORT NOTICE", pos: [11.05, 1.5, 0.19], n: [0, 0, 1], w: 3.1, h: 1.95, rot: -0.07, loose: "sign28",
+      cover: { min: [10.1, 0.06, 0.1], max: [11.9, 2.65, 0.17] } },
+    scrawl("DAY 412. STILL", "'ONE MORE TEST'.  - O.", [24, 1.2, 12 - 0.02], [0, 0, -1], 2.8, 0.95));
   for (const sg of h.signs) if (sg.kind === "exit") sg.pos = [sg.pos[0] - 0.02, sg.pos[1], sg.pos[2]];
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, { badge: [20.5, 5.6, 11.2], num: 28, name: "Short Notice", track: 1, say: {
     intro: ["The plate with the amber ring is on a relay. When the weight comes off it, the door stays open for three more seconds. Three. I was feeling generous.", "The door wants both plates. The plain one across the acid does not wait for anybody. Neither do I, as a rule."],
-    hint: ["Three seconds is not long enough to do anything you should have done before. It is just long enough to regret it."], hint2: ["Set every portal you need before you step off the amber plate. The three seconds are for walking, not shooting."],
+    hint: ["Some things in this room are only there to be read."], hint2: ["The sign is hung over something. It was not hung well."],
+    sign: ["That sign was the only thing in this room that told the truth."],
     done: ["Three seconds, and you had most of them to spare. Do not look so pleased. The offices are empty. Nobody saw."] } });
 }
 function level30() {
@@ -2506,16 +2540,17 @@ function level31() {
   // Two white surfaces: the floor at the gantry's foot and the panel that slides along the wall above it. Step into the floor portal while the
   // panel is over the gantry and you land on top, by the crate. Then walk off the gantry into the same floor portal while the panel is back
   // over it: the fall throws you out across the acid. Anywhere else along the wall, the throw lands you in it
-  const L = 30, W = 20, H = 13, zc = 17, h = hall({ L, W, H, zc }); darkAll(h);
+  const L = 30, W = 20, H = 16, zc = 17, h = hall({ L, W, H, zc }); darkAll(h);
   const B = h.boxes; B.splice(B.findIndex(b => b.min[1] === -4 && b.max[1] === 0 && b.min[2] === -2 && b.max[2] === W + 2), 1);
   B.push(bx(-2, -4, -2, L, 0, 8, "dark"), bx(20, -4, 13, L, 0, W + 2, "dark"), bx(-2, -6, 8, L, -4, W + 2, "dark"));   // near strip, far walkway, pit floor
   h.air.push([0, -4, 8, L, 0, 13], [0, -4, 13, 20, 0, W]);
   h.acid.push({ x0: 0, x1: L, z0: 8, z1: 13, y: -3 }, { x0: 0, x1: 20, z0: 13, z1: W, y: -3 });
   for (const x of [5, 15, 25]) h.lamps.push(lamp(x, -2.4, 10.5, .55, 6, .25, 1, .45)); h.lamps.push(lamp(10, -2.4, 17, .55, 6, .25, 1, .45));
-  B.push(bx(20, 0, 0, 24, 8, 5.5, "dark"));                                                                 // the gantry
+  B.push(bx(20, 0, 0, 24, 11, 8, "dark"));                                                                  // the gantry
   whiteOn(h, bx(16.5, 0, 0.1, 20, 0.1, 5.4));                                                             // the floor at its foot
-  h.movers = [{ min: [4, 8.3, 0.1], max: [6.2, 10.8, 0.3], move: [17, 0, 0], travel: 4, dwell: 3 }];      // over the start, then over the gantry
-  h.cubes = [[22, 8.35, 3]]; h.plates = [{ pos: [25, 0, 17], door: "d1" }]; h.doors = [exitDoor(L, zc)];
+  h.movers = [{ min: [4, 13.3, 0.1], max: [6.2, 15.8, 0.3], move: [17, 0, 0], travel: 4, dwell: 3 }];      // over the start, then over the gantry (v8.59: the gantry is 11 m tall and runs out to the acid, the panel 3.5 m over it: a step in lands you on it, the fall off it clears it every time)
+  whiteOn(h, bx(1.5, 2.6, 0, 3.0, 4.9, 0.1));                                                              // v8.59 (Batch 3, choice pass): a fixed panel beside the moving one's start stop. Out of it, the fall from the gantry throws you into the acid
+  h.cubes = [[22, 11.35, 3]]; h.plates = [{ pos: [25, 0, 17], door: "d1" }]; h.doors = [exitDoor(L, zc)];
   h.start = { pos: [3, 0, 4], yaw: -Math.PI / 2, pitch: 0.15 };
   for (const l of h.lamps) if (l.z === W / 2) l.z = 4; for (const f of h.fixtures) if (f[2] === W / 2) f[2] = 4;
   h.lamps.push(lamp(25, H - .4, 17, .5, 9)); h.fixtures.push([25, H, 17]); h.par = [90, 3];
@@ -2524,7 +2559,7 @@ function level31() {
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, { num: 29, name: "Moving Target", track: 0, say: {
     intro: ["About leaving. The way out is being serviced. It has been being serviced for some time.", "While we wait, here is a chamber I had been saving. The white panel moves. A portal on it moves too. Do try to keep up."],
-    hint: ["The panel spends three seconds in each place. You spend a little under one second falling. I will let you do the arithmetic. You have nothing else on."], hint2: ["The panel's portal is only useful while it is over the gantry. Time your step for that, both ways."],
+    hint: ["The panel spends three seconds in each place. You spend a little under one second falling. I will let you do the arithmetic. You have nothing else on."], hint2: ["Only one of the panels up there goes anywhere you would want to land. It does not stay put."],
     done: ["You caught a moving wall twice, once with a crate. Most subjects only manage it the other way round."] } });
 }
 function level32() {
@@ -2847,22 +2882,28 @@ function level38() {
     done: ["You drifted the whole way with your arms out. I have a recording. I am keeping it."] } });
 }
 function level39() {
-  // v6.3 Rebound: both nozzles drip onto the near floor, where you can try the pastes safely. The run-up is on a platform you can't jump onto,
-  // across a gap. Paste falls through portals and keeps its speed: pink from the ceiling falls far, so it flies out of the wall panel onto the
-  // platform; green from the low nozzle barely moves, so it drops in the gap, where you can bounce off it up onto the platform
-  const L = 38, W = 12, H = 9, h = hall({ L, W, H, zc: 6, pits: [[22, 32]] }); darkAll(h);
-  h.boxes.push(bx(12, 0, 0, 22, 2.2, 7, "dark"));                                                           // the platform, the gap beside it is z 7 to 12
-  whiteOn(h, bx(0.1, 0, 0.1, 12, 0.1, W - 0.1));                                                          // the near floor
-  whiteOn(h, bx(17.5, 2.5, W - 0.1, 20.5, 4.9, W));                                                       // one panel on the wall over the gap
-  h.boxes.push(bx(7.6, 1.2, W - 0.35, 8.4, 1.6, W, "dark"));                                              // the low nozzle's housing
-  h.sprayers = [{ pos: [5, H - 0.12, 9.5], dir: [0, -1, 0], kind: "glide" }, { pos: [8, 1.4, W - 0.4], dir: [0, 0, -1], kind: "bounce" }];
-  h.par = [100, 3];
-  h.signs.push(chSign(25, "REBOUND", 4.6, 3.6));
-  // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
+  // v8.59 (Batch 3 = Batch J step 4): Rebound reworked. Both nozzles are on the near side. The pink one drips into a pen by the back wall, onto a
+  // white patch that cannot be seen from the floor: only from the low platform beside it, and the platform is only reached by bouncing on the
+  // green paste the other nozzle drips by the back wall. The far side is a shelf, then a second gap too wide to jump on foot, then the exit: it
+  // needs pink. Pink gets there the same way you do: through the patch in the pen and the one panel in the ceiling over the far shelf. Go first,
+  // and you are on the shelf with nothing to run on; the panel in the niche by the shelf takes you back into the pen
+  const L = 50, W = 12, H = 10, h = hall({ L, W, H, zc: 6, pits: [[12, 30], [38, 44]], exit: { wall: "z0", at: 47 } }); darkAll(h);
+  const B = h.boxes;
+  B.push(bx(2.6, 0, 0, 4.8, 1.6, 3.4, "dark"));                                                            // the low platform: too high to climb, a bounce gets you up
+  B.push(bx(7.2, 0, 0, 7.4, 1.6, 3.4, "dark"), bx(4.8, 0, 3.2, 7.4, 1.6, 3.4, "dark"));                     // the pen beside it (the platform is its fourth wall)
+  B.push(bx(6.5, 0, 0, 7.2, 0.75, 0.7, "dark"));                                                           // a step inside the pen: drop in and you can still climb out
+  whiteOn(h, bx(4.85, 0, 0.85, 7.15, 0.1, 2.35));                                                         // the patch the pink drips onto
+  B.push(bx(0, 1.2, 1.1, 0.35, 1.6, 1.9, "dark"));                                                         // the green nozzle's housing
+  h.sprayers = [{ pos: [6, H - 0.12, 1.6], dir: [0, -1, 0], kind: "glide" }, { pos: [0.4, 1.4, 1.5], dir: [1, 0, 0], kind: "bounce" }];
+  whiteOn(h, bx(32.85, H - 0.1, 5.25, 35.15, H, 6.75));                                                   // the one panel over the far shelf, in the ceiling
+  B.push(bx(31.4, 0, 10.8, 31.6, 3, W, "dark"), bx(33.4, 0, 10.8, 33.6, 3, W, "dark"));                    // a niche by the far shelf, and in it the way back
+  whiteOn(h, bx(31.75, 0.05, W - 0.1, 33.25, 2.35, W));
+  h.par = [90, 3];
+  h.signs.push(chSign(25, "REBOUND", 9.5, 3.6));
   return Object.assign(h, { num: 25, name: "Rebound", track: 2, say: {
-    intro: ["Two pastes. The green one throws back whatever lands on it. The pink one removes friction, which is the only thing that has ever held you back.", "Both nozzles drip on the floor by the door, where they can do no harm. Try them."],
-    hint: ["Paste is not clever. It goes where it is sent, as fast as it was falling. You could learn a lot from paste."], hint2: ["Paste goes through portals at the speed it fell. Send the pink across. Put the green where you will need a way up."],
-    done: ["You crossed ten metres of acid on a floor I had made slippery. In any other building that would be a lawsuit."] } });
+    intro: ["Two pastes. The green one throws back whatever lands on it. The pink one removes friction, which is the only thing that has ever held you back.", "The pink drips into its own little pen, where it can do no harm. The green drips wherever it likes. It has always been the difficult one."],
+    hint: ["Have you looked into the pen? You will need to be taller. Or bouncier."], hint2: ["Paste goes through portals at the speed it fell, and lands wherever the other portal points."],
+    done: ["You crossed two gaps on a floor I had made slippery. In any other building that would be a lawsuit."] } });
 }
 function level40() {
   // v6.4 Primer: only bare board (tan) can be primed, and a primed panel is the next place the primer can be thrown from. The nozzle primes the
@@ -2944,19 +2985,22 @@ function level42() {
     done: ["The socket has its spark, and you still have your eyebrows. I had a small bet with myself. I have lost it."] } });
 }
 function level43() {
-  // v6.3 Press: the switch holds the door for three seconds, and the door is past three presses that fall out of step. Nobody runs that.
-  // Two white panels: one by the switch, one beside the door, and the one by the door can only be hit in the short moment when all
-  // three presses are up at once (about half a second in every three and a half)
-  const L = 28, W = 10, H = 7, h = hall({ L, W, H, zc: 5 }); darkAll(h);
-  h.crushers = [0, 1, 2].map(i => ({ min: [9 + i * 4, 3.4, 0], max: [11 + i * 4, H + 3.4, W], drop: 3.4, period: 3.6, phase: [0, 2.6, 1.6][i] }));
-  whiteOn(h, bx(3, 0.1, W - 0.1, 5, 2.6, W));                                                              // by the switch
-  whiteOn(h, bx(22.5, 0.1, 0, 24.5, 2.6, 0.1));                                                           // by the door
-  h.switches = [{ pos: [0.02, 1.4, 2], n: [1, 0, 0], hold: 3, door: "d1" }]; h.doors = [exitDoor(L, 5)]; h.par = [45, 2];
+  // v8.59 (Batch 3 = Batch J step 4): Press reworked. The presses are re-timed: all three are never up at once (each is down for 2.4 s in every 6,
+  // a third of a cycle apart), but any two neighbours are both up for about 1.6 s, so you can go through one gap at a time and wait between them.
+  // The exit is in the side wall past the last press. The switch holds its door for 3 s, nowhere near long enough to walk it, so the door side is
+  // reached by portal: one panel beside the switch, one beside the door. The panel by the door is behind a fin: it shows only from the gap
+  // between the second and third presses. Go in, set it, come back, throw the switch, and step through
+  const L = 28, W = 10, H = 7, h = hall({ L, W, H, zc: 5, exit: { wall: "z0", at: 25 } }); darkAll(h);
+  h.crushers = [0, 1, 2].map(i => ({ min: [9 + i * 4, 3.4, 0], max: [11 + i * 4, H + 3.4, W], drop: 3.4, period: 6, hold: 1.0, phase: [0, 4, 2][i] }));
+  whiteOn(h, bx(2, 0.05, 0, 3.5, 2.35, 0.1));                                                              // beside the switch
+  whiteOn(h, bx(21.4, 0.05, 0, 22.9, 2.35, 0.1));                                                         // beside the door
+  h.boxes.push(bx(20.3, 0, 0, 20.6, H, 2.2, "dark"));                                                      // the fin that hides it from everywhere but the last gap
+  h.switches = [{ pos: [0.02, 1.4, 1.2], n: [1, 0, 0], hold: 3, door: "d1" }]; h.doors = [sideDoor(h, "d1", 1)]; h.par = [60, 3];
   h.signs.push(chSign(27, "PRESS", 4.6, 3.6));
   // v8.38 (Batch I-3b): the den that was here is cut; what it held is in a hidden corner, a kept den or another room (I3, above CHAMBERS)
   return Object.assign(h, { num: 27, name: "Press", track: 0, say: {
-    intro: ["The switch on the wall opens the door for three seconds. The door is at the far end. Between you and it are three presses that used to flatten sheet steel.", "They still flatten things. They are not particular about what. They are also not in time with each other. Nobody here has been able to fix that, because of the flattening."],
-    hint: ["The presses are almost never all up at the same time. Almost."], hint2: ["The panel by the door can only be seen when all three presses are up. Wait for that before you touch the switch."],
+    intro: ["The switch on the wall opens the door for three seconds. The door is past three presses that used to flatten sheet steel.", "They still flatten things. They are not particular about what. They take turns now, which is the closest thing to manners this room has."],
+    hint: ["The panel by the door is shy. It only shows itself to people who have already come most of the way."], hint2: ["A portal stays where you left it, however far you walk away from it."],
     done: ["Three seconds was plenty. I said it would be. I did not say it to you, but I said it."] } });
 }
 function level44() {
@@ -4585,8 +4629,8 @@ const CAM_PLAN = {
   "Second Wind": [{ m: "overExit", look: "start" }],
   "Press": "none",
   "Short Notice": [{ m: "window", office: 0, look: "exit" }],
-  "Moving Target": [{ m: "corner", w: "x0", end: 0, look: "exit" }],
-  "Terminal Velocity": [{ m: "pole", at: [27, 11], drop: 1.5, look: "start" }, { m: "lowDoor", look: "start" }],
+  "Moving Target": [{ m: "corner", w: "x0", end: 1, look: "exit" }],      // v8.59: the far corner (the gantry is 11 m tall now and hid the exit from the near one)
+  "Terminal Velocity": [{ m: "pole", at: [27, 11], drop: 1.5, look: "start" }, { m: "corner", w: "x1", end: 1, look: "start" }],      // v8.59: the door is up on the shelf now (no low door to hang a camera over)
   "Walkway": [{ m: "overEntry", look: "start" }],
   "Updraft": "none",
   "Primer": [{ m: "corner", w: "z0", a: 1, look: "start" }],
@@ -4749,9 +4793,9 @@ function secretAudit(only) {
             const p = [0, 0, 0]; p[k] = sg > 0 ? A.max[k] + 0.45 : A.min[k] - 0.45; p[o] = A.min[o] + (A.max[o] - A.min[o]) * f; p[1] = A.min[1] + 1.2;
             const q = p.slice(); q[k] = sg > 0 ? A.max[k] - 0.25 : A.min[k] + 0.25;
             if (!inAir(p) || inSolid(p) || (lv.denAir || []).some(a => p[0] > a[0] && p[0] < a[3] && p[2] > a[2] && p[2] < a[5])) continue; const fl = floorUnder(p); if (fl < -20) continue;      // (a den reached only through the sealed room is not outside it)
-            for (let y = fl + 0.4; y < A.max[1] + 1; y += 0.05) { p[1] = y; q[1] = y; if (!inSolid(p) && inAir(p) && clear(p, q, 0.02)) { const L0 = y - fl; if (L0 < lip) { lip = L0; lipAt = p.map(v => +v.toFixed(1)); } break; } }
+            for (let y = Math.max(fl + 0.4, A.min[1] + 0.05); y < A.max[1] + 1; y += 0.05) { p[1] = y; q[1] = y; if (!inSolid(p) && inAir(p) && clear(p, q, 0.02)) { const L0 = y - fl; if (L0 < lip) { lip = L0; lipAt = p.map(v => +v.toFixed(1)); } break; } }
           } }
-        X.lip = +lip.toFixed(2); X.lipAt = lipAt;
+        X.lip = +lip.toFixed(2); X.lipAt = lipAt;      // (v8.59: the scan starts at the sealed room's own floor: under an overhanging ledge is not a way in)
         if (lip < 1.6) X.probs.push("sealed room: a walk or jump gets in (lowest lip " + lip.toFixed(2) + " m over the floor at " + (lipAt || []).join(", ") + ")");
         if (!S.inside || !S.out || !S.out.length) X.probs.push("sealed room: no robot spots (inside, out)");
         else if (!inA([S.inside[0], S.inside[1] + 0.5, S.inside[2]])) X.probs.push("sealed room: its inside spot is not inside it");
@@ -4842,6 +4886,26 @@ function denCover(h, o) {
   const sp = DEN_SPEC[h.name] || {}, finds = (sp.items || []).filter(t => t.id).map(t => t.id);
   (h.secrets = h.secrets || []).push({ kind: "den", what: "den", id: o.id, open: { c: [xa, sy + 1.15, zs], n: [0, 0, -out], w: 1.5, h: 2.3 }, finds, badge: (sp.items || []).some(t => t.badge), way: o.way, cover: o.id, seen: o.seen, more: [] });
 }
+// v8.59 (Batch 3): a den whose way in is a SEALED ledge in front of it (sealed-rooms-plan.md, section 4): a balcony or catwalk on the side wall, lit,
+// always in view, no cover and nothing white anywhere in it (the den's own back panel is darkened, so nobody walks in by portal). You arrive on it
+// by a throw the room never asks for; you leave by stepping off. o: { x0, x1, d (depth out from the wall), rails: [[x0, x1] | "end0" | "end1"], id, way, seen, inside, out }
+function sealedLedge(h, o) {
+  const r = (h.dens || [])[0]; if (!r) throw new Error("sealedLedge: no den");
+  const { sy, zs, out } = r, z0 = Math.min(zs, zs - out * o.d), z1 = Math.max(zs, zs - out * o.d), zf = zs - out * o.d;
+  h.boxes.push(bx(o.x0, sy - 0.3, z0, o.x1, sy, z1, "dark"));                                              // the ledge
+  for (const rl of o.rails || []) {                                                                       // its rail: a top bar on thin posts (posts every 1.2 m)
+    if (rl === "end0" || rl === "end1") { const x = rl === "end0" ? o.x0 : o.x1 - 0.06; h.boxes.push(bx(x, sy + 0.9, z0, x + 0.06, sy + 1.0, z1, "dark")); for (let z = z0 + 0.1; z < z1 - 0.05; z += 1.2) h.boxes.push(bx(x, sy, z, x + 0.06, sy + 0.9, z + 0.06, "dark")); continue; }
+    const zr = out > 0 ? z0 : z1 - 0.06; h.boxes.push(bx(rl[0], sy + 0.9, zr, rl[1], sy + 1.0, zr + 0.06, "dark")); for (let x = rl[0]; x < rl[1] - 0.05; x += 1.2) h.boxes.push(bx(x, sy, zr, x + 0.06, sy + 0.9, zr + 0.06, "dark"));
+  }
+  const wp = h.boxes.find(b => b.mat === "white" && b.min[0] > r.xa - 0.8 && b.max[0] < r.xa + 0.8 && Math.abs((out > 0 ? b.min[2] : -b.max[2]) - (out > 0 ? zs + 5.9 : -(zs - 5.9))) < 0.05);
+  if (!wp) throw new Error("sealedLedge: no den panel"); darken(wp);
+  h.lamps.push(lamp((o.x0 + o.x1) / 2, sy + 2.6, (zf + zs) / 2, .5, 6, ...WARM));
+  h.air.push([o.x0, sy, z0, o.x1, sy + 2.7, z1]);
+  { const zb0 = Math.min(zs, zs + out * 12), zb1 = Math.max(zs, zs + out * 12); (h.denAir = h.denAir || []).push([o.x0 - 6, sy - 0.2, zb0, o.x1 + 6, sy + 3, zb1]); }      // the den behind it (and its back room): off the test track, and not "outside" for the sealed check
+  const sp = DEN_SPEC[h.name] || {};
+  (h.secrets = h.secrets || []).push({ kind: "sealed", what: "sealed room", id: o.id, air: { min: [o.x0, sy, z0], max: [o.x1, sy + 2.6, z1] }, inside: o.inside, out: o.out,
+    open: { c: [(o.x0 + o.x1) / 2, sy + 1.3, zf], n: [0, 0, -out], w: o.x1 - o.x0, h: 2.6 }, finds: (sp.items || []).filter(t => t.id).map(t => t.id), badge: (sp.items || []).some(t => t.badge), way: o.way, seen: o.seen, more: [] });
+}
 // v8.39: a light walkway is resting on this door (a den's cover): the light itself opens it
 const walkOn = (W, d) => W.walks.some(w => (w.segs || []).some(g => { const e = [g.o.x + g.d.x * g.len, g.o.y + g.d.y * g.len, g.o.z + g.d.z * g.len]; return [0, 1, 2].every(k => e[k] > d.min0[k] - 0.3 && e[k] < d.max0[k] + 0.3); }));
 const I3 = {
@@ -4918,15 +4982,17 @@ const I3 = {
   // 25. Key card 11: in a hollow under the platform, at the far end of the gap the green paste drops into, behind a fin
   "Rebound": h => {
     obsWindow(h, { w: "z0", a: 29, y: 6.8, props: ["chair"] });
-    h.boxes.push(bx(20.2, 0, 7, 20.4, 1.2, 8.3, "dark"));
-    corner(h, { id: "card11", o: [21.2, 0.5, 8], dir: [0, 0, -1], a: 21.2, y: 0.05, w: 0.9, hh: 0.85, d: 0.8, lit: true, badge: true, by: 0.3, br: 1.15, way: "look", seen: [[21.2, 0, 8.5]] });
+    // v8.59: Rebound is rebuilt; key card 11 is in a lit hollow in the back of a crate of spare nozzles on the far shelf, on the side facing the wall. You only find it if you went across, and looked behind it
+    h.boxes.push(bx(34.6, 0, 9.0, 36.4, 2.2, 10.6, "dark"));
+    corner(h, { id: "card11", o: [35.5, 0.5, 11.4], dir: [0, 0, -1], a: 35.5, y: 0.05, w: 0.9, hh: 0.85, d: 0.8, lit: true, badge: true, by: 0.3, br: 1.15, way: "look", seen: [[35.5, 0, 11.3]] });
   },
-  // 27. The emergency-lights breaker: in a recess in the wall between the second and third presses. Its cover only slides open while all three presses
-  // are up at once and you are standing between them
+  // 27. The emergency-lights breaker: in a recess in the wall between the second and third presses. v8.59: its cover slides open while the switch is
+  // counting down and you are standing between those two presses (the old trigger, all three up at once, never happens since the re-timing)
   "Press": h => {
     ajar(h, "z0", 20);
-    corner(h, { id: "lights-c", wall: "z1", a: 16, y: 0.2, w: 1.0, hh: 1.0, d: 0.6, lit: true, cover: "lock27", more: ["lights"], way: "presses", seen: [[16, 0, 8]] });
-    h.doors.push({ id: "lock27", zf: 1, hide: true, latch: true, presses: true, near: [16, 8.6, 2.2], min: [15.5, 0.2, 10.02], max: [16.5, 1.2, 10.15], rise: 1.1, need: 1 });
+    corner(h, { id: "lights-c", wall: "z1", a: 16, y: 0.2, w: 1.0, hh: 1.0, d: 0.6, lit: true, cover: "lock27", more: ["lights"], way: "switch", seen: [[16, 0, 8]] });
+    // v8.59: the presses are never all up now, so the cover answers to the switch instead: it opens while the switch is still counting down and you are already back in the gap between presses 2 and 3 (by portal, then a dash under press 3)
+    h.doors.push({ id: "lock27", zf: 1, hide: true, latch: true, when: W => W.switches[0] && W.switches[0].left > 0 && player.p.x > 15.1 && player.p.x < 16.9, min: [15.5, 0.2, 10.02], max: [16.5, 1.2, 10.15], rise: 1.1, need: 1 });
     (h.breakers = h.breakers || []).push({ id: "lights", pos: [16, 0.75, 10.57], n: [0, 0, -1], label: "Emergency lights", fx: "lights" });
   },
   // 28. Key card 12: in a cupboard under the exit ledge, by the corner. It only opens while the amber plate is counting down and you are already over there
@@ -4937,8 +5003,8 @@ const I3 = {
   },
   // 29. Key card 13: on a shelf under the sliding panel's other stop, over the start. Go through it when it is over there and you land on the shelf, not the floor
   "Moving Target": h => {
-    h.boxes.push(bx(3.9, 7.6, 0.38, 6.3, 8.0, 4.8, "dark"), bx(3.9, 8.0, 4.7, 6.3, 8.6, 4.8, "dark"), bx(3.9, 8.0, 0.38, 4.0, 8.6, 4.7, "dark"), bx(6.2, 8.0, 0.38, 6.3, 8.6, 4.7, "dark"));      // a balcony as deep as the gantry top: you come out of the panel moving
-    corner(h, { id: "card13", perch: [5.1, 8.0, 3.4], badge: true, by: 0.3, br: 1.3, way: "ride", seen: [[8, 0, 6]], tell: { min: [3.9, 7.6, 0.38], max: [6.3, 8.6, 4.8] } });
+    h.boxes.push(bx(3.9, 12.6, 0.38, 6.3, 13.0, 4.8, "dark"), bx(3.9, 13.0, 4.7, 6.3, 13.6, 4.8, "dark"), bx(3.9, 13.0, 0.38, 4.0, 13.6, 4.7, "dark"), bx(6.2, 13.0, 0.38, 6.3, 13.6, 4.7, "dark"));      // a balcony as deep as the gantry top: you come out of the panel moving (v8.59: raised with the panel)
+    corner(h, { id: "card13", perch: [5.1, 13.0, 3.4], badge: true, by: 0.3, br: 1.3, way: "ride", seen: [[8, 0, 6]], tell: { min: [3.9, 12.6, 0.38], max: [6.3, 13.6, 4.8] } });
   },
   // ---- the seven dens that stay. Each doorway now has a plain panel over it, the same as the wall round it, that the room's own device opens for good
   "Air Mail": h => denCover(h, { id: "cover12", way: "pad", seen: [[3, 0, 6]], ev: { min: [23.1, 3.2, 8.7], max: [24.6, 5.5, 10.2] } }),      // stand at the back of the ledge: only the crate's pad gets you up there
@@ -4956,8 +5022,10 @@ const I3 = {
       badge: (sp.items || []).some(t => t.badge), way: "fling", cover: "den23-panel", seen: [[5.5, 14, 2.5]], more: [] });
     obsWindow(h, { w: "z0", a: 26, y: 10, lit: true, props: ["chair"] });
   },
-  "Long Jump": h => denCover(h, { id: "cover24", way: "fling", seen: [[5, 0, 8]], ev: { min: [0.1, 16.2, 4.4], max: [3, 21.8, 7.6] } }),         // only a strip portal higher than the gantry throws you past it
-  "Second Wind": h => { denCover(h, { id: "cover26", way: "pad", seen: [[5, 0, 8]], ev: { min: [24, 14.5, 0.3], max: [29, 18, 3.8] } }); obsWindow(h, { w: "z1", a: 40, y: 12, props: ["monitor", "mug"] }); }, // at the top of the pad's lob
+  // v8.59 (Batch 3): Long Jump's den has no cover now. Its balcony is a sealed room: only the very top of the strip throws you over its rail, and only if you steer for it
+  "Long Jump": h => sealedLedge(h, { id: "balcony24", x0: 34.2, x1: 40, d: 3.4, rails: ["end0"], way: "steer", seen: [[19, 5, 6]], inside: [36.4, 2.2, 10.6], out: [[36.4, 7.2], [36.4, 6]] }),
+  // v8.59: Second Wind's den has no cover now: a catwalk high over the island, a sealed room. The gantry fall out of the high piece, steered toward the wall, lands on it
+  "Second Wind": h => { sealedLedge(h, { id: "catwalk26", x0: 27.5, x1: 31, d: 3.2, rails: ["end1"], way: "steer", seen: [[24.5, 4, 6]], inside: [29.25, 9, 10.4], out: [[29.25, 7.6], [29.25, 6]] }); obsWindow(h, { w: "z1", a: 40, y: 12, props: ["monitor", "mug"] }); },
   // ---- v8.39 Batch I-4: rooms 31 to 38. Updraft [32] has nothing at all
   // 31. The den is up the wall over the bank, behind a plain panel, across from a white panel nobody needs. Send the light out of that panel and it runs across, high up,
   // to the blank wall, and the wall lets it in. You get up there the way the light did
@@ -5013,7 +5081,8 @@ const I3 = {
     (h.secrets = h.secrets || []).push({ kind: "den", what: "den", id: "den38", open: { c: [28.9, 1.15, 12], n: [0, 0, -1], w: 1.5, h: 2.3 }, finds: (sp.items || []).filter(t => t.id).map(t => t.id), badge: false, way: "edge", cover: null,
       seen: [[22.8, 3, 4.4]], tell: { min: [25.1, 0.45, 8], max: [25.9, 2.4, 8.25] }, more: [] });
   },
-  "Terminal Velocity": h => { denCover(h, { id: "cover30", way: "loop", seen: [[5, 0, 9]], ev: { min: [2.9, 8, 3.9], max: [7.1, 15, 8.1], empty: true } }); obsWindow(h, { w: "z0", a: 30, y: 11, lit: true, props: ["chair", "monitor"] }); }, // round the loop with nothing in your hands
+  // v8.59: Terminal Velocity's den has no cover now: a mezzanine on the side wall over the far floor, a sealed room. A low exit, late, steered toward the wall
+  "Terminal Velocity": h => { sealedLedge(h, { id: "mezz30", x0: 32, x1: 41, d: 3.2, rails: ["end1"], way: "loop", seen: [[8, 0, 6]], inside: [36.5, 2.4, 10.4], out: [[36.5, 7.6], [36.5, 6]] }); obsWindow(h, { w: "z0", a: 30, y: 11, lit: true, props: ["chair", "monitor"] }); }, // round the loop, out of the back wall low and late
 };
 
 // v8.40 (Batch J step 1): the side-exit test rooms (?exittest only). A: the exit halfway down the near wall. B: the exit by your shoulder, behind
@@ -5711,7 +5780,7 @@ function buildLevel(idx) {
   try { planDock(lv); } catch (e) { console.error(e); lv.dock = null; }       // v7.1: the lift alcove behind the start
   try { lintDress(lv, idx); } catch (e) { console.error(e); }                 // v8.2: Ted & Lint stickers and Ted's notes
   for (const sg of lv.signs) if (sg.kind === "chamber" && /^TEST CHAMBER/.test(sg.a)) sg.a = "TEST CHAMBER " + String(lv.num).padStart(2, "0");   // numbered by the chamber it belongs to
-  const W = world = { idx, lv, solids: lv.boxes, air: lv.air.map(a => bx(...a)), doors: [], plates: [], cubes: [], camProps: [], acid: [], fx: [], t: 0, dyn: [], sentries: [], beams: [], receivers: [], fields: [], gravs: [], pools: [], offices: [], cams: [], movers: [], glass: [], spinners: [], core: null, walks: [], streams: [], sprayers: [], sparkers: [], sockets: [], crushers: [], shifters: [], boards: [], burners: [], straps: [], switches: [], blobs: [], patches: [], ev: {} };
+  const W = world = { idx, lv, solids: lv.boxes, air: lv.air.map(a => bx(...a)), doors: [], plates: [], cubes: [], camProps: [], acid: [], fx: [], t: 0, dyn: [], sentries: [], beams: [], receivers: [], fields: [], gravs: [], pools: [], offices: [], cams: [], movers: [], glass: [], spinners: [], core: null, walks: [], streams: [], sprayers: [], sparkers: [], sockets: [], crushers: [], shifters: [], boards: [], burners: [], straps: [], switches: [], blobs: [], patches: [], signCovers: [], ev: {} };
   // static surfaces
   // v8.6: furniture (`lv.furn`, the kit in furniture.js). Its lamps join the bake; its solid boxes join the level AFTER the bake, so they
   // block you, crates and shots and take no portals, but are never drawn (the furniture's own meshes are the look)
@@ -5760,7 +5829,7 @@ function buildLevel(idx) {
         s.pos[1] = Math.max(floor + s.h / 2, lim - s.h / 2 - Math.max(0, (lim - floor - s.h) / 2));      // centred in the gap
       }
     }
-    if (s.kind === "chamber" && s.n[2] > 0.5) {        // v6.7: a panel standing proud of the wall under a sign hid half of it: lift the sign above a white panel, or set it on the face of a dark one
+    if (s.kind === "chamber" && s.n[2] > 0.5 && !s.loose) {        // v6.7: a panel standing proud of the wall under a sign hid half of it: lift the sign above a white panel, or set it on the face of a dark one
       let up = null, fwd = 0;
       for (const b of lv.boxes) {
         if (b.max[2] <= s.pos[2] + 0.03 || b.min[2] > s.pos[2] + 0.4 || b.min[2] < s.pos[2] - 0.3) continue;
@@ -5778,6 +5847,10 @@ function buildLevel(idx) {
     const off = lint ? 0.012 : 0.02;
     m.position.set(s.pos[0] + s.n[0] * off, s.pos[1] + s.n[1] * off, s.pos[2] + s.n[2] * off);
     m.lookAt(m.position.x + s.n[0], m.position.y + s.n[1], m.position.z + s.n[2]); if (s.rot) m.rotateZ(s.rot); levelGroup.add(m);
+    if (s.loose) {      // v8.59 (Batch F): a sign hung loose over a panel. A thin cover behind it takes no portal; a portal shot that hits it brings the sign down (signFall)
+      const c = s.cover, box = { min: c.min.slice(), max: c.max.slice(), mat: "dark", portal: false, signCover: s.loose };
+      W.signCovers.push({ id: s.loose, box, gone: false, m, q0: m.quaternion.clone(), p0: m.position.clone(), n: s.n.slice(), h: s.h, t: -1 });
+    }
   }
   buildLoose(lv);                                    // v8.3: the lost-and-found shelf
   // acid pools
@@ -6381,6 +6454,7 @@ function collectSolids(withCubes, except, noDyn) {
   for (const m of world.crushers) _sol.push(m.box);
   for (const m of world.shifters) _sol.push(m.box);
   for (const m of world.boards) if (!m.gone) _sol.push(m.box);      // v8.47: boards, until they are burnt
+  for (const m of world.signCovers) if (!m.gone) _sol.push(m.box);      // v8.59: a loose sign's cover, until the sign is down
   if (withCubes) { for (const c of world.cubes) if (!c.held && c !== except) _sol.push(cubeBox(c)); for (const c of world.sentries) if (!c.held && c !== except) _sol.push(cubeBox(c)); }
   return _sol;
 }
@@ -6508,6 +6582,22 @@ const _fwd = new V3();
 function viewDir(out) { return out.set(-Math.sin(player.yaw) * Math.cos(player.pitch), Math.sin(player.pitch), -Math.cos(player.yaw) * Math.cos(player.pitch)); }
 function eyePos(out) { return out.set(player.p.x, player.p.y + EYE, player.p.z); }
 const portalLimit = () => (world.lv.par ? world.lv.par[1] : 4) + 2;      // challenge mode: this many portals per attempt at a room
+// v8.59 (Batch F, Short Notice): a loose sign drops off the wall when a portal shot hits it. It swings down and lies flat at the foot of the
+// wall, never solid. world.ev["sign:" + id] is set; the room's say.sign line plays once. It is back on the wall when the room is built again
+function signFall(id) {
+  const c = world && world.signCovers.find(q => q.id === id && !q.gone); if (!c) return;
+  c.gone = true; c.t = 0; world.ev["sign:" + id] = 1; sndAt(c.p0); sfx.camCrash && sfx.camCrash();
+  const L = world.lv.say && world.lv.say.sign; if (L && L.length) say("sign", L[0]);
+}
+function signsStep(dt) {
+  for (const c of world.signCovers) {
+    if (c.t < 0 || c.t >= 1) continue;
+    c.t = Math.min(1, c.t + dt / 0.7); const e = c.t * c.t;                              // it falls, faster as it goes
+    const m = c.m, fy = 0.012, n = c.n;
+    m.quaternion.copy(c.q0); m.rotateX(-Math.PI / 2 * e);                                  // tips forward off its last fixing, face up when flat
+    m.position.set(c.p0.x + n[0] * (c.h / 2) * e, c.p0.y + (fy - c.p0.y) * e, c.p0.z + n[2] * (c.h / 2) * e);
+  }
+}
 function firePortal(idx) {
   if (Lift.on) return;          // v7.1: no shots while the lift is still moving (the next room is already built behind it)
   if (state !== "play" || !world) return;
@@ -6523,6 +6613,7 @@ function firePortal(idx) {
   kick = 1; $("cross").classList.remove("pulse"); void $("cross").offsetWidth; $("cross").classList.add("pulse");
   setGunColor(idx); sfx.shoot(idx);
   const h = res.hit, shotCam = camShot(res);       // v7.8: a shot that hits a camera knocks it off, whatever the wall behind it is made of
+  if (h && h.box.signCover) { signFall(h.box.signCover); fxOrb(idx, o.clone().add(tmpA.copy(d).multiplyScalar(0.5)), h.point, -1, null); return; }      // v8.59: the shot brings a loose sign down; no portal
   if (shotCam) dropCam(shotCam.c);
   if (!h) { fxOrb(idx, o.clone().add(tmpA.copy(d).multiplyScalar(0.5)), o.clone().add(tmpA.copy(d).multiplyScalar(40)), null); return; }
   if (shotCam && !h.box.portal) { fxOrb(idx, o.clone().add(tmpA.copy(d).multiplyScalar(0.5)), shotCam.p, -1, null); return; }
@@ -7904,6 +7995,7 @@ function v5Doors(W) {
   }
 }
 function v5Step(dt) {
+  if (world.signCovers.length) signsStep(dt);      // v8.59: a loose sign on its way down
   const W = world, pl = player, alive = state === "play";
   if (W.zones5) for (const z of W.zones5) if (!W.ev[z.ev] && alive && (!z.empty || !holding) && inBox(z, pl.p.x, pl.p.y, pl.p.z)) { W.ev[z.ev] = true; if (z.line) say(null, z.line); }
   if (W.walks.length || W.streams.length) { if (W.t - W.pathT > 1 / 40 || W.pathT > W.t) { W.pathT = W.t; v5Paths(); } }

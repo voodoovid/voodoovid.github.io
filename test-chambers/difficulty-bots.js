@@ -1,5 +1,6 @@
 /* Test Chambers: the Difficulty Check robots (v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three;
-   v8.56 (Batch 1C = Batch L step L-1, Nov 30, 2026) adds solving and obvious-plan robots for rooms 39 to 55, a Prism shortcut robot, and the robots for sealed rooms).
+   v8.56 (Batch 1C = Batch L step L-1, Nov 30, 2026) adds solving and obvious-plan robots for rooms 39 to 55, a Prism shortcut robot, and the robots for sealed rooms;
+   v8.59 (Batch 3 = Batch J step 4, Nov 30, 2026) adds solving and obvious-plan robots for rooms 24 to 30, sealedIn robots for the three Act 4 ledges, and DIFF_DEN_IN (Gantry's watch booth)).
    Used by difficulty.html, which loads the game in a hidden frame with ?diffcheck (no frame loop, no lift rides, its own saves) and
    drives it one physics step at a time. One file for the page and for the headless runs, so both run the same robots.
    - DIFF_BOTS.install(win): puts the robot's hands, B, into the game's window (walk, aim, fire, use, step...).
@@ -801,7 +802,11 @@
       20: "Field Trip's nine include one crate carried to two buttons. Two Keys is seven: its difficulty is which panel is safe, not the count (Batch 2, v8.57).",
       21: "Mirror Test is the plan's deliberate exception: two steps, and the whole difficulty is the angle (batchJ-plan.md, sections 3 and 6).",
       34: "Crate Seven is a timing room: its difficulty is the three-second door and the wrong way up, not the number of steps. The plan listed this fall.",
-      37: "Retrieval takes one step fewer than Cold Storage, whose count includes two presses of the pump button. The plan lists both rooms at 8." },
+      37: "Retrieval takes one step fewer than Cold Storage, whose count includes two presses of the pump button. The plan lists both rooms at 8.",
+      // v8.59 (Batch 3, Batch J step 4): Act 4's falls
+      25: "Rebound counts 4, but its two hardest moves are not steps on this page: the bounce on the green paste (the only way up to see into the pen) and the glide-run over the second gap. Its difficulty is seeing the pen and sending the paste ahead of you (Batch 3, v8.59).",
+      27: "Press is a timing room: few steps, but every gap between the presses is a wait you judge, and the door-side panel shows only from the last gap (Batch 3, v8.59).",
+      29: "Moving Target is a timing room: two rides on a moving panel, each at the right moment. The waiting is not counted (Batch 3, v8.59)." },
     // v8.45 (Batch J step 5): two of the five tests cannot be measured by a robot. The room's builder writes down whether it passes each, and why.
     // A room that reaches its number of tests (4 in Act 5) is not marked red for a test it does not need
     judged: {
@@ -822,6 +827,14 @@
       36: { order: null, second: "The pump button runs the float both ways. The sentry is the passenger and then the door's weight." },
       37: { order: "The crate has to leave the cell by its own panel before the light is sent to the far bank: the cell's field closes whatever portals you had.", second: "The same landing panel carries both walkways. The back-wall panel is the first walkway and then the crate's way out." },
       38: { order: "The crate rides the pad before you do. Both sentries go on the buttons before you give up the portal that took you behind them.", second: "The crate is a missile, not a weight. The sentries are the weights. The terrace portal is your way down and then the light's way across." },
+      // v8.59 (Batch 3, Batch J step 4): rooms 24 to 30, written by the builder from each room's code and robots
+      24: { order: "The island's switch comes before the far floor: over there the door is shut, and the way home only goes back to the start.", second: "The near-floor portal starts all three falls and is the way home from the island and from the far floor. The strip is the island's height first, then the far floor's." },
+      25: { order: "You have to be up on the platform before the pen's patch can be shot, and the pink has to be across before the second gap can be cleared.", second: "The pen's patch and the ceiling panel carry the pink across, then you. The green paste is your way up to see the pen." },
+      26: { order: "The low piece first, for the gantry fall; the high piece only once you stand on the island, for the pad's fall.", second: "The strip is used twice, at two heights: the near-floor portal starts the first fall and the square the second." },
+      27: { order: "The door-side panel has to be set from the last gap before the switch is thrown: three seconds is only enough to walk.", second: "The gaps between the presses are where you wait, and the last one is the only place the door-side panel shows." },
+      28: { order: "The sign comes down before the crate can cross; the far portal goes up to the ledge only after the crate is on its plate.", second: "The near panel carries the crate across, brings you back, and then puts you on the ledge." },
+      29: { order: "Up onto the gantry while the panel is over it, and off it again only when the panel is back.", second: "The floor portal at the gantry's foot and the moving panel take you up, then throw you and the crate across." },
+      30: { order: "The crate goes round first and out low; you go round after it and out high. The button is in the well, the door up on the shelf.", second: "The loop makes the crate's speed and then yours; the tall back wall is the crate's low exit and then your high one." },
       // v8.56 (Batch 1C, L-1): written by the builder of the robots, from each room's code and robot. A claim is left out (null) where the room does not make it
       39: { order: "The near sentry goes first: the far one's mirror panel shows only from ground the near one covered. The bay panel shows only once the far one is down.", second: "The left-hand panel is a window for the far sentry, then its mirror, then your door into the bay with a body in your arms." },
       40: { order: null, second: "The beam's landing panel carries the bare beam to the second receiver, then the light the prism turns to the third." },
@@ -1126,6 +1139,50 @@
       return inA(pl.p) && B.deaths() === 0 && B.state() === "play";
     }
   };
+  // v8.59 (Batch 3): the three sealed ledges of Act 4. Each steers sideways (strafe, facing along the throw) once it is through the portal
+  const strafeIn = (B, tc, inA, sx, max = 6) => { const pl = B.pl(); B.step(max, () => { if (pl.p.x > sx) { pl.yaw = -Math.PI / 2; pl.pitch = 0; tc.inp.right = 1; } return pl.ground && pl.p.x > sx + 2; }); tc.inp.right = 0; B.step(1); return inA(pl.p) && B.deaths() === 0 && B.state() === "play"; };
+  sealedIn["Long Jump"] = function (B, tc, inA) {      // the very top of the strip, the long fall, and steer for the wall: over the balcony's rail
+    B.load('Long Jump'); B.step(0.5); const pl = B.pl();
+    B.walk(3.6, 3.6); B.fire(1, 0.05, 21, 6); B.walk(3.8, 2, { r: 0.08 }); B.fire(0, 6.9, 0.05, 2);
+    B.face(8, 2); tc.inp.fwd = 0.35; B.step(2, () => !pl.ground && pl.v.y < -1); tc.inp.fwd = 0; B.step(4, () => pl.p.x > 0.6 && pl.v.x > 5); return strafeIn(B, tc, inA, 0.6);
+  };
+  sealedIn["Second Wind"] = function (B, tc, inA) {      // the gantry fall out of the HIGH piece (the one that drops you in the second pit), steered toward the wall: onto the catwalk
+    B.load('Second Wind'); B.step(0.5); const pl = B.pl();
+    B.walk(3.6, 3.7); B.fire(1, 0.05, 21.4, 6); B.fire(0, 3.6, 0.05, 6.7);
+    B.face(3.6, 9); tc.inp.fwd = 0.35; B.step(2, () => !pl.ground && pl.v.y < -1); tc.inp.fwd = 0; B.step(4, () => pl.p.x > 0.6 && pl.v.x > 5); return strafeIn(B, tc, inA, 0.6);
+  };
+  sealedIn["Terminal Velocity"] = function (B, tc, inA) {      // round the loop until fast, then out of the back wall LOW, at the panel's end nearest the wall, and steer: onto the mezzanine
+    B.load('Terminal Velocity'); B.step(0.5); const pl = B.pl();
+    B.walk(8.5, 6); B.fire(0, 5, 0.05, 6); B.fire(1, 5, 15.95, 6);
+    B.walk(8.2, 6); B.into(2, 6, () => !pl.ground && pl.v.y < -2, 0.35, 4); B.step(6, () => pl.v.y < -64);
+    B.fire(1, 0.05, 6, 7.8); B.step(2, () => pl.p.x > 0.6 && pl.v.x > 5); return strafeIn(B, tc, inA, 0.6);
+  };
+  // v8.59 (Batch 3): Gantry's watch booth (v8.58) is a den behind a crooked panel, not the sealed kind, so it has its own robot: the crate's throw knocks the panel in, then yours lands you inside
+  const denIn = {
+    "Gantry": function (B, tc) {
+      const r = {}; B.load('Gantry'); B.step(0.5); const pl = B.pl(), w = B.world(), c = w.cubes[0], d = (w.lv.dens || [])[0];
+      const inDen = () => d && pl.p.x > d.xa - 2 && pl.p.x < d.xa + 2 && pl.p.y - 0.92 > d.sy - 0.2 && pl.p.z > 12;
+      // the crate's throw: the lower guard has to be down first (the floor patch takes no portal while it stands), as in the room's own solve
+      const [S2, S1] = w.sentries; B.walk(5.4, 1.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+      B.walk(S1.p.x, 2.9, { r: 0.08 }); B.aim(S1.p.x, 1, S1.p.z + 0.2); B.step(0.3); B.use('drop it on the guard below'); B.step(3, () => S1.state !== 'on'); B.step(1.5);
+      r.ev0 = !!w.ev['loose:den23-panel'];
+      r.a = B.fire(1, 5.5, 16.5, 0.05);
+      // fetch the crate back up: down to the floor, crate, into the patch, out of the roof onto the gantry
+      B.walk(1.6, 3.2); B.face(1.6, 6); tc.inp.fwd = 0.5; B.step(3, () => pl.ground && pl.p.y < 1.2); tc.inp.fwd = 0; B.step(0.5);
+      B.walk(c.p.x + 1.1, c.p.z, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate again'); r.held = !!B.held();
+      B.walk(5, 9); r.b = B.fire(0, 5, 0.1, 4.9); B.walk(5, 11.4); r.c = B.fire(1, 4.75, 16.98, 3);
+      B.walk(5, 8.2); B.into(5, 3, () => pl.p.y > 12.5 && pl.ground, 0.5, 5); B.step(0.5); r.top = B.at();
+      r.d = B.fire(1, 5.5, 16.5, 0.05);
+      if (!B.held()) { B.walk(c.p.x + 0.9, c.p.z + 0.6, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('pick the crate up again on the gantry'); } r.held2 = !!B.held();
+      // let the crate go from one side of the patch's line: it comes back out of the panel behind you at head height, and in line it hits you
+      B.walk(4.0, 3.2, { r: 0.05, look: [5, 13, 5] }); B.aim(5.6, 13.2, 5.6); B.step(0.4); B.use('let the crate go over the edge, from the side'); B.walk(2.2, 2.2, { r: 0.1 });
+      B.step(4); r.crate = B.P(c); r.knocked = c.p.z > 12.2 && c.p.y > 11.5;
+      B.walk(5, 1.6, { r: 0.1 }); B.walk(5, 3.2, { r: 0.08 }); B.face(5, 9); pl.pitch = 0; tc.inp.fwd = 0.3; B.step(2, () => !pl.ground && pl.p.y < 13.9); tc.inp.fwd = 0; pl.v.set(0, pl.v.y, 0.6);
+      r.tr = []; let k = 0; B.step(5, () => { if (k++ % 8 === 0 && pl.p.z > 6) r.tr.push(B.at()); return pl.ground && pl.p.z > 9; }); B.step(1); r.inside = inDen(); r.at = B.at();
+      return Object.assign(r, { state: B.state(), deaths: B.deaths() });
+    }
+  };
+  root.DIFF_DEN_IN = denIn;
   // run the robots for every sealed room in a secretAudit result, and add what they find to that room's problems
   function sealedCheck(win, audit, only) {
     const out = [];
@@ -1137,6 +1194,142 @@
       out.push(Object.assign({ room: r.name }, res));
     }
     return out;
+  }
+  /* ---------- v8.59 (Batch 3 = Batch J step 4): robots for the rooms of Act 4 (24 to 30), as each was built. Solving robots go in `solve`,
+     obvious-plan robots in `first`. B.off(x, z, dir) walks off an edge slowly and lets the fall happen ---------- */
+  const B3 = {
+    // walk slowly off an edge toward (x, z) and wait until the trip through the floor portal is done (fast sideways)
+    offEdge(B, tc, x, z, until, max = 6) { const pl = B.pl(); B.face(x, z); tc.inp.fwd = 0.35; B.step(2, () => !pl.ground && pl.v.y < -1); tc.inp.fwd = 0; B.step(max, until); B.step(0.6); },
+    // strafe sideways (right = +1 / -1) once past x = sx, facing +x, until on the ground
+    strafe(B, tc, sx, right, max = 6) { const pl = B.pl(); B.step(max, () => { if (pl.p.x > sx) { pl.yaw = -Math.PI / 2; pl.pitch = 0; tc.inp.right = right; } return pl.ground && pl.p.x > sx; }); tc.inp.right = 0; B.step(0.5); }
+  };
+  {
+  const S = solve, F = first;
+  S["Long Jump"] = function (B, tc) {      // v8.59: a middle-height fling onto the island and its switch; home behind the hut; up by the roof; then the high fling to the far floor
+    const r = {}; B.load('Long Jump'); B.step(0.5); const pl = B.pl();
+    B.walk(3.6, 3.6); r.b = B.fire(1, 0.05, 10.5, 6); B.walk(3.8, 2, { r: 0.08 }); r.a = B.fire(0, 6.9, 0.05, 2);
+    B3.offEdge(B, tc, 8, 2, () => pl.ground && pl.p.x > 12); B.count('fall into the floor, out of the strip: onto the island'); r.island = B.at();
+    B.walk(20.1, 6); B.face(21, 6); B.aim(20.58, 6.3, 6); B.use('throw the switch'); r.door = B.door();
+    B.walk(19.8, 9.3); B.walk(21.9, 9.3); r.c = B.fire(1, 21.9, 5.05, 6);
+    B.walk(21.9, 8.0); B.into(21.9, 5.5, () => pl.p.x < 10, 0.5, 4); B.count('into the patch behind the hut, up out of the near floor'); r.home = B.at();
+    B.walk(6, 10); r.d = B.fire(1, 2, 21.95, 3.2);
+    B.walk(4.7, 2); B.into(9, 2, () => pl.p.y > 14 && pl.ground, 0.3, 5); B.count('into the near floor, down out of the roof onto the gantry'); r.top = B.at();
+    B.walk(3.6, 3.6); r.e = B.fire(1, 0.05, 19, 6);
+    B.walk(3.8, 2, { r: 0.08 }); B3.offEdge(B, tc, 8, 2, () => pl.ground && pl.p.x > 12); B.count('fall into the floor, out of the top of the strip: over everything'); r.far = B.at();
+    B.walk(36, 1.5); B.walk(36, -3, { time: 5 }); return B.res(r);
+  };
+  S["Second Wind"] = function (B, tc) {      // v8.59: the gantry fall out of the low piece onto the island; there, the square and the high piece; the pad's lob into the square, out onto the exit ledge
+    const r = {}; B.load('Second Wind'); B.step(0.5); const pl = B.pl();
+    B.walk(3.6, 3.7); r.a = B.fire(1, 0.05, 14.5, 6); r.b = B.fire(0, 3.6, 0.05, 6.7);
+    B3.offEdge(B, tc, 3.6, 9, () => pl.ground && pl.p.x > 20, 6); B.count('fall into the floor, out of the low piece: onto the island'); r.island = B.at();
+    B.walk(26, 6); r.c = B.fire(0, 28.5, 4.12, 2); r.d = B.fire(1, 0.05, 21.4, 6);
+    B.walk(24, 3.4); B.walk(24, 2, { time: 2, until: () => !pl.ground }); B.count('the pad'); B.step(8, () => pl.ground && pl.p.x > 38); B.count('down into the square, out of the high piece: onto the ledge'); B.step(0.5); r.ledge = B.at();
+    B.walk(45, 6); B.walk(49, 6, { time: 5 }); return B.res(r);
+  };
+  F["Second Wind"] = { what: "One portal on the strip for both falls: the low piece, the one that got you to the island. The pad's fall out of it meets the face of the exit ledge and drops you on the floor at its foot. The white patch there takes you back to the island.", run: function (B, tc) {
+    const r = {}; B.load('Second Wind'); B.step(0.5); const pl = B.pl();
+    B.walk(3.6, 3.7); B.fire(1, 0.05, 14, 6); B.fire(0, 3.6, 0.05, 6.7); B3.offEdge(B, tc, 3.6, 9, () => pl.ground && pl.p.x > 20, 6);
+    B.walk(26, 6); B.fire(0, 28.5, 4.12, 2); B.walk(24, 3.4); B.walk(24, 2, { time: 2, until: () => !pl.ground }); B.step(8, () => pl.ground && pl.p.x > 30); B.step(0.5); r.at = B.at();
+    r.failed = pl.p.y < 2 && B.state() === 'play';
+    B.walk(37.4, 7.5); B.fire(1, 37.45, 0.05, 9.95); B.walk(37.45, 8.2); B.into(37.45, 12, () => pl.p.y > 3.5, 0.3, 5); r.back = B.at();
+    r.recovered = r.failed && pl.p.y > 3.5 && pl.p.x > 21 && pl.p.x < 32 && B.deaths() === 0; return B.res(r);
+  } };
+  // Press: wait until press i is up and will stay up for at least `need` seconds (each is down for 2.36 s in every 6)
+  const pressUp = (B, i, need = 1.1) => { const w = B.world(), c = w.crushers[i]; B.step(8, () => { const u = ((w.t + c.phase) % c.period + c.period) % c.period; return u > 2.4 && c.period - u > need; }); };
+  const pressGo = (B, i, x, z) => { pressUp(B, i); B.walk(x, z, { time: 3 }); };
+  S["Press"] = function (B, tc) {      // v8.59: in through the gaps to the last one, set the door-side panel (it shows only from there), back out, the switch, through by portal
+    const r = {}; B.load('Press'); B.step(0.5); const pl = B.pl();
+    B.walk(8.3, 8.5); pressGo(B, 0, 12, 8.8); pressGo(B, 1, 16, 9.2); r.gap = B.at();
+    pressUp(B, 2, 0.6); r.a = B.fire(1, 22.15, 1.2, 0.05);
+    pressGo(B, 1, 12, 8.8); pressGo(B, 0, 8, 8.5); r.back = B.at();
+    B.walk(5, 4); r.b = B.fire(0, 2.75, 1.2, 0.05);
+    B.walk(0.9, 1.2); B.aim(0.02, 1.4, 1.2); B.use('the switch');
+    B.walk(2.75, 1.4, { r: 0.1 }); B.into(2.75, -3, () => pl.p.x > 15, 0.7, 3); B.count('into the panel by the switch, out by the door'); r.out = B.at();
+    B.walk(25, 1.5, { time: 3 }); B.walk(25, -4, { time: 4 }); r.hp = Math.round(pl.hp); return B.res(r);
+  };
+  F["Press"] = { what: "Throw the switch and make for the door on foot, through the presses as they let you. Three seconds is not enough: the door is shut long before you get there. Nothing is lost; the switch can be thrown again.", run: function (B, tc) {
+    const r = {}; B.load('Press'); B.step(0.5); const pl = B.pl();
+    B.walk(0.9, 5); B.aim(0.02, 1.4, 1.2); B.use('the switch'); B.walk(8.3, 5); pressGo(B, 0, 12, 5); pressGo(B, 1, 16, 5); pressGo(B, 2, 21, 3); B.walk(25, 1.5, { time: 3 }); B.walk(25, -4, { time: 3 });
+    r.door = B.door(); r.failed = B.state() === 'play' && pl.p.z > -1; r.recovered = r.failed && B.deaths() === 0; return B.res(r);
+  } };
+  S["Short Notice"] = function (B, tc) {      // v8.59: the sign down off the near panel; the crate across by it and the far panel; back; the far portal up to the ledge; the amber plate; three seconds
+    const r = {}; B.load('Short Notice'); B.step(0.5); const pl = B.pl(), c = B.world().cubes[0];
+    B.walk(8, 5); r.sign = B.fire(0, 11, 1.4, 0.2); B.step(1); r.signDown = !!B.world().ev['sign:sign28'];
+    r.a = B.fire(0, 11, 1.3, 0.05); r.b = B.fire(1, 20.5, 1.3, 11.95);
+    B.walk(c.p.x + 1.1, c.p.z, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+    B.walk(11, 1.6, { look: [11, 1, 0] }); B.into(11, -3, () => pl.p.z > 8, 0.5, 4); B.count('into the near panel with the crate, out by the far plate'); r.far = B.at();
+    B.walk(21, 8.2, { look: [21, 0, 9.5] }); B.aim(21, 0.2, 9.5); B.step(0.3); B.use('crate on the far plate'); B.step(1);
+    B.walk(20.5, 10.6, { look: [20.5, 1, 12] }); B.into(20.5, 15, () => pl.p.x < 15, 0.5, 4); B.count('back through the far panel'); r.back = B.at();
+    B.walk(9, 4); r.d = B.fire(1, 29.95, 4.1, 10);
+    B.walk(9, 2.05, { r: 0.12 }); B.step(0.5); r.open = B.door();
+    B.walk(11, 1.4, { time: 2 }); B.into(11, -3, () => pl.p.x > 25, 0.7, 2); B.count('off the amber plate, into the near panel, out onto the ledge'); r.ledge = B.at();
+    B.walk(30.5, 6, { time: 3 }); B.walk(34, 6, { time: 3 }); return B.res(r);
+  };
+  F["Short Notice"] = { what: "Pair the two panels you can see from the start: the tall one by the far plate and the one on the ledge. Nothing in that pair gets the crate over the acid, and nothing is lost.", run: function (B, tc) {
+    const r = {}; B.load('Short Notice'); B.step(0.5);
+    B.walk(8, 5); B.fire(0, 20.5, 1.3, 11.95); B.fire(1, 29.95, 4.1, 10); B.step(2);
+    r.failed = B.door() === 0 && !B.world().plates[1].pressed; r.recovered = r.failed && B.state() === 'play' && B.deaths() === 0; return B.res(r);
+  } };
+  S["Moving Target"] = function (B, tc) {      // v6.3 route, v8.59 robot: up onto the gantry by the moving panel; the crate; off the gantry into the same floor portal while the panel is back over it
+    const r = {}; B.load('Moving Target'); B.step(0.3); const pl = B.pl(), w = B.world(), mv = w.movers[0], c = w.cubes[0];
+    const at = (x) => () => Math.abs(mv.box.min[0] - x) < 0.05;
+    B.walk(10, 6); B.step(16, () => mv.box.min[0] > 9 && mv.box.min[0] < 9.6); r.a = B.fire(1, (mv.box.min[0] + mv.box.max[0]) / 2 + 0.6, 14.5, 0.3);
+    B.walk(14.5, 2.7); r.b = B.fire(0, 18.2, 0.05, 2.7);
+    B.walk(15.6, 2.7, { r: 0.1 }); B.step(16, at(21)); B.into(20, 2.7, () => pl.p.y > 10.5 && pl.ground, 0.4, 4); B.count('into the floor, out of the moving panel onto the gantry'); r.top = B.at();
+    B.walk(c.p.x + 0.2, c.p.z + 1.1, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); r.held0 = !!B.held();
+    B.walk(20.6, 2.7, { look: [18, 11, 2.7] }); B.step(16, () => at(4)() ); B.step(16, at(21));
+    B.face(15, 2.7); tc.inp.fwd = 0.3; B.step(3, () => !pl.ground); tc.inp.fwd = 0; B.step(5, () => pl.ground && pl.p.z > 12); B.count('off the gantry into the floor, out of the moving panel, over the acid'); B.step(0.5); r.over = B.at(); r.held = !!B.held();
+    B.walk(25, 15.8, { look: [25, 0, 17] }); B.aim(25, 0.2, 17); B.step(0.3); B.use('crate on the plate'); B.step(1); r.door = B.door();
+    B.walk(28, 17); B.walk(33, 17, { time: 5 }); return B.res(r);
+  };
+  F["Moving Target"] = { what: "The panel that stays still: the fixed one beside the moving panel's first stop. Step into the floor portal and you come out of it high on the wall over the start, and drop back onto the near strip. (From the gantry, the same panel throws you into the acid.)", run: function (B, tc) {
+    const r = {}; B.load('Moving Target'); B.step(0.3); const pl = B.pl();
+    B.walk(8, 5); r.a = B.fire(1, 2.25, 3.75, 0.05); B.walk(14.5, 2.7); B.fire(0, 18.2, 0.05, 2.7); B.walk(15.6, 2.7, { r: 0.1 }); B.into(20, 2.7, () => pl.p.x < 12, 0.4, 4); B.step(2); r.at = B.at();
+    r.failed = r.a && pl.p.z < 8 && pl.p.y < 1; r.recovered = r.failed && B.state() === 'play' && B.deaths() === 0; return B.res(r);
+  } };
+  // Rebound: jump onto the green patch and steer for the platform once the bounce throws you up
+  const bounceTo = (B, tc, gx, gz, x, z) => { const pl = B.pl(), w = B.world(); B.step(8, () => w.patches.some(q => q.kind === 'bounce' && Math.hypot(q.p.x - gx, q.p.z - gz) < 0.6));
+    B.walk(gx, gz, { r: 0.12 }); B.step(0.3); tc.inp.jumpQ = true; let on = 0;
+    B.step(3, () => { if (pl.v.y > 9) on = 1; if (on) { B.face(x, z); tc.inp.fwd = 1; } return on && pl.ground; }); tc.inp.fwd = 0; B.step(0.4); };
+  S["Rebound"] = function (B, tc) {      // v8.59: bounce onto the platform; the patch in the pen and the ceiling panel over the far shelf; wait for the pink; in after it; run and jump the second gap
+    const r = {}; B.load('Rebound'); B.step(0.5); const pl = B.pl(), w = B.world();
+    bounceTo(B, tc, 0.8, 1.5, 4, 1.7); B.count('bounce on the green, up onto the platform'); r.up = B.at();
+    r.a = B.fire(0, 6.3, 0.1, 1.6); r.b = B.fire(1, 34, 9.95, 6);
+    B.step(10, () => w.patches.some(q => q.kind === 'glide' && q.p.x > 30)); B.step(1); r.pink = w.patches.filter(q => q.kind === 'glide' && q.p.x > 30).length;
+    B.walk(4.6, 1.6); B.into(7, 1.6, () => pl.p.x > 25 && pl.ground, 0.4, 6); B.count('into the pen, through the patch, down out of the ceiling onto the far shelf'); r.shelf = B.at();
+    B.walk(33.4, 6, { max: 0.3, r: 0.15 }); B.step(1); B.face(44, 6); tc.inp.fwd = 1; B.step(3, () => pl.p.x > 37.5); tc.inp.jumpQ = true; B.step(3, () => pl.ground && pl.p.x > 42); tc.inp.fwd = 0; B.step(0.5); r.over = B.at();
+    B.walk(47, 1.5); B.walk(47, -4, { time: 5 }); return B.res(r);
+  };
+  F["Rebound"] = { what: "Look for a portal pair from the floor. There is no white on this side you can see: the panel over the far shelf takes a portal, and nothing you can see pairs with it.", run: function (B, tc) {
+    const r = {}; B.load('Rebound'); B.step(0.5);
+    B.walk(9, 6); r.p = B.fire(1, 34, 9.95, 6); B.walk(8, 4); r.pen = B.fire(0, 6.3, 0.1, 1.6); B.walk(9, 8); r.floor = B.fire(0, 9, 0.05, 9);
+    r.failed = r.p && !r.pen && !r.floor; r.recovered = r.failed && B.state() === 'play' && B.deaths() === 0; return B.res(r);
+  } };
+  S["Terminal Velocity"] = function (B, tc) {      // v8.59: the crate round the loop on its own and out of the back wall low, into the well; then you, round the loop until you are fast, and out high, onto the shelf
+    const r = {}; B.load('Terminal Velocity'); B.step(0.5); const pl = B.pl(), c = B.world().cubes[0];
+    B.walk(8.5, 6); r.a = B.fire(0, 5, 0.05, 6); r.b = B.fire(1, 5, 15.95, 6);
+    B.walk(c.p.x + 0.2, c.p.z + 1.1, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+    B.walk(5.1, 4.3, { look: [5.1, 0, 6] }); B.aim(5.1, 0.1, 6); B.step(0.3); B.use('let it go over the floor portal: it falls round the loop');
+    B.walk(2.5, 9.6); B.step(3); r.c = B.fire(1, 0.05, 5, 6); B.step(4); r.crate = B.P(c); r.door = B.door();
+    r.d = B.fire(1, 5, 15.95, 6);
+    B.walk(8.2, 6); B.into(2, 6, () => !pl.ground && pl.v.y < -2, 0.35, 4); B.step(6, () => pl.v.y < -64); B.count('into the floor: round the loop until fast');
+    r.e = B.fire(1, 0.05, 10.8, 6); B.step(6, () => pl.ground && pl.p.x > 20); B.count('out of the back wall, high: onto the shelf'); B.step(0.5); r.shelf = B.at();
+    B.walk(46, 1.5); B.walk(46, -4, { time: 5 }); return B.res(r);
+  };
+  F["Terminal Velocity"] = { what: "The old way: the crate goes round the loop in your arms, and you both go out high and fast. You land on the shelf by the door with the crate, and the door's button is back at the bottom of the well by the acid. The door stays shut (drop down, walk the crate to the well, and come back round by the patch under the mezzanine).", run: function (B, tc) {
+    const r = {}; B.load('Terminal Velocity'); B.step(0.5); const pl = B.pl(), c = B.world().cubes[0];
+    B.walk(8.5, 6); B.fire(0, 5, 0.05, 6); B.fire(1, 5, 15.95, 6); B.walk(c.p.x + 0.2, c.p.z + 1.1, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
+    B.walk(8.2, 6, { look: [2, 1, 6] }); B.into(2, 6, () => !pl.ground && pl.v.y < -2, 0.35, 4); B.step(6, () => pl.v.y < -64); B.fire(1, 0.05, 10.8, 6); B.step(6, () => pl.ground && pl.p.x > 20); B.step(0.5); r.at = B.at(); r.held = !!B.held(); r.door = B.door(); r.doors = B.world().doors.map(d => d.id + ':' + d.t.toFixed(2));
+    r.failed = B.door() === 0 && pl.p.y > 4 && B.state() === 'play'; r.recovered = r.failed && B.deaths() === 0; return B.res(r);
+  } };
+  F["Long Jump"] = { what: "The old way: the highest strip portal you can get and the long fall, straight over to the far floor and the door. The door is shut; its switch is on the island. A floor patch behind the low wall by the pit takes you home.", run: function (B, tc) {
+    const r = {}; B.load('Long Jump'); B.step(0.5); const pl = B.pl();
+    B.walk(3.6, 3.6); B.fire(1, 0.05, 19, 6); B.walk(3.8, 2, { r: 0.08 }); B.fire(0, 6.9, 0.05, 2);
+    B3.offEdge(B, tc, 8, 2, () => pl.ground && pl.p.x > 12); r.far = B.at();
+    B.walk(36, 1.5, { time: 6 }); B.walk(36, -2, { time: 3 }); r.door = B.door(); r.failed = r.door === 0 && B.state() === 'play';
+    B.walk(35.5, 10.45); B.fire(1, 32.7, 0.05, 10.45); B.walk(34.1, 10.45); B.into(30, 10.45, () => pl.p.x < 10, 0.25, 6); r.home = B.at();
+    r.recovered = r.failed && pl.p.x < 10 && B.state() === 'play' && B.deaths() === 0; return B.res(r);
+  } };
   }
   root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck };
 })(typeof window !== "undefined" ? window : globalThis);
