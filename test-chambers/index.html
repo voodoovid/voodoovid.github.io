@@ -709,7 +709,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.57";
+const VERSION = "v8.58";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -2005,8 +2005,12 @@ function level10() {
   h.start = { pos: [2.6, 14, 1.7], yaw: Math.PI, pitch: -0.3 }; h.par = [120, 4];
   h.lamps.push(lamp(4, 9, 7, .45, 9));
   h.signs.push(chSign(23, "GANTRY", 15, 5.2));
-  den(h, { W: 12, side: 1, x: 5.5, two: 1, scr: ["I FELL OFF THE GANTRY ONCE.", "I DID NOT CLIMB BACK UP.  - O."],      // v7.6: the far wall over the lower floor, before the acid; seen only from down there
-    line: "Most subjects who fall off the gantry keep falling. You went into the wall. I am taking notes." });
+  // v8.58 (sealed-rooms-plan.md, Gantry): the den is now a WATCH BOOTH, 12 m up the far wall, level with the gantry, lit, its front a crooked panel.
+  // A third throw, out of the panel high on the wall behind the gantry, knocks the panel in; then you take the same throw yourself. Out: drop 12 m to the lower floor
+  whiteOn(h, bx(4.3, 14.3, 0, 6.7, 17, 0.1));                                                                // behind the gantry, over your head: facing straight across at the booth
+  den(h, { W: 12, side: 1, x: 5.5, y: 12, two: 1, scr: ["I WATCHED THEM FROM UP HERE.", "THEY NEVER LOOKED UP.  - O."],
+    line: "That is the watch booth. Nobody watches from it any more. I watch you instead. It is more interesting, and cheaper." });
+  carveBoxes(h.boxes, { min: [4.75, 14.3, 12], max: [6.25, 14.7, 14] });                                     // a taller front (2.7 m): a body arriving at speed clears the top
   return Object.assign(h, {
     badge: [8.3, 15, 0.8], num: 23, name: "Gantry", track: 1,
     say: {
@@ -4944,7 +4948,14 @@ const I3 = {
     denCover(h, { id: "cover18", way: "beam", seen: [[9.5, 0, 9]] });
     h.receivers.push({ pos: [12, 4.4, 10.5], n: [-1, 0, 0], w: 1.6, h: 1.6, door: "cover18" });
   },
-  "Gantry": h => { denCover(h, { id: "cover23", way: "sentry", seen: [[5.5, 0, 8]], sentry: 1 }); obsWindow(h, { w: "z0", a: 26, y: 10, lit: true, props: ["chair"] }); }, // the panel drops in when the guard does (v8.57: the lower guard, the one the crate knocks over)
+  // v8.58: the watch booth. Its front is a crooked panel a fast crate knocks in (the throw out of the panel behind the gantry); you follow the same throw
+  "Gantry": h => {
+    const r = h.dens[0], sp = DEN_SPEC[h.name] || {};
+    loosePiece(h, { id: "den23-panel", kind: "panel", min: [r.xa - 0.75, r.sy, 12.02], max: [r.xa + 0.75, r.sy + 2.7, 12.15], fall: [0, 0, 1], speed: 6, tilt: 0.05 });
+    (h.secrets = h.secrets || []).push({ kind: "den", what: "den", id: "den23", open: { c: [r.xa, r.sy + 1.35, 12], n: [0, 0, -1], w: 1.5, h: 2.7 }, finds: (sp.items || []).filter(t => t.id).map(t => t.id),
+      badge: (sp.items || []).some(t => t.badge), way: "fling", cover: "den23-panel", seen: [[5.5, 14, 2.5]], more: [] });
+    obsWindow(h, { w: "z0", a: 26, y: 10, lit: true, props: ["chair"] });
+  },
   "Long Jump": h => denCover(h, { id: "cover24", way: "fling", seen: [[5, 0, 8]], ev: { min: [0.1, 16.2, 4.4], max: [3, 21.8, 7.6] } }),         // only a strip portal higher than the gantry throws you past it
   "Second Wind": h => { denCover(h, { id: "cover26", way: "pad", seen: [[5, 0, 8]], ev: { min: [24, 14.5, 0.3], max: [29, 18, 3.8] } }); obsWindow(h, { w: "z1", a: 40, y: 12, props: ["monitor", "mug"] }); }, // at the top of the pad's lob
   // ---- v8.39 Batch I-4: rooms 31 to 38. Updraft [32] has nothing at all
