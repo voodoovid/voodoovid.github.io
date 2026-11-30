@@ -33,8 +33,8 @@ body.emerg #vig { background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(1
 #hudTop { position: absolute; left: 0; right: 0; top: 0; padding: 10px calc(env(safe-area-inset-right, 0px) + 12px) 0 calc(env(safe-area-inset-left, 0px) + 12px);
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 #hudName { min-width: 0; margin-left: 4px; text-shadow: 0 1px 6px rgba(0,0,0,.65); white-space: nowrap; }
-#hudName b { display: block; font-size: 11px; letter-spacing: .24em; color: var(--dim); font-weight: 700; }
-#hudName span { display: block; font-size: 19px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+#hudName b { display: block; font-size: 13px; letter-spacing: .24em; color: var(--dim); font-weight: 700; }
+#hudName span { display: block; font-size: 24px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 #hudSpeed { text-align: center; text-shadow: 0 1px 6px rgba(0,0,0,.65); min-width: 120px; }
 #hudSpeed .n { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 #hudSpeed small { font-size: 11px; letter-spacing: .2em; color: var(--dim); margin-left: 4px; font-weight: 700; }
@@ -288,8 +288,11 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
       el.style.paddingLeft = ""; el.style.paddingRight = "";
       // the controller chip (lib/gamepad.js) sits just right of the button when it shows, so clear both
       const p = pill.getBoundingClientRect(), r = el.getBoundingClientRect(), chip = document.getElementById("gpChip");
-      const right = chip && !chip.hidden && chip.classList.contains("by-pill") ? Math.max(p.right, chip.getBoundingClientRect().right) : p.right;
-      if (r.height && r.top < p.bottom + 4 && r.bottom > p.top) {
+      // v8.54 (todo 3): in the home-screen app the pill is hidden and the chip takes its place, so clear whichever of the two is showing
+      const vis = e => e && !e.hidden && e.getBoundingClientRect().width > 0, right = Math.max(vis(pill) ? p.right : 0, vis(chip) ? chip.getBoundingClientRect().right : 0);
+      if (!right) continue;
+      const q = vis(pill) ? p : chip.getBoundingClientRect();
+      if (r.height && r.top < q.bottom + 4 && r.bottom > q.top) {
         const need = Math.ceil(right + 10 - r.left);
         // a centred title gets the same room on both sides so it stays centred
         if (need > 0) { el.style.boxSizing = "border-box"; el.style.paddingLeft = need + "px"; if (getComputedStyle(el).textAlign === "center") el.style.paddingRight = need + "px"; }
@@ -298,6 +301,7 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
   };
   window.__pillFit = fit;
   addEventListener("DOMContentLoaded", fit); addEventListener("load", fit); addEventListener("resize", fit);
+  setInterval(fit, 700);      // v8.54: the HUD is hidden when the page loads (nothing to measure then), so keep checking: it shows later and the chip comes and goes
   addEventListener("orientationchange", () => setTimeout(fit, 250));
   if (document.fonts) document.fonts.ready.then(fit);
   // A tap on the button always goes back, even when iOS drops the click (it can after the phone is turned sideways):
@@ -595,7 +599,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.53";
+const VERSION = "v8.54";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -1914,7 +1918,7 @@ function level12() {
     num: 35, name: "The Last Word", track: 1, sevenSlot: { pos: [9, 0.95, 0], n: [0, 0, 1] },
     say: {
       intro: ["This chamber uses everything so far: the cube, the light, the field, and a sentry, who has been waiting.", "I would wish you luck. I would also be lying, and I only do that when I have to."],
-      hint: ["The field forgets your portals for you. It is the only thing in this building with a shorter memory than yours."], hint2: ["The cell's one panel does two jobs. The crate goes in through it first, then the light. The sentry will have to move first."],
+      hint: ["The field forgets your portals for you. It is the only thing in this building with a shorter memory than yours."], hint2: ["The cell has one panel and three customers. They cannot all use it at once, and the sentry is in the queue."],
       done: ["That was the easy part. I did not mention there was a hard part. I am mentioning it now."]
     }
   });
@@ -2060,7 +2064,7 @@ function level19() {
   h.signs.push(chSign(38, "GAUNTLET", 4.6));
   return Object.assign(h, { num: 38, name: "Gauntlet", track: 0, say: {
     intro: ["Nine lasers, three sentries, one crate and a launch pad. I call it a gauntlet. The sentries call it lunch.", "Everything in this room has been explained to you at least once. I am therefore not going to explain any of it. Consider that a compliment, if it helps."],
-    hint: ["The pad does not care what it throws. One of you is more durable than the other. I will let you work out which."], hint2: ["Crate on the pad first. Something is standing where the pad lands you."],
+    hint: ["The pad does not care what it throws. I have never seen it ask."], hint2: ["The pad's landing spot is already taken. Something should arrive there before you do."],
     done: ["You ran the gauntlet. It ran out of ideas before you did. That has not happened before, and I would like it not to happen again."] } });
 }
 function level20() {
@@ -2111,7 +2115,7 @@ function level21() {
   h.signs.push(chSign(37, "RETRIEVAL", 3.4, 3.8));
   return Object.assign(h, { num: 37, name: "Retrieval", track: 2, say: {
     intro: ["The crate is in the cell on the island. It has been there since the last subject left it there. They are not there. Draw whatever conclusion keeps you moving.", "The doorway has a field in it. Fields do not like portals, and they do not like luggage. They are indifferent to you. We have that in common."],
-    hint: ["Things that cannot leave by the door have been known to leave by the wall. I am not suggesting anything. I am a ceiling."], hint2: ["The crate leaves the cell through the panel on the inside of its wall, not through the doorway. Only send the light after that."],
+    hint: ["The doorway is not the only way out of that cell. It is only the most obvious."], hint2: ["The cell's own panel faces in. A crate can use it. So can light, but not at the same time."],
     done: ["You retrieved it. One crate, slightly travelled. I will put it back on the island for the next subject, when there is one."] } });
 }
 function level22() {
@@ -2670,7 +2674,7 @@ function level38() {
   for (const sg of h.signs) if (sg.kind === "exit") sg.pos = [sg.pos[0] - 0.02, sg.pos[1], sg.pos[2]];
   return Object.assign(h, { badge: [22, 5, 11.2], num: 32, name: "Updraft", track: 1, say: {
     intro: ["This is a carrier stream. Anything that steps into it stops falling and drifts along with it. Crates. Sentries. You.", "It currently carries things to the ceiling and leaves them there. I find that restful. You may not."],
-    hint: ["The crate is smaller than you are. I mention it because the building was designed by someone who had noticed."], hint2: ["Send the crate up first. Then follow it, and look around from where it went."],
+    hint: ["The crate is smaller than you are. I mention it because the building was designed by someone who had noticed."], hint2: ["The stream takes you anywhere it takes the crate. The view is better from where the crate stops."],
     done: ["You drifted the whole way with your arms out. I have a recording. I am keeping it."] } });
 }
 function level39() {
@@ -4120,7 +4124,7 @@ function level47() {
   h.signs.push(chSign(39, "SECOND OPINION", 3.4, 4.8));
   return Object.assign(h, { badge: [9.3, 4.1, -4.8], num: 39, name: "Second Opinion", track: 1, say: {
     intro: ["Two bolted sentries. The far one has the good lenses. I ordered one set. It seemed enough at the time.", "You will notice that nothing in front of the near one takes a portal. I noticed first. That is why."],
-    hint: ["It will never see itself. That does not mean nobody has an opinion of it."], hint2: ["The far sentry can see the near one, given the right two walls. After that, look for a panel you could not see before. The door wants one of them on the scale. It does not mind which."],
+    hint: ["It will never see itself. That does not mean nobody has an opinion of it."], hint2: ["The far one has the better lenses, and nothing worth looking at. The door wants one of them on the scale. It does not mind which."],
     done: ["One of them shot the other, and then itself. I have seen committees end the same way."] } });
 }
 function level48() {                       // v6.1 Scales: one camera, and it is watching the floor. Knock it down and it is the weight the scale wants
@@ -5528,6 +5532,20 @@ function buildLevel(idx) {
     else { const p = new THREE.Mesh(new THREE.PlaneGeometry(e.z1 - e.z0, e.y1 - e.y0), MAT.exitLight); p.rotation.y = -Math.PI / 2; p.position.set(e.x, (e.y0 + e.y1) / 2, (e.z0 + e.z1) / 2); levelGroup.add(p); } }
   // signs
   for (const s of lv.signs) {
+    if (s.kind === "exit") {      // v8.54 (todo 2): an EXIT sign over a raised exit (ey + 4.4) went up into the ceiling (Friendly Fire, Field Trip, Short Notice, Crate Seven):
+      // lower it under whatever is above it (ceiling, soffit, a light fitting), keep it clear of the doorway under it, and if the gap is too small, shrink it
+      const a = Math.abs(s.n[0]) > 0.5 ? 0 : 2, t = 2 - a, lo = s.pos[t] - s.w / 2, hi = s.pos[t] + s.w / 2, f0 = Math.min(s.pos[a], s.pos[a] + s.n[a] * 0.3), f1 = Math.max(s.pos[a], s.pos[a] + s.n[a] * 0.3);
+      let ceil = 1e9; const bot = s.pos[1] - s.h / 2;
+      for (const b of lv.boxes) if (b.min[1] >= bot - 0.01 && b.max[t] > lo && b.min[t] < hi && b.max[a] > f0 && b.min[a] < f1) ceil = Math.min(ceil, b.min[1]);
+      for (const f of lv.fixtures || []) if (f[1] >= bot && Math.abs(f[t] - s.pos[t]) < (t === 0 ? 1.45 : 0.8) + s.w / 2 && Math.abs(f[a] - s.pos[a]) < (a === 0 ? 1.45 : 0.8) + 0.3) ceil = Math.min(ceil, f[1] - 0.02);
+      const lim = ceil - 0.15;
+      if (s.pos[1] + s.h / 2 > lim) {
+        const e = lv.exit, floor = e ? e.min[1] + 3.4 : bot;      // the exit doorway is 3.2 m high, its steel frame a little more
+        s.pos = s.pos.slice(); let room = lim - floor;
+        if (room < s.h) { const k = Math.max(0.6, room / s.h); s.w *= k; s.h *= k; }
+        s.pos[1] = Math.max(floor + s.h / 2, lim - s.h / 2 - Math.max(0, (lim - floor - s.h) / 2));      // centred in the gap
+      }
+    }
     if (s.kind === "chamber" && s.n[2] > 0.5) {        // v6.7: a panel standing proud of the wall under a sign hid half of it: lift the sign above a white panel, or set it on the face of a dark one
       let up = null, fwd = 0;
       for (const b of lv.boxes) {
@@ -5576,7 +5594,7 @@ function buildLevel(idx) {
       const slab = new THREE.Mesh(new THREE.BoxGeometry(wx - 0.02, hgt - 0.02, w - 0.04), d.hide ? DOOR.side : [DOOR.side, DOOR.side, DOOR.side, DOOR.side, DOOR.face, DOOR.face]);
       slab.position.set(xc, d.min[1] + hgt / 2, zc); slab.frustumCulled = false; g.add(slab);
       if (d.hide && d.plain) { g.remove(slab); const o = {}; bakeFaces([{ min: d.min.slice(), max: d.max.slice(), mat: "dark", portal: false, look: d.look }], lv.boxes, lv.lamps, null, o, d.min); for (const k in o) { const m = new THREE.Mesh(geoFrom(o[k]), MAT[k]); m.frustumCulled = false; g.add(m); } }      // v8.39: a den's cover is drawn as one more wall panel, not as a door slab
-      if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: d.keep && store.get("bopen", []).includes(lv.name + ":" + d.id) ? 1 : 0 }); continue; }      // v8.38: a plain panel in the wall (a den's cover): no frame, no lights
+      if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: 0 /* v8.54: covers shut again on every visit (bopen is only a record now) */ }); continue; }      // v8.38: a plain panel in the wall (a den's cover): no frame, no lights
       const fr = new THREE.Group(); levelGroup.add(fr); const zf0 = zr - d.zf * 0.08, zf1 = zf0 + n * 0.1;
       const piece = (x0, y0, x1, y1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.1), DOOR.frame); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (zf0 + zf1) / 2); m.frustumCulled = false; fr.add(m); };
       piece(d.min[0] - 0.2, d.min[1], d.min[0] + 0.02, d.max[1] + 0.3); piece(d.max[0] - 0.02, d.min[1], d.max[0] + 0.2, d.max[1] + 0.3); piece(d.min[0] - 0.2, d.max[1] - 0.02, d.max[0] + 0.2, d.max[1] + 0.3);
@@ -5587,7 +5605,7 @@ function buildLevel(idx) {
     }
     const slab = new THREE.Mesh(new THREE.BoxGeometry(th - 0.06, hgt - 0.02, w - 0.06), d.hide ? DOOR.side : [DOOR.side, DOOR.face, DOOR.side, DOOR.side, DOOR.side, DOOR.side]);
     slab.position.set(d.min[0] + 0.04 + (th - 0.06) / 2, d.min[1] + hgt / 2, zc); slab.frustumCulled = false; g.add(slab);
-    if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: d.keep && store.get("bopen", []).includes(lv.name + ":" + d.id) ? 1 : 0 }); continue; }      // v8.38: a plain cover
+    if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: 0 /* v8.54: covers shut again on every visit (bopen is only a record now) */ }); continue; }      // v8.38: a plain cover
     const fr = new THREE.Group(); levelGroup.add(fr);           // the frame: two jambs and a header, standing proud of the wall
     const piece = (x0, y0, z0, x1, y1, z1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), DOOR.frame); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.frustumCulled = false; fr.add(m); };
     let face = d.min[0];          // the wall face beside the opening (a thin dark skin may stand in front of the wall)
@@ -7065,9 +7083,15 @@ function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; wh
 
 /* ---------- grab / drop ---------- */
 const tipOnce = k => { const n = store.get(k, 0); if (n >= 3) return false; store.set(k, n + 1); return true; };
+// v8.54 (todo 6, key cards in low cupboards could not be taken): pick-ups measured from one point at chest height (key cards) or the body's middle (finds),
+// so a card 0.3 m inside a cupboard at knee height was out of reach unless you stood flat against the wall at its middle. Now the distance is to the
+// nearest point of the whole body (feet to eyes), and GRAB takes any card or find you are looking at within 2.8 m.
+function bodyReach(pos) { const pl = player, y0 = pl.p.y - HY, y1 = pl.p.y + EYE, dy = pos.y < y0 ? y0 - pos.y : pos.y > y1 ? pos.y - y1 : 0; return Math.hypot(pos.x - pl.p.x, pos.z - pl.p.z, dy); }
+function cardInView(pos, dmax) { const e = new V3(), f = new V3(); eyePos(e); viewDir(f); const v = pos.clone().sub(e), d = v.length(); if (d > dmax || v.dot(f) / d < 0.9) return false; const r = castRay(e, v.normalize(), d, false); return !(r.hit && r.hit.dist < d - 0.35); }
 function useAction() {
   if (Lift.on) return;
   if (state !== "play" || !world) return;
+  { const B = world.badge; if (B && !B.onCam && !B.grab && (!B.door || world.doors.some(d => d.id === B.door && d.t > 0.8)) && cardInView(B.pos, 2.8)) { B.grab = true; return; } }      // v8.54 (todo 6): GRAB takes a key card you are looking at
   if (HoldShow.use()) return;
   if (Parcel.use()) return;
   if (Slot7.use()) return;
@@ -7914,7 +7938,7 @@ function physicsStep(dt) {
     if (B.onCam && (!c || c.dead)) { B.onCam = false; B.fall = true; }
     if (B.fall) { B.vy -= 9.8 * dt; B.pos.y = Math.max(B.land, B.pos.y + B.vy * dt); if (B.pos.y <= B.land) B.fall = false; B.g.position.copy(B.pos); }
   }
-  if (alive && W.badge && !W.badge.onCam && tmpA.set(pl.p.x, pl.p.y + 0.3, pl.p.z).distanceTo(W.badge.pos) < W.badge.r && (!W.badge.door || W.doors.some(d => d.id === W.badge.door && d.t > 0.8))) {       // picked up the staff badge
+  if (alive && W.badge && !W.badge.onCam && (bodyReach(W.badge.pos) < W.badge.r || W.badge.grab) && (!W.badge.door || W.doors.some(d => d.id === W.badge.door && d.t > 0.8))) {       // picked up the staff badge
     levelGroup.remove(W.badge.g); W.badge = null; const got = store.get("badges", []); if (!got.includes(ROOM[levelIdx].c)) { got.push(ROOM[levelIdx].c); store.set("badges", got); }
     { const ks = store.get("keys", []); if (!ks.includes("ch" + ROOM[levelIdx].c)) { ks.push("ch" + ROOM[levelIdx].c); store.set("keys", ks); } }       // v8.12: a chamber card also goes on the key ring, so the staff doors count it
     sfx.badge(); Bonus.mark(); findRefund(); toast("Key card found: " + got.filter(c => BADGE_CH.has(c)).length + " of " + BADGE_CH.size); if (!store.get("saidBadge", 0)) { store.set("saidBadge", 1); say("badge"); }
@@ -7991,6 +8015,10 @@ function nextPart(S7) {
 }
 // ratings: each room has a par (seconds, portals); a chamber's par is the sum. Gold beats both, silver one, bronze is finishing
 const roomPar = i => LEVEL_FUNCS[i]().par || [80, 4];
+// v8.54 (todo 13): a timed plate's countdown names what it is timing. Cold Storage's amber plate runs the pump (the float), not a door,
+// so "Door closes in" was wrong there. A plate whose door id is not a real door in the room says what it does, or just "Timer".
+function timerLabel(p) { if (!p) return "Timer "; if (p.pump) return "Pump runs for ";
+  const ids = Array.isArray(p.door) ? p.door : [p.door]; return ids.some(id => world.doors.some(d => d.id === id && !d.hide)) ? "Door closes in " : "Timer "; }
 // v8.41 (exploration pays): looking round used to cost you the medal, because the detour ran the clock and used portals. Now the first time you
 // find anything hidden, the detour is handed back: 15 s off the chamber clock and 2 portals off the count. (Finds stay found, so this cannot be farmed.)
 // And the clock does not run at all while you are inside a den (offTrack()).
@@ -8647,7 +8675,8 @@ const LINES = {
 };
 const sadosEl = $("sub");
 let subQ = [], subBusy = false, subTimer = 0, lastSay = 0, voiceSrc = null;
-let curPr = 0;                        // v8.30: priority of the line on screen now (see prOf)
+let curPr = 0, subGen = 0;            // v8.54: subGen numbers each line on screen, so a late callback from a line that was cut off can never start or end another
+// v8.30: priority of the line on screen now (see prOf)
 // v8.30 speech priorities. Every queued line is { text, pr, exp, world }: pr 1 chatter (stale after 6 s), 2 finds and pick-ups (10 s), 3 intros and story (dropped if the room changes), 4 hints, done, stall and anything with its own speaker (never dropped or cut).
 const prOf = q => (q && typeof q === "object" && q.pr != null) ? q.pr : 4;
 const PR3 = new Set(["caught", "sevenRide", "sevenGrab", "sevenSlot", "powerMic", "powerMuzak", "powerLights", "stall"]);
@@ -8675,13 +8704,15 @@ function nextSub() {
   if (!subQ.length) return;
   const it = subQ.shift(), text = it.text || it, who = it.who || ""; curPr = prOf(it); subBusy = true; lintTalk = who === "LINT";       // v8.18: a line can have its own speaker ({ who, text }); everything else is SaDos
   sadosEl.innerHTML = (who ? '<i class="lint">' + who + "</i>" : "<i>SADOS</i>") + text; sadosEl.classList.add("on");
-  const dur = Math.max(2.6, text.length * 0.065) * 1000; let finished = false;
-  const fin = () => { if (finished) return; finished = true; lintTalk = false; clearTimeout(subTimer); duckMusic(false); sadosEl.classList.remove("on"); setTimeout(() => { subBusy = false; nextSub(); }, 450); };
+  const dur = Math.max(2.6, text.length * 0.065) * 1000; let finished = false; const gen = ++subGen;
+  // v8.54 (SaDos talking over herself): when a line was cut off (sadosShutUp) while its clip was still loading, the clip arrived later and played on top of
+  // the next line, and its 450 ms "done" timer could free the queue in the middle of the next line, so a third one started too. Every callback now checks gen.
+  const fin = () => { if (finished) return; finished = true; if (gen !== subGen) return; lintTalk = false; clearTimeout(subTimer); duckMusic(false); sadosEl.classList.remove("on"); setTimeout(() => { if (gen !== subGen) return; subBusy = false; nextSub(); }, 450); };
   subTimer = setTimeout(fin, dur + 6000);
   let waitMs = dur;
   if (opts.voice && actx) {
     loadVoice(text).then(buf => {
-      if (finished) return;
+      if (finished || gen !== subGen) return;
       if (!buf) { clearTimeout(subTimer); subTimer = setTimeout(fin, dur); return; }
       try {
         const src = actx.createBufferSource(); src.buffer = buf; src.connect(voiceBus); voiceSrc = src; duckMusic(true);
@@ -8745,7 +8776,7 @@ function chatter(key, chance = 0.16, delay = 0) {
   run.said[key] = 1; chatAt = performance.now();
   if (delay) { const tw = world; setTimeout(() => { if (world === tw && state === "play") say(key); }, delay); } else say(key);
 }
-function sadosShutUp() { subQ.length = 0; subBusy = false; lintTalk = false; curPr = 0; clearTimeout(subTimer); sadosEl.classList.remove("on"); if (voiceSrc) { try { voiceSrc.onended = null; voiceSrc.stop(); } catch (e) {} voiceSrc = null; } duckMusic(false); }
+function sadosShutUp() { subGen++; subQ.length = 0; subBusy = false; lintTalk = false; curPr = 0; clearTimeout(subTimer); sadosEl.classList.remove("on"); if (voiceSrc) { try { voiceSrc.onended = null; voiceSrc.stop(); } catch (e) {} voiceSrc = null; } duckMusic(false); }
 let nextBanter = 70;
 function sadosTick(dt) {
   if (state !== "play") return;
@@ -9007,12 +9038,17 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => { if (e.key === "Meta" || e.key === "Control" || e.key === "Alt") clearKeys(); else setKey(e, false); });
 addEventListener("blur", clearKeys); addEventListener("pagehide", clearKeys); document.addEventListener("visibilitychange", () => { if (document.hidden) clearKeys(); });
-let lockFailed = false, lockAsked = false, mouseMode = false, locked = false, lastMX = -1, lastMY = -1, edgeX = 0, edgeY = 0, wheelV = 0, mLookX = 0, mLookY = 0, edgeHold = 0;
+let lockFailed = false, lockAsked = false, mouseMode = false, locked = false, lastMX = -1, lastMY = -1, edgeX = 0, edgeY = 0, wheelV = 0, mLookX = 0, mLookY = 0, edgeHold = 0, edgeArm = false;
 function enterMouseMode() { if (mouseMode) return; mouseMode = true; document.body.classList.add("mouselook"); }
 document.addEventListener("pointerlockchange", () => {
   locked = !!document.pointerLockElement;
   if (locked) return;
   const mine = selfUnlock; selfUnlock = false;
+  // v8.54 (todo 9, the view wandering on its own): on the iPad (isTouch) losing the lock does not pause, and the game fell back to turning at the screen edge
+  // wherever the hidden cursor had been left. A cursor left at an edge turned the view for ever, until a window was opened and the click that closed it locked
+  // the aim again. Now a lost lock forgets the edge, and edge turning waits for the cursor to really move.
+  edgeX = edgeY = 0; lastMX = -1; edgeArm = false;
+  if (!mine && state === "play" && isTouch && !Lift.on && !lockFailed) toast("Aim unlocked · click once to lock it again", 2600);
   if (!mine && state === "play" && !isTouch && !Lift.on) pause();
 });
 document.addEventListener("pointerlockerror", () => { lockFailed = true; });
@@ -9041,7 +9077,9 @@ addEventListener("mousemove", e => {
   if (!lockAsked && !lockFailed && canvas.requestPointerLock) { lockAsked = true; toast("Click once to lock your aim to the centre"); }
   let dx = e.movementX, dy = e.movementY;
   if (!dx && !dy && lastMX >= 0) { dx = e.clientX - lastMX; dy = e.clientY - lastMY; }
-  lastMX = e.clientX; lastMY = e.clientY;
+  const first = lastMX < 0; lastMX = e.clientX; lastMY = e.clientY;
+  if (first) return;      // v8.54: the first event after the cursor was forgotten only says where it is; it must not start an edge turn
+  edgeArm = true;
   dx = clamp(dx, -70, 70); dy = clamp(dy, -70, 70);                       // a jumpy pointer event never flicks the view
   mLookX += dx * 0.0024 * opts.sens; mLookY += dy * 0.0024 * opts.sens * (opts.invert ? -1 : 1);
   const w = innerWidth, h = innerHeight, m = 0.045;
@@ -9173,7 +9211,10 @@ function readPad() {
   // v7.7: a Bluetooth stick jitters by a few hundredths every frame, which kept resetting the old frame-to-frame test, so the centre was never learned and the
   // view crept. Now an axis counts as at rest while it stays within 0.05 of where it settled; after 0.6 s its average becomes the centre.
   raw.forEach((v, i) => {
-    if (padStill[i] && Math.abs(v - padLast[i]) < 0.05 && Math.abs(v) < 0.2) { padSum[i] += v; padN[i]++; if (now - padStill[i] > 600) padRest[i] = padSum[i] / padN[i]; }
+    // v8.54: a worn stick that rests further out than 0.2 was never learned and drove the player by itself. Up to 0.35 is learned too, but only after
+    // 1.5 s held dead still (within 0.03), which a thumb resting on the stick does not do; at 0.35 a real push would barely move you anyway.
+    const still = padStill[i] && Math.abs(v - padLast[i]) < 0.05, far = Math.abs(v) >= 0.2;
+    if (still && Math.abs(v) < 0.35 && (!far || Math.abs(v - padLast[i]) < 0.03)) { padSum[i] += v; padN[i]++; if (now - padStill[i] > (far ? 1500 : 600)) padRest[i] = padSum[i] / padN[i]; }
     else { padStill[i] = now; padLast[i] = v; padSum[i] = v; padN[i] = 1; }
   });
   if ((state !== "play" && !Lift.on) || anyOv()) return out;
@@ -9571,7 +9612,8 @@ function takeLook(dt) {
   const pad = readPad(); let dyaw = 0;
   { const sm = 1 - Math.exp(-dt * 26), ax = mLookX * sm, ay = mLookY * sm; mLookX -= ax; mLookY -= ay; inp.lookX += ax; inp.lookY += ay; if (Math.abs(mLookX) < 1e-5) mLookX = 0; if (Math.abs(mLookY) < 1e-5) mLookY = 0; }   // trackpad look is eased over a few frames
   if (mouseMode && !document.pointerLockElement) {
-    const on = edgeX || edgeY; edgeHold = on ? Math.min(1, edgeHold + dt * 2.5) : 0;        // edge turning eases in, so grazing the edge doesn't spin the view
+    if (pad.lx || pad.ly || pad.mx || pad.my || keys.f || keys.b || keys.l || keys.r) { edgeX = edgeY = 0; edgeArm = false; }      // v8.54: using the controller or the keys stops a parked cursor from steering
+    const on = edgeArm && (edgeX || edgeY); edgeHold = on ? Math.min(1, edgeHold + dt * 2.5) : 0;        // edge turning eases in, so grazing the edge doesn't spin the view
     dyaw -= Math.sign(edgeX) * edgeX * edgeX * 1.5 * opts.sens * dt * edgeHold; inp.lookY += Math.sign(edgeY) * edgeY * edgeY * 0.9 * opts.sens * dt * edgeHold * (opts.invert ? -1 : 1);
   }
   dyaw -= inp.lookX + pad.lx * 2.6 * opts.sens * dt;
@@ -9621,9 +9663,9 @@ function frame(ts) {
   $("hpBar").classList.toggle("on", player.hp < 99 && state === "play"); $("hpBar").firstElementChild.style.width = player.hp + "%";
   updateSentries(dt, ts / 1000); updateBeams(dt, ts / 1000); updateFields(dt); updateZones(dt, ts / 1000);
   { const el = $("lim"); el.hidden = !(opts.challenge && state === "play"); if (!el.hidden) el.textContent = "PORTALS " + run.used + " / " + portalLimit(); }
-  { let left = 0, need = ""; for (const p of world.plates) { if (p.left > 0 && !p.pressed) left = Math.max(left, p.left); if (p.charge && p.pressed && p.chg < p.charge) need = "Slow button: " + (p.charge - p.chg).toFixed(1); else if (p.active) { const d = world.doors.find(d => d.id === p.door); if (d && d.cnt < (d.need || 1)) need = "Door needs " + (d.need || 1) + " buttons: " + d.cnt + " held"; } }
+  { let left = 0, need = "", lp = null; for (const p of world.plates) { if (p.left > 0 && !p.pressed && p.left > left) { left = p.left; lp = p; } if (p.charge && p.pressed && p.chg < p.charge) need = "Slow button: " + (p.charge - p.chg).toFixed(1); else if (p.active) { const d = world.doors.find(d => d.id === p.door); if (d && d.cnt < (d.need || 1)) need = "Door needs " + (d.need || 1) + " buttons: " + d.cnt + " held"; } }
     const el = $("prompt"), cs = world.camSeen || 0; el.classList.toggle("on", (left > 0 || cs > 0.05 || !!need) && state === "play");
-    if (cs > 0.05) el.textContent = "Camera has you: " + Math.round(cs * 100) + "%"; else if (need) el.textContent = need + (left > 0 ? " · timer " + left.toFixed(1) : ""); else if (left > 0) el.textContent = "Door closes in " + left.toFixed(1);
+    if (cs > 0.05) el.textContent = "Camera has you: " + Math.round(cs * 100) + "%"; else if (need) el.textContent = need + (left > 0 ? " · timer " + left.toFixed(1) : ""); else if (left > 0) el.textContent = timerLabel(lp) + left.toFixed(1);
     { const vm = world.v5msg || HoldShow.msg || Parcel.msg || Slot7.msg || LintRoom.msg || Items.msg; if (vm && state === "play" && cs <= 0.05) { el.classList.add("on"); el.textContent = vm; } } }
   updateFx(dt);
   for (const c of world.cubes) cubeGhost(c, dt);
@@ -11248,7 +11290,7 @@ const _q7 = new QT();
    ===================================================================================== */
 function itemScan(l, c) {                    // called once per room at boot, from the BADGE_CH pass
   for (const it of (l.items || [])) {
-    FIND_CH[c].push({ gid: it.gid || l.name + ":" + it.id, kind: it.kind, get name() { return itemName(it); } });      // (named later: STICKERS is not defined yet at boot)
+    FIND_CH[c].push({ gid: it.gid || l.name + ":" + it.id, kind: it.kind, need: it.need || null, get name() { return itemName(it); } });      // (named later: STICKERS is not defined yet at boot)
     if (it.kind === "card") KEY_INFO[it.key] = { label: it.label || it.key, color: it.color || "#d23a3a" };
   }
   for (const m of (l.monitors || [])) FIND_CH[c].push({ gid: l.name + ":" + m.id, kind: "monitor", name: "Monitor: " + (m.room || "") });
@@ -11264,7 +11306,10 @@ function itemName(it) {
   if (it.kind === "sticker") { const s = STICKERS.find(s => s.id === it.sticker); return "Sticker: " + (s ? s.name : it.sticker); }
   return it.name || "Something";
 }
-function findsOf(c) { const got = store.get("finds", []); const all = FIND_CH[c] || []; return { all, got: all.filter(f => got.includes(f.gid)) }; }
+// v8.54 (todo 5): a find with `need` (the secret Lint sticker wants 8 stickers) is left out of the counts and the "Not found yet" chips until
+// its need is met, because until then it is not in the room at all. Once found it always counts.
+const findNeedMet = f => !f.need || store.get("stickers", []).length >= (f.need.stickers || 0);
+function findsOf(c) { const got = store.get("finds", []); const all = (FIND_CH[c] || []).filter(f => got.includes(f.gid) || findNeedMet(f)); return { all, got: all.filter(f => got.includes(f.gid)) }; }
 // a small room behind a hall's side wall (side 0: the z = 0 wall, side 1: z = W), reached through a locked bonus door at x.
 // o: { W, side, x, id, card, power, depth (3.6), width (4), hgt (2.8) }. Returns the middle of its floor.
 function bonusRoom(h, o) {
@@ -11646,7 +11691,7 @@ const Items = (() => {
       VE.push({ v, gid: nm + ":" + v.id, g, front: new V3(v.pos[0] + n[0] * 0.2, v.pos[1], v.pos[2] + n[2] * 0.2) });
     }
     for (const d of (lv.bdoors || [])) {
-      const gid = nm + ":" + d.id, open = has("bopen", gid);
+      const gid = nm + ":" + d.id, open = false;      // v8.54 (user, Nov 29): key-card staff doors re-lock each time the room is played; GRAB with the cards opens them again
       const box = { min: d.min.slice(), max: d.max.slice(), mat: "dark", portal: false };
       const ext = [0, 1, 2].map(a => d.max[a] - d.min[a]), ax = ext[0] < ext[2] ? 0 : 2, lat = 2 - ax, n = d.n, sg = n[ax] >= 0 ? 1 : -1;
       const c = [(d.min[0] + d.max[0]) / 2, (d.min[1] + d.max[1]) / 2, (d.min[2] + d.max[2]) / 2], face = sg > 0 ? d.max[ax] : d.min[ax];
@@ -11775,8 +11820,7 @@ const Items = (() => {
     }
     if (SAFE && SAFE.a > 0.6) { SAFE.pt.copy(new THREE.Box3().setFromObject(SAFE.p).getCenter(new V3())); }
     if (state !== "play") return;
-    const pl = player; _a.set(pl.p.x, pl.p.y + 0.1, pl.p.z);
-    for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (!e.onCam && !gated(e) && _a.distanceTo(e.base) < (e.it.r || 0.95)) take(e); }        // walked into it
+    for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (!e.onCam && !gated(e) && bodyReach(e.base) < (e.it.r || 0.95)) take(e); }      // v8.54: measured to the whole body        // walked into it
     for (const D of BD) {                                   // v8.21: a staff door no longer opens by itself: walk up and GRAB at the reader to check your cards
       if (D.open || !nearBD(D)) continue;
       msg = D.refuse > 0 ? refusalText(D) : "GRAB checks the key card reader";
@@ -11785,6 +11829,7 @@ const Items = (() => {
     if (!msg) { for (const M of MO) if (looking(M.front, 2.6, 0.8)) { msg = "GRAB looks at the monitor"; break; } }
     if (!msg) { for (const V of VE) if (looking(V.front, 2.2, 0.75)) { msg = ventOpen(V.v) ? "GRAB crawls through the vent" : "A vent. Screwed shut"; break; } }
     if (!msg && !paintAim()) { for (const e of L) if (!e.onCam && !gated(e) && looking(e.g.position, 2.8, 0.9)) { msg = "GRAB picks it up"; break; } }
+    { const B = world.badge; if (!msg && B && !B.onCam && (!B.door || world.doors.some(d => d.id === B.door && d.t > 0.8)) && cardInView(B.pos, 2.8)) msg = "GRAB picks up the key card"; }      // v8.54
     if (!msg && SAFE && SAFE.a === SAFE.to) { if (SAFE.to === 0 && looking(SAFE.front, 2.6, 0.85)) msg = "GRAB swings the painting open"; else if (SAFE.to === 1 && SAFE.a === 1 && looking(SAFE.pt, 2.8, 0.88)) msg = "GRAB swings the painting shut"; }
     if (!msg) { for (const V of VD) if (looking(V.front, 2.4, 0.8)) { msg = has("drinks", V.gid) ? "The machine is sold out" : "GRAB takes a drink from the machine"; break; } }
     if (!msg) { for (const F of FR) if (looking(F.front, 2.4, 0.8)) { msg = F.to < 1 ? "GRAB opens the fridge" : F.can ? "GRAB takes the ginger beer" : "GRAB shuts the fridge"; break; } }
@@ -11997,7 +12042,7 @@ const Log = (() => {
 const Bonus = (() => {
   let tab = "cards", fromPlay = false, from = "ovPause", page = null;
   const keysAll = () => BADGE_CH.size + FIND_CH.reduce((n, F) => n + F.filter(f => f.kind === "card").length, 0);
-  const countOf = kind => FIND_CH.reduce((n, F) => n + F.filter(f => f.kind === kind).length, 0);
+  const countOf = kind => FIND_CH.reduce((n, F) => n + F.filter(f => f.kind === kind && findNeedMet(f)).length, 0);      // v8.54: a find not placed yet is not counted
   function dot() { const d = $("bonusDot"); if (d) d.classList.toggle("on", !!store.get("bonusNew", 0)); }
   function mark() { store.set("bonusNew", 1); dot(); }
   function tabs() {

@@ -1,1 +1,37 @@
-[]
+[
+ {
+  "hash": "2041e245",
+  "chamber": 14,
+  "text": "The stream takes you anywhere it takes the crate. The view is better from where the crate stops."
+ },
+ {
+  "hash": "839ec3f8",
+  "chamber": 15,
+  "text": "The cell has one panel and three customers. They cannot all use it at once, and the sentry is in the queue."
+ },
+ {
+  "hash": "db453260",
+  "chamber": 16,
+  "text": "The doorway is not the only way out of that cell. It is only the most obvious."
+ },
+ {
+  "hash": "5628c9ba",
+  "chamber": 16,
+  "text": "The cell's own panel faces in. A crate can use it. So can light, but not at the same time."
+ },
+ {
+  "hash": "2f374ba4",
+  "chamber": 16,
+  "text": "The pad does not care what it throws. I have never seen it ask."
+ },
+ {
+  "hash": "05ff58fc",
+  "chamber": 16,
+  "text": "The pad's landing spot is already taken. Something should arrive there before you do."
+ },
+ {
+  "hash": "0ce2200f",
+  "chamber": 17,
+  "text": "The far one has the better lenses, and nothing worth looking at. The door wants one of them on the scale. It does not mind which."
+ }
+]
