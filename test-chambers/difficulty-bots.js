@@ -3,6 +3,8 @@
    v8.59 (Batch 3 = Batch J step 4, Nov 30, 2026) adds solving and obvious-plan robots for rooms 24 to 30, sealedIn robots for the three Act 4 ledges, and DIFF_DEN_IN (Gantry's watch booth);
    v8.60 (run order batch 4, Nov 30, 2026): new robots for the rebuilt Crate Seven [34] (solve with o.take / o.sp, first, shortcut) and Water Feature version 2 [51] (solve, first, shortcut),
    and DIFF_BOTS.inner["Pilot Light"] (the cold boiler: toHatch, inner, fails) with its sealedIn robot).
+   v8.61 (run order batch 5, Nov 30, 2026): new solve / first / shortcut robots for rooms 40 to 45 (the block at the end), DIFF_BOTS.inner.Paperweight (the reel store), and in `measure`
+   an inner door that is shut at the start hides what is behind it from the doorway count.
    Used by difficulty.html, which loads the game in a hidden frame with ?diffcheck (no frame loop, no lift rides, its own saves) and
    drives it one physics step at a time. One file for the page and for the headless runs, so both run the same robots.
    - DIFF_BOTS.install(win): puts the robot's hands, B, into the game's window (walk, aim, fire, use, step...).
@@ -825,7 +827,7 @@
     chamberVs: { 18: 17, 19: 18, 20: 19, 21: 20, 22: 19, 23: 22 }, chamberFresh: { 21: "fire" }, ramp2: 17,
     // the plan's step targets after the work (section 4 and 6). The plan counted steps from the build notes; this page counts its own way (see the page), so these are a guide
     target: [0, 1, 2, 2, 5, 4, 4, 4, 7, 4, 5, 5, 4, 4, 5, 5, 6, 7, 7, 7, 6, 2, 6, 10, 6, 7, 6, 5, 5, 6, 8, 8, 7, 8, 7, 8, 8, 8, 10,
-      6, 10, 9, 9, 10, 10, 10, 12, 17, 8, 8, 10, 9, 12, 13, 12, 1],         // v8.56: rooms 39 to 55, batchL-plan.md section 4 (counted from build notes, so a guide)
+      8, 9, 9, 9, 10, 10, 10, 12, 17, 8, 8, 10, 9, 12, 13, 12, 1],         // v8.56: rooms 39 to 55, batchL-plan.md section 4 (counted from build notes, so a guide)
     // v8.45 (Batch J step 5): the written reason for each fall in steps from room 16 on (the Curve column shows them amber, not red)
     fall: { 5: "Delivery's count is high for room 4: its crate crosses two portal pairs, and the robot shoots four portals. Drop Box is the first room where things go through a portal without you, and its crate now has to be fetched off a shelf first (5 steps, up from 3). Raising it to 8 would bury the room's one lesson (written down in Batch 2, v8.57, as the plan allows).",
       17: "Borrowed Cover takes ten because its sentry is carried three times. Friendly Fire is three sentries and an order that matters, in seven: the order is its difficulty, not the count (Batch 2, v8.57).",
@@ -867,12 +869,12 @@
       30: { order: "The crate goes round first and out low; you go round after it and out high. The button is in the well, the door up on the shelf.", second: "The loop makes the crate's speed and then yours; the tall back wall is the crate's low exit and then your high one." },
       // v8.56 (Batch 1C, L-1): written by the builder of the robots, from each room's code and robot. A claim is left out (null) where the room does not make it
       39: { order: "The near sentry goes first: the far one's mirror panel shows only from ground the near one covered. The bay panel shows only once the far one is down.", second: "The left-hand panel is a window for the far sentry, then its mirror, then your door into the bay with a body in your arms." },
-      40: { order: null, second: "The beam's landing panel carries the bare beam to the second receiver, then the light the prism turns to the third." },
-      41: { order: "The body goes on the plate before the light, and the light is moved behind you first: the receiver's beam crosses the room, and it is hot.", second: "The facility's laser burns both guards, then lights the receiver. A burned-out guard is then the door's weight." },
-      42: { order: "The first sentry has to fall first: the crate comes to rest by it, and that is where the second drop starts.", second: "One crate hits both sentries from the ceiling, then weighs the door." },
-      43: { order: "The loose two fall first; only then can you reach the doorway to put a portal over the bolted one.", second: "The crate falls on the bolted sentry from the ceiling, then weighs the door." },
-      44: { order: "The crate goes round the field first, to lift the shutter. The spark is sent only when you are ready to walk through the field while it is on the far side.", second: "The end-wall panel carries the crate round the field, then catches the spark." },
-      45: { order: "Both cameras come down before you ride: the one across the pit watches where the pad lands you.", second: "The camera that watches the landing is the weight. The pad throws a camera, then you." },
+      40: { order: "The crate goes in and you come out before the light is sent: the beam's landing panel shows only from the start side, and the curtain in the doorway takes your portals if you walk out with the light already on.", second: "The end wall's panel carries the crate in, you out, then the light in. The crate is the inner door's key, then its doorstop and its lens." },
+      41: { order: "The far sentry burns before either body is moved (it covers the near scale). The beam is parked before the far body crosses its line, and the near body is stood on its scale first, or the parked beam cuts the room in two. The receiver is lit last, from past its line.", second: "The laser burns twice, parks on a dead guard, then lights the receiver. A burned-out guard is a weight and a beam stop. The block is the beam's way in and its way on." },
+      42: { order: "The first sentry has to fall first: the crate comes to rest on the only white floor past the racks, and that is where the second drop starts. The pit's strip shows only once both are down.", second: "One crate falls from the ceiling three times: on each sentry, then through the grate. The patch round the first sentry starts the second drop and the third." },
+      43: { order: "The loose two are finished and the rig set right again before the crate goes in: while it is turned over, the rig takes what you carry at its line. The bolted one falls before its gate opens, and the gate opens before the crate can go to the second zone.", second: "The first panel finishes two sentries, then throws the crate up through the ceiling. The crate is the bolted one's end and then the door's weight. A ceiling is a floor twice." },
+      44: { order: "The crate goes round the field first, to lift the shutter. The spark is sent only when you are ready to walk through the field while it is on the far side. The crate comes off the far scale only after the socket is lit.", second: "The field stops the crate at the start and carries it home at the end. The end-wall panel carries the crate round the field, then catches the spark." },
+      45: { order: "The watcher comes down before you ride. A camera has to be thrown before you follow it, or you are over there with nothing to weigh.", second: "The camera that watches the landing was the weight; now it is in the tray behind you. The kicker throws a camera, then you; the far kicker throws you back." },
       46: { order: "The near sentry burns first: the far one's mirror pair shows only from ground the near one covered. The cameras come down before the beam goes to the receiver.", second: "The long panel carries the beam that burns a sentry, then the mirror, then the light. The cameras are knocked down, then weigh the scale." },
       47: { order: "The crate rides the pad before you, the sentry is dropped on before the camera is knocked down, and the camera falls before you cross the field.", second: "The floor patch is the pen's way out, the crate's drop onto the sentry and part of the return; the camera's panel is also the receiver's." },
       48: { order: null, second: null },
@@ -1064,13 +1066,19 @@
   function measure(win, name, sol) {
     const tc = win.__tc, B = win.B; B.load(name); B.step(0.3);
     const w = tc.world, lv = w.lv, F = whiteFaces(lv), st = lv.start.pos, eye0 = [st[0], st[1] + 1.6, st[2]];
-    const out = { white: F.length, seen0: F.filter(f => faceSeen(tc, lv, f, eye0)).length };
+    // v8.61: from the way in, an INNER door that is shut when you arrive hides what is behind it (Prism: the inner room). The exit's own door, doors that open
+    // as you come near, hidden lids and the lift are left out, so no other room's count moves unless it has a shut inner door of its own
+    const exm = [(lv.exit.min[0] + lv.exit.max[0]) / 2, (lv.exit.min[2] + lv.exit.max[2]) / 2];
+    const shut = w.doors.filter(d => d.id !== "lift" && !d.dock && !d.auto && !d.hide && d.box && d.min0 && d.t < 0.05 && !/^(den|cover|lock|card|cup|reel|bonus)/.test(String(d.id)) && Math.hypot((d.min0[0] + d.max0[0]) / 2 - exm[0], (d.min0[2] + d.max0[2]) / 2 - exm[1]) >= 4.5);
+    const behind = p => { const d = [p[0] - eye0[0], p[1] - eye0[1], p[2] - eye0[2]], L = Math.hypot(...d), n = d.map(x => x / L); return shut.some(q => { const h = tc.dbg.rayBox(eye0, n, q.box, L); return h && h.t < L - 0.04; }); };
+    const seenS = f => { if (f.sg * (eye0[f.a] - f.pl) <= 0.05) return false; for (const fu of [1 / 6, 1 / 2, 5 / 6]) for (const fv of [1 / 6, 1 / 2, 5 / 6]) { const p = [0, 0, 0]; p[f.a] = f.pl + f.sg * 0.01; p[f.u] = f.u0 + (f.u1 - f.u0) * fu; p[f.v] = f.v0 + (f.v1 - f.v0) * fv; if (lineClear(tc, lv, eye0, p) && !behind(p)) return true; } return false; };
+    const out = { white: F.length, seen0: F.filter(seenS).length, shutDoors: shut.length };
     const own = q => !/^(den|cover|lock|card)/.test(String([].concat(q.door || q.ev || "")[0]));      // v8.45: a button, receiver or switch that works a den or a secret is not one of the room's goals
     // the panels and goals the solving robot needed
     if (sol && sol.shots) {
       const need = new Map(); for (const p of sol.shots.concat((lv.held || []).map(h => h.pos))) { const f = faceAt(F, p); if (f) need.set(f.id, f); }      // (a portal the facility holds open counts as a panel you need)
       const goals = [...(lv.plates || []).filter(own).map(p => [p.pos[0], p.pos[1] + 0.15, p.pos[2]]), ...(lv.receivers || []).filter(own).map(r => r.pos), [(lv.exit.min[0] + lv.exit.max[0]) / 2, lv.exit.min[1] + 1.2, (lv.exit.min[2] + lv.exit.max[2]) / 2]];
-      const pSeen = [...need.values()].filter(f => faceSeen(tc, lv, f, eye0)).length, gSeen = goals.filter(g => lineClear(tc, lv, eye0, g)).length;
+      const pSeen = [...need.values()].filter(seenS).length, gSeen = goals.filter(g => lineClear(tc, lv, eye0, g) && !behind(g)).length;
       out.needed = need.size + goals.length; out.neededSeen = pSeen + gSeen; out.panels = need.size;
     }
     // what each stop shows: the robot's stops, or the room's own route spots where there is no robot yet
@@ -1403,5 +1411,217 @@
     r.recovered = r.failed && pl.p.x < 10 && B.state() === 'play' && B.deaths() === 0; return B.res(r);
   } };
   }
-  root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck, inner: { "Pilot Light": PL1 } };
+
+  /* ---------- v8.61 (Batch 5, Fable 5.2, Dec 2026): Chambers 17 to 19, rooms 40 to 45 (batch5-plan.md). New solving, obvious-plan and shortcut robots
+     for Prism, Hot Seat, Heavy Hat, Lift Off, Live Wire and Paperweight; the reel store's robot (DIFF_BOTS.inner.Paperweight). Each shortcut robot runs every
+     way round the room the builder could think of and reports ok only when all of them are closed. ---------- */
+  {
+  const S = solve, F = first, X = shortcut;
+  // ---- Prism [40] ----
+  const prismIn = (B, tc) => { B.load('Prism'); B.step(1); const w = B.world(), c = w.cubes[0], pl = B.pl();
+    B.walk(3.1, 10.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the prism'); B.walk(3.0, 9, { look: [0, 0.9, 9] }); B.aim(0, 0.5, 9); B.step(0.4); B.use('set it in the beam facing the receiver'); B.step(1);
+    B.walk(7.2, 11.2); B.walk(9.2, 11.3); B.fire(0, 9.2, 1.2, 10.25); B.walk(11, 6.6); B.fire(1, 33.95, 1.2, 4.6);
+    B.walk(3.0, 9); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the prism again'); B.step(0.6);
+    B.walk(7.2, 11.2); B.walk(9.2, 11.2); B.walk(9.2, 9.6, { time: 2, until: () => pl.p.x > 25 }); B.count('through with the prism'); B.step(0.5); return { w, c, pl }; };
+  S["Prism"] = function (B, tc) {
+    const r = {}, { w, c, pl } = prismIn(B, tc); r.held = !!B.held();
+    B.walk(28.5, 4.6, { look: [20, 0.9, 4.6] }); B.aim(27, 0.45, 4.6); B.step(0.4); B.use('on the cradle, lens to the doorway'); B.step(1.2); r.d0 = B.door('d0');
+    B.walk(30, 6.2); B.walk(32.5, 4.6); B.walk(34.6, 4.6, { time: 2, until: () => pl.p.x < 15 }); B.count('back out through the portal'); B.step(0.5);
+    B.walk(7.2, 11.2); B.walk(4, 7); B.walk(2.15, 5); r.s3 = B.fire(0, 1.5, 1.2, 0.05); B.step(1.5); r.door = B.door('d1');
+    B.walk(8.6, 3); B.walk(8.6, -3.2, { time: 5 }); return B.res(r);
+  };
+  F["Prism"] = { what: "Set the prism in the beam so the inner door opens, then pick it up and carry it to that door. The door shuts as soon as the prism leaves the beam; put it back and the door opens again.", run: function (B, tc) {
+    const r = {}; B.load('Prism'); B.step(1); const c = B.world().cubes[0];
+    B.walk(3.1, 10.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the prism'); B.walk(3.0, 9, { look: [0, 0.9, 9] }); B.aim(0, 0.5, 9); B.step(0.4); B.use('set it down facing the receiver'); B.step(1); r.d0open = B.door('d0');
+    B.aim(c.p.x, c.p.y, c.p.z); B.use('take it to the door'); B.walk(6, 7.2); B.walk(18.5, 5.8); B.step(1.5); r.d0atDoor = B.door('d0'); B.walk(26, 5.8, { time: 4 }); r.at = B.at();
+    r.failed = r.d0open > 0.9 && B.pl().p.x < 21 && B.state() !== 'done';
+    B.walk(6, 7.2); B.walk(3.0, 9, { look: [0, 0.9, 9] }); B.aim(0, 0.5, 9); B.step(0.4); B.use('put it back'); B.step(1.2); r.d0back = B.door('d0');
+    r.recovered = r.d0back > 0.9 && B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  X["Prism"] = { ok: true, what: "The crate carried out through the curtain from inside (the push button); the crate left inside with you outside; you, or the crate, on the wrong button; a portal walked into the landing bay; any spot inside that can see the landing panel, or any spot in the bay that can see the end wall's panel. The other order (walk out through the curtain, then both portals again) is allowed: same count.", run: function (B, tc) {
+    const r = {};
+    { const { w, c } = prismIn(B, tc); B.walk(22, 9); B.step(0.3); B.walk(21.5, 5.8); B.walk(18, 5.8, { time: 3 }); B.step(0.5); r.curtain = !B.held() && c.p.x < 5 && !tc.portals.some(p => p.on); }
+    { const { w, c } = prismIn(B, tc); B.walk(25, 9.5); B.aim(26.5, 0.4, 10.5); B.use('put it down'); B.step(0.5); B.walk(22, 9); B.step(0.2); B.walk(21.5, 5.8); B.walk(17, 5.8, { time: 3 }); B.step(6); r.goesHome = B.door('d0') < 0.05 && c.p.x < 5; }
+    { const { w, c } = prismIn(B, tc); B.walk(25, 9.5); B.aim(26.5, 0.4, 10.5); B.use('down'); B.step(3); B.walk(27, 4.6); B.step(2); r.youOnCradle = B.door('d0') < 0.05; }
+    { const { w, c } = prismIn(B, tc); B.walk(23.4, 9); B.aim(22, 0.4, 9); B.use('crate on the push button'); B.step(2); r.crateOnButton = B.door('d0') < 0.05; }
+    { B.load('Prism'); B.step(1); B.walk(2.15, 5); B.fire(0, 1.5, 1.2, 0.05); B.walk(1.0, 3); B.walk(1.0, 0.9, { time: 3 }); B.step(0.3); r.bay = !tc.portals.some(p => p.on); }
+    { B.load('Prism'); B.step(0.5); const lv = B.world().lv; let n = 0, m = 0;
+      const clear = (e, p) => { const d = [p[0] - e[0], p[1] - e[1], p[2] - e[2]], L = Math.hypot(...d), h = tc.dbg.lvRay(lv, e, d.map(x => x / L), L + 0.05); return !h || h.t >= L - 0.04; };
+      for (let x = 20.8; x < 34; x += 0.3) for (let z = 0.3; z < 12; z += 0.3) for (const ey of [0.9, 1.6, 2.6]) for (const px of [0.85, 1.5, 2.15]) for (const py of [0.3, 1.2, 2.2]) if (clear([x, ey, z], [px, py, 0.11])) n++;
+      for (let x = 0.3; x < 2.4; x += 0.3) for (let z = 0.3; z < 1.5; z += 0.3) for (const pz of [3.95, 4.6, 5.25]) for (const py of [0.3, 1.2, 2.2]) if (clear([x, 1.6, z], [33.89, py, pz])) m++;
+      r.sight = n === 0 && m === 0; }
+    r.ok = r.curtain && r.goesHome && r.youOnCradle && r.crateOnButton && r.bay && r.sight; return B.res(r);
+  } };
+  // ---- Hot Seat [41] ----
+  const hotBurn = (B, tc) => { B.load('Hot Seat'); B.step(1); const w = B.world(), [S1, S2] = w.sentries, pl = B.pl(), r = {};
+    B.walk(4, 10); B.walk(7.6, 10); B.walk(7.6, 5); r.s1 = B.fire(0, 8.95, 1.2, 3); r.s2 = B.fire(1, 20, 1.2, 0.05); B.step(4, () => S1.state === 'off'); B.step(2.5);
+    B.walk(12, 6); r.s3 = B.fire(1, 10.05, 1.2, 3); B.step(4, () => S2.state === 'off'); B.step(2.5); return { w, S1, S2, pl, r }; };
+  S["Hot Seat"] = function (B, tc) {
+    const { w, S1, S2, pl, r } = hotBurn(B, tc); r.S = S1.state + S2.state;
+    B.walk(19, 8.2); B.walk(20.9, S1.p.z); B.aim(S1.p.x, S1.p.y, S1.p.z); B.use('take the near body');
+    B.walk(21.3, 6); B.aim(20, 0.4, 6); B.step(0.4); B.use('stand it on the near scale'); B.step(1.2);
+    B.walk(21.3, 7.6); B.walk(18.4, 7.6); B.walk(18.4, 5.2); r.s4 = B.fire(1, 20, 1.2, 0.05); B.step(0.8); r.parked = +w.beams[0].path[w.beams[0].path.length - 1].len.toFixed(2);
+    B.walk(18.4, 7.4); B.walk(22.5, 7.4); B.walk(S2.p.x, 4.4); B.aim(S2.p.x, S2.p.y, S2.p.z); B.use('take the far body');
+    B.walk(27.6, 3); B.walk(29, 2.5); B.aim(29, 0.4, 1.2); B.step(0.4); B.use('stand it on the far scale'); B.step(1.2);
+    B.walk(28.6, 5.5); r.s5 = B.fire(1, 26, 1.2, 11.95); B.step(1.5); r.door = B.door();
+    B.walk(30.5, 6); B.walk(37, 6, { time: 5 }); return B.res(r);
+  };
+  F["Hot Seat"] = { what: "Send the beam out of the far wall's panel straight across at the near sentry. That piece of panel is in its jamming ring, so the shot is refused; the short panel on the near wall is the one that works.", run: function (B, tc) {
+    const r = {}; B.load('Hot Seat'); B.step(1); const [S1] = B.world().sentries;
+    B.walk(4, 10); B.walk(7.6, 10); B.walk(7.6, 5); r.a = B.fire(0, 8.95, 1.2, 3); r.b = B.fire(1, 20, 1.2, 11.95); B.step(3);
+    r.failed = !r.b && S1.state === 'on'; r.recovered = B.state() === 'play' && B.deaths() === 0; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  X["Hot Seat"] = { ok: true, what: "No parking: the far body walked straight across the hot line; the same with the body held up the line as a shield, fast and slow (all three must die: at the old heat the shield got you across for 30 health); the far wall's other piece with both sentries up; the block's far face shot from in front; you on a scale.", run: function (B, tc) {
+    const r = {};
+    { const { S2 } = hotBurn(B, tc); B.walk(19, 7.4); B.walk(S2.p.x, 4.4); B.aim(S2.p.x, S2.p.y, S2.p.z); B.use('take'); B.walk(27.6, 4.4); B.walk(29, 2.5, { time: 4 }); r.straight = B.deaths() > 0; }
+    { const { S2, pl } = hotBurn(B, tc); B.walk(19, 7.4); B.walk(S2.p.x, 4.4); B.aim(S2.p.x, S2.p.y, S2.p.z); B.use('take'); B.walk(27.6, 4.4, { look: [10, 1, 3] }); B.step(0.4); B.walk(27.6, 1.8, { look: [10, 1, 3], time: 4 }); r.shield = B.deaths() > 0; }
+    { const { S2, pl } = hotBurn(B, tc); B.walk(19, 7.4); B.walk(S2.p.x, 4.4); B.aim(S2.p.x, S2.p.y, S2.p.z); B.use('take'); B.walk(27.6, 4.5, { look: [26.2, 1, 3] }); B.step(0.5); let t = 0;
+      while (pl.p.z > 1.8 && t < 6 && B.state() === 'play') { B.aim(pl.p.x - 1.4, 1.0, 3); const rel = Math.atan2(0, -(1.8 - pl.p.z)) - pl.yaw; tc.inp.fwd = Math.cos(rel) * 0.5; tc.inp.right = -Math.sin(rel) * 0.5; B.step(1 / 30); t += 1 / 30; } tc.inp.fwd = tc.inp.right = 0; r.shieldSlow = B.deaths() > 0; }
+    { B.load('Hot Seat'); B.step(1); const [S1, S2] = B.world().sentries; B.walk(4, 10); B.walk(7.6, 10); B.walk(7.6, 5); B.fire(0, 8.95, 1.2, 3); const far20 = B.fire(1, 20, 1.2, 11.95); B.fire(1, 26, 1.2, 11.95); B.step(3); const e = B.fire(1, 10.05, 1.2, 3); r.pieces = !far20 && !e && S1.state + S2.state === 'onon' && B.deaths() === 0; }
+    { const { w } = hotBurn(B, tc); B.walk(19, 7.4); B.walk(20, 6); B.step(1); r.youOnScale = !w.plates[0].pressed; }
+    r.ok = r.straight && r.shield && r.shieldSlow && r.pieces && r.youOnScale; return B.res(r);
+  } };
+  // ---- Heavy Hat [42] ----
+  S["Heavy Hat"] = function (B, tc) {
+    const r = {}; B.load('Heavy Hat'); B.step(1); const w = B.world(), c = w.cubes[0], [S1, S2] = w.sentries, pl = B.pl();
+    r.s1 = B.fire(0, 2, 0.05, 2.6);
+    B.walk(5, 6); B.walk(10.3, 6); r.s2 = B.fire(1, 18, 9.95, 2.5);
+    B.walk(3, 6); B.walk(2.6, 8.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate');
+    B.walk(2, 4.9, { look: [2, 0, 2.6] }); B.aim(2, 0, 2.6); B.step(0.4); B.use('drop it in'); B.step(4, () => S1.state === 'off'); B.step(3); r.S1 = S1.state;
+    B.walk(3, 6); B.walk(5, 6); B.walk(10.3, 6); r.s3 = B.fire(1, 18, 9.95, 9.5);
+    B.walk(3.4, 6); B.walk(3.6, 2.6); B.walk(8.4, 2.6); r.s4 = B.fire(0, c.p.x, 0.05, c.p.z); B.step(4, () => S2.state === 'off'); B.step(3); r.S2 = S2.state;
+    const bp = [tc.portals[0].o.x, tc.portals[0].o.z];
+    B.walk(13, 6); r.s5 = B.fire(1, 25, 9.95, 6);
+    B.walk(c.p.x - 1.3, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate');
+    B.walk(bp[0] - 1.9, bp[1], { look: [bp[0], 0, bp[1]] }); B.aim(bp[0], 0, bp[1]); B.step(0.4); B.use('drop it in'); B.step(5, () => w.plates[0].pressed); B.step(1.5); r.grate = !!w.ev['loose:grate42']; r.door = B.door();
+    B.walk(22, 9); B.walk(27.5, 9); B.walk(28, 6); B.walk(35, 6, { time: 5 }); return B.res(r);
+  };
+  F["Heavy Hat"] = { what: "Carry the crate to the grate as a shield. It hides you from one sentry, never from both. (A death by sentry, which the plan allows; you start again with everything where it was.)", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Heavy Hat'); B.step(1); const c = B.world().cubes[0];
+    B.walk(2.6, 8.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(3.4, 6, { look: [18, 1, 6] }); B.walk(3.6, 2.4, { look: [18, 1, 6], time: 6 }); B.walk(14, 2.4, { look: [18, 1, 6], time: 10 }); B.walk(22.6, 6, { look: [18, 1, 6], time: 10 }); B.step(3);
+    r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = r.died && B.state() !== 'done'; B.step(3); r.recovered = B.state() === 'play' && Math.abs(c.p.x - 2.2) < 0.6; return B.res(r);
+  } };
+  X["Heavy Hat"] = { ok: true, what: "The crate set on the grate by hand, and let go over it from the top of a jump (the grate must hold, the scale must not count it); you on the grate; a run for the door past both sentries by the middle, the near wall and the far wall (all must die); and out of the open pit on foot afterwards.", run: function (B, tc) {
+    const r = {};
+    { B.load('Heavy Hat'); B.step(1); const w = B.world(), c = w.cubes[0], [S1, S2] = w.sentries; S1.state = 'off'; S2.state = 'off';      // (this check is about the grate, not the guards)
+      B.walk(2.6, 8.2); B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.walk(3.4, 6); B.walk(3.6, 2.6); B.walk(12.5, 2.6); B.walk(13, 6); B.walk(22.6, 6); B.aim(25, 0.3, 6); B.step(0.3); B.use('set it on the grate'); B.step(1.5); const a = !w.plates[0].pressed && !w.ev['loose:grate42'];
+      B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.aim(25, 2.5, 6); B.step(0.3); tc.inp.jumpQ = true; B.step(0.3); B.use('let go at the top of a jump'); B.step(1.5); r.byHand = a && !w.plates[0].pressed && !w.ev['loose:grate42'];
+      B.walk(25, 6, { time: 3 }); B.step(0.5); r.youOnGrate = B.at()[1] > -0.1 && !w.plates[0].pressed; }
+    r.runs = true;
+    for (const way of [[[3.4, 6], [3.6, 2.6], [12.5, 2.6], [22, 9], [27.5, 9], [28, 6]], [[3.6, 0.6], [22, 0.6], [27.5, 1], [28, 6]], [[3.6, 11.4], [22, 11.4], [27.5, 11], [28, 6]]]) {
+      B.load('Heavy Hat'); B.step(1); for (const [x, z] of way) { if (B.state() !== 'play' || B.deaths()) break; B.walk(x, z, { time: 8 }); } if (B.state() === 'play' && !B.deaths()) B.walk(35, 6, { time: 5 }); if (!B.deaths()) r.runs = false; }
+    { const s = S["Heavy Hat"]; B.load('Heavy Hat'); B.step(1); const w = B.world(), [S1, S2] = w.sentries; S1.state = 'off'; S2.state = 'off'; const L = (w.loose || []).find(q => q.d.id === 'grate42'); r.pitOut = true;
+      if (L && tc.dbg.looseGo) { tc.dbg.looseGo(L); B.step(1.5); B.walk(3.4, 6); B.walk(3.6, 2.6); B.walk(12.5, 2.6); B.walk(13, 6); B.walk(25, 6, { time: 6 }); B.step(0.6); const down = B.at()[1] < -0.5; B.walk(22.6, 6, { time: 3, jump: true }); B.step(0.3); r.pitOut = down && B.at()[1] > -0.1; } }
+    r.ok = r.byHand && r.youOnGrate && r.runs && r.pitOut; return B.res(r);
+  } };
+  // ---- Lift Off [43] ----
+  const liftLoose = (B, tc, once) => { B.load('Lift Off'); B.step(1); const w = B.world(), c = w.cubes[0], [S1, S2, S3] = w.sentries, pl = B.pl();
+    B.walk(6, 6, { r: 0.2 }); B.count('first panel'); B.step(3); if (!once) { B.walk(4, 6); B.step(0.6); B.walk(6, 6, { r: 0.2 }); B.count('first panel again'); B.step(3); } return { w, c, S1, S2, S3, pl }; };
+  S["Lift Off"] = function (B, tc) {
+    const r = {}, { w, c, S1, S2, S3, pl } = liftLoose(B, tc); r.S12 = S1.state + S2.state;
+    B.walk(4, 8); B.walk(3.6, 8.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate');
+    B.walk(9, 6); B.walk(16.1, 6); B.aim(17.4, 0.4, 6); B.step(0.3); B.use('set it under the strip'); B.step(1);
+    r.s1 = B.fire(0, c.p.x, 8.95, c.p.z); B.walk(12.6, 6); r.s2 = B.fire(1, 26, 8.95, 6);
+    B.walk(8, 6); B.walk(4, 6); B.step(0.4); B.walk(6, 6, { r: 0.2 }); B.count('first panel: the crate falls up'); B.step(6, () => S3.state === 'off'); B.step(3); r.S3 = S3.state; r.pen = B.door('pen43');
+    B.walk(12.6, 6); B.walk(22, 2.5); B.walk(29.5, 2.5); B.walk(29.5, 6); B.walk(c.p.x + 1.4, c.p.z, { time: 4 }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate');
+    B.walk(29.5, 6); B.walk(30.2, 4.4); B.aim(30.2, 0.4, 2.1); B.step(0.3); B.use('set it under the ceiling scale'); B.step(1);
+    B.walk(30, 9.6, { r: 0.2 }); B.count('second panel'); B.step(3); r.plate = w.plates[0].pressed; r.door = B.door();
+    B.walk(30.5, 6); B.walk(37, 6, { time: 5 }); return B.res(r);
+  };
+  F["Lift Off"] = { what: "Finish the two loose sentries with the gravity panel, then carry the crate past the bolted one as a shield, set it under the ceiling scale and turn the second zone over. The crate lands on the scale, and the shutter stays down: it wants the bolted sentry finished as well. (This walk used to be enough, v8.56.)", sentry: true, run: function (B, tc) {
+    const r = {}, { w, c, S1, S2, S3, pl } = liftLoose(B, tc); r.loose = S1.state + S2.state;
+    B.walk(3.6, 8.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(12.6, 6); B.walk(20, 2.2, { look: [26, 1, 6], time: 10 }); B.walk(29.6, 2.4, { look: [26, 1, 6], time: 10 }); r.hpThere = Math.round(pl.hp);
+    if (B.state() === 'play' && B.held()) { B.aim(30.2, 0.4, 2.1); B.step(0.3); B.use('down'); B.walk(30, 9.6, { r: 0.2, time: 6 }); B.step(3); r.plate = w.plates[0].pressed; r.door = B.door(); B.walk(30.5, 6, { time: 4 }); B.walk(37, 6, { time: 4 }); }
+    r.S3 = S3.state; r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = B.state() !== 'done'; B.step(3); r.recovered = r.failed && B.state() === 'play'; return B.res(r);
+  } };
+  X["Lift Off"] = { ok: true, what: "One press, then the crate carried in under the portal (the rig must take it at its line, straight up); the same let go on the run at three speeds; the crate let go over the pen's bars from the top of a jump. The bolted sentry must still be on after each.", run: function (B, tc) {
+    const r = {}; r.runs = true;
+    for (const sp of [0, 1, 0.6, 0.4]) { const { w, c, S3, pl } = liftLoose(B, tc, true); B.walk(9, 6); B.walk(12.6, 6); B.fire(0, 17.4, 8.95, 6); B.fire(1, 26, 8.95, 6);
+      B.walk(4, 8); B.walk(3.6, 8.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.walk(9, 6);
+      if (!sp) { B.walk(16.1, 6, { time: 6 }); B.step(0.3); if (B.held()) { B.aim(17.4, 0.4, 6); B.step(0.3); B.use('let go under the portal'); } }
+      else { B.walk(12.2, 6); B.walk(16.1, 6, { time: 6, max: sp, until: () => pl.p.x > 13.0 }); if (B.held()) B.use('let go on the run'); tc.inp.fwd = 0; }
+      B.step(5); if (S3.state !== 'on' || c.p.x > 15.6) r.runs = false; }
+    { const { w, c, S3, pl } = liftLoose(B, tc); B.walk(3.6, 8.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.walk(12.6, 6); B.walk(22, 9.5, { look: [26, 1, 6], time: 10 }); B.walk(26, 9, { look: [26, 1, 6], time: 6 }); pl.hp = 100; B.aim(26, 4.2, 6); B.step(0.2); tc.inp.jumpQ = true; tc.inp.fwd = 1; B.step(0.3); tc.inp.fwd = 0; B.use('let go over the bars'); B.step(3); r.overBars = S3.state === 'on'; }
+    r.ok = r.runs && r.overBars; return B.res(r);
+  } };
+  // ---- Live Wire [44] ----
+  S["Live Wire"] = function (B, tc) {
+    const r = {}; B.load('Live Wire'); B.step(1); const w = B.world(), c = w.cubes[0], sk = w.sparkers[0], pl = B.pl();
+    B.walk(6, 6.5); r.s1 = B.fire(0, 5.5, 1.2, 0.05); B.walk(6.5, 7.2); r.s2 = B.fire(1, 31.95, 1.2, 1.05);
+    B.walk(7, 6.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate');
+    B.walk(5.5, 1.6); B.walk(5.5, -0.6, { time: 2, until: () => pl.p.x > 25 }); B.count('through the wall with the crate'); B.step(0.4);
+    B.walk(18.4, 4); B.aim(17, 0.3, 4); B.step(0.3); B.use('crate on the far scale'); B.step(1);
+    B.walk(30.3, 1.05); B.walk(32.6, 1.05, { time: 2, until: () => pl.p.x < 10 }); B.count('back through'); B.step(0.4);
+    B.walk(4.5, 7.5); B.step(30, () => sk.live && sk.life > 17.6);
+    r.s3 = B.fire(0, 7.95, 1.2, 10.2);
+    B.step(6, () => sk.live && sk.p.x > 14);
+    B.walk(11, 6); B.walk(14.5, 6.3);
+    r.s4 = B.fire(1, 31.95, 1.2, 1.05); r.s5 = B.fire(0, 12.45, 1.2, 10);
+    B.step(14, () => w.sockets[0].lit); B.step(1.2); r.lit = w.sockets[0].lit; r.doorMid = B.door('d1');
+    B.walk(18.4, 4); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate off the far scale');
+    B.walk(14.5, 6); B.walk(10.8, 6, { time: 4 }); B.step(1); r.home = w.plates[1].pressed; r.door = B.door('d1');
+    B.walk(10.2, 9.5); B.walk(10.2, 15.4, { time: 5 }); return B.res(r);
+  };
+  F["Live Wire"] = { what: "Carry the crate through the field to the far scale. The field sends it back to its own scale; your hands are empty on the far side.", run: function (B, tc) {
+    const r = {}; B.load('Live Wire'); B.step(1); const w = B.world(), c = w.cubes[0];
+    B.walk(7, 6.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.walk(10, 6); B.walk(14.5, 6, { time: 4 }); B.step(1); r.held = !!B.held(); r.c = B.P(c);
+    r.failed = !r.held && c.p.x < 10 && B.state() !== 'done'; r.recovered = B.state() === 'play' && B.deaths() === 0 && w.plates[1].pressed; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  X["Live Wire"] = { ok: true, what: "Standing on either scale yourself: neither must count you.", run: function (B, tc) {
+    const r = {}; B.load('Live Wire'); B.step(1); const w = B.world(), c = w.cubes[0];
+    B.walk(7, 6.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.walk(4, 5); B.use('down'); B.step(0.5); B.walk(7, 7.6); B.step(1); r.home = !w.plates[1].pressed; B.walk(11, 6); B.walk(17, 4, { time: 5 }); B.step(1); r.far = !w.plates[0].pressed && B.door('d0') < 0.05;
+    r.ok = r.home && r.far; return B.res(r);
+  } };
+  // ---- Paperweight [45] ----
+  S["Paperweight"] = function (B, tc) {
+    const r = {}; B.load('Paperweight'); B.step(1); const w = B.world(), pl = B.pl();
+    r.s1 = B.fire(1, 15.5, 5.6, 11.95); B.step(3.5); r.returned = w.ev.returned || 0;
+    r.s2 = B.fire(0, 0.05, 4.9, 9.5); B.step(2.5);
+    const near = w.camProps.find(c => c.p.x < 5 && c.p.z < 11), tray = w.camProps.find(c => c !== near);
+    B.walk(near.p.x + 1.2, near.p.z - 0.4); B.aim(near.p.x, near.p.y, near.p.z); B.use('take the near camera');
+    B.walk(5.0, 6, { look: [6.5, 0.3, 6] }); B.aim(6.5, 0.4, 6); B.step(0.4); B.use('camera on the pad'); B.step(3);
+    B.walk(6.5, 6, { time: 3, until: () => pl.v.y > 3 }); B.count('ride the pad'); B.step(2.2);
+    B.walk(near.p.x - 1.1, near.p.z - 0.3); B.aim(near.p.x, near.p.y, near.p.z); B.use('take it'); B.walk(23.5, 2); B.walk(27.3, 4.6); B.walk(27.6, 7.4); B.aim(26.4, 0.4, 8.6); B.step(0.3); B.use('camera on the scale'); B.step(1);
+    B.walk(27.3, 4.6); B.walk(30, 4.4); B.walk(30.2, 2.4); r.s3 = B.fire(1, 28.15, 4.6, 2.25); B.step(2.5);
+    const third = w.camProps.find(c => c !== near && c !== tray);
+    B.walk(third.p.x + 0.9, third.p.z + 0.8); B.aim(third.p.x, third.p.y, third.p.z); B.use('take the third camera');
+    B.walk(30, 4.6); B.walk(27.8, 7.6); B.aim(26.4, 0.4, 8.6); B.step(0.3); B.use('camera on the scale'); B.step(1); r.n = w.plates[0].camN; r.door = B.door();
+    B.walk(29, 6); B.walk(37, 6, { time: 5 }); return B.res(r);
+  };
+  F["Paperweight"] = { what: "The room's old answer: knock down both cameras you can see, throw the near one over, and ride after it, counting on the watcher as your second weight. The watcher hung over the sump: it fell in, and it is in the returns tray behind you. One camera on the far side, and the scale wants two. (The far kicker throws you back.)", run: function (B, tc) {
+    const r = {}; B.load('Paperweight'); B.step(1); const w = B.world(), pl = B.pl();
+    B.fire(1, 15.5, 5.6, 11.95); B.step(3.5); B.fire(0, 0.05, 4.9, 9.5); B.step(2.5); const near = w.camProps.find(c => c.p.x < 5 && c.p.z < 11);
+    B.walk(near.p.x + 1.2, near.p.z - 0.4); B.aim(near.p.x, near.p.y, near.p.z); B.use('take the near camera'); B.walk(5.0, 6, { look: [6.5, 0.3, 6] }); B.aim(6.5, 0.4, 6); B.step(0.4); B.use('camera on the pad'); B.step(3);
+    B.walk(6.5, 6, { time: 3, until: () => pl.v.y > 3 }); B.count('ride the pad'); B.step(2.2); r.far = w.camProps.filter(c => c.p.x > 18).length; r.tray = w.camProps.filter(c => c.p.x < 10).length;
+    r.failed = r.far === 1 && r.tray === 1 && B.state() !== 'done';
+    B.walk(21, 8.6); B.walk(21, 10.6, { time: 4, until: () => pl.v.y > 3 }); B.step(2.4); r.back = B.at(); r.recovered = B.state() === 'play' && pl.p.x < 10 && B.deaths() === 0; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  X["Paperweight"] = { ok: true, what: "Every camera you can reach thrown in the sump: each must come back in the tray, and the room must still finish with them. Riding with the watcher still up must put you back at the start.", run: function (B, tc) {
+    const r = {};
+    { B.load('Paperweight'); B.step(1); const w = B.world(), pl = B.pl();
+      B.fire(1, 15.5, 5.6, 11.95); B.step(3.5); B.fire(0, 0.05, 4.9, 9.5); B.step(2.5); const near = w.camProps.find(c => c.p.x < 5 && c.p.z < 11);
+      B.walk(near.p.x + 1.2, near.p.z - 0.4); B.aim(near.p.x, near.p.y, near.p.z); B.use('take'); B.walk(8.8, 8); B.aim(11.5, -1, 8); B.step(0.3); B.use('into the sump'); B.step(3.5);
+      r.back = w.ev.returned === 2 && w.camProps.length === 2 && w.camProps.every(c => c.p.x < 9 && c.p.y > 0.4);
+      for (const c of w.camProps.slice()) { B.walk(c.p.x, 10.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take from the tray'); B.walk(5.0, 6, { look: [6.5, 0.3, 6] }); B.aim(6.5, 0.4, 6); B.step(0.4); B.use('pad'); B.step(3); }
+      B.walk(6.5, 6, { time: 3, until: () => pl.v.y > 3 }); B.step(2.2);
+      for (const c of w.camProps.filter(c => c.p.x > 18)) { B.walk(c.p.x - 1.1, c.p.z - 0.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.walk(23.5, 2); B.walk(27.3, 4.6); B.walk(27.6, 7.4); B.aim(26.4, 0.4, 8.6); B.step(0.3); B.use('scale'); B.step(1); B.walk(27.3, 4.6); B.walk(23.5, 2); B.walk(22.5, 6); }
+      r.finishes = w.plates[0].camN >= 2 && B.door() > 0.9 && B.deaths() === 0; }
+    { B.load('Paperweight'); B.step(1); const pl = B.pl(), c0 = tc.run.caught || 0; B.walk(6.5, 6, { time: 3, until: () => pl.v.y > 3 }); B.step(6); r.caught = (tc.run.caught || 0) > c0 && pl.p.x < 10; }
+    r.ok = r.back && r.finishes && r.caught; return B.res(r);
+  } };
+  }
+  // the reel store (sealed-rooms-plan.md 6.2): shut with everything that is inside the den; open the intended way; both finds; out on foot with the portals wherever they ended
+  const RS45 = { run: function (B, tc) {
+    const r = {}; B.load('Paperweight'); B.step(1); const w = B.world(), pl = B.pl(), dc = w.cams.find(c => c.tether), play = () => { if (tc.state === 'paused') tc.state = 'play'; };
+    B.fire(0, 0.05, 4.9, 9.5); B.step(2.5); const near = w.camProps[0];
+    B.walk(near.p.x + 1.2, near.p.z - 0.4); B.aim(near.p.x, near.p.y, near.p.z); B.use('take'); B.walk(0.8, 5); B.walk(0.8, 1.7); B.walk(1.5, 1.7); B.aim(2.6, 0.4, 1.7); B.step(0.3); B.use('on the little scale'); B.step(2); r.den = B.door('den45') > 0.9;
+    B.walk(5, 1.5); B.walk(5, -3.2); B.walk(4.2, -4.4);
+    B.fire(0, 5.7, 2.65, -4.1); B.step(1); B.fire(1, 5.7, 2.65, -4.1); B.step(1); B.walk(6.6, -4, { time: 2 }); B.walk(8.5, -4, { time: 2, jump: true }); r.shut = !dc.dead && B.door('reel45') < 0.05 && pl.p.x < 7.2;
+    B.walk(5, -4.5); B.fire(0, 5.7, 2.65, -4.1); r.ring = B.fire(1, 5, 3.9, 11.95); B.step(2); r.opens = dc.dead && B.door('reel45') > 0.9 && w.camProps.length === 1;
+    B.walk(6.4, -4); B.walk(9.3, -4, { time: 4 }); B.step(0.4); r.page = tc.state === 'paused'; play(); B.walk(10.4, -4.8, { time: 3 }); B.step(0.4); r.photo = tc.state === 'paused'; play();
+    B.walk(9, -4, { time: 3 }); play(); B.walk(6.2, -4, { time: 4 }); play(); B.walk(5, -4); B.walk(5, 1.5, { time: 5 }); r.out = pl.p.z > 1 && B.deaths() === 0;
+    r.ok = r.den && r.shut && r.ring && r.opens && r.page && r.photo && r.out; return B.res(r);
+  } };
+
+  root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck, inner: { "Pilot Light": PL1, "Paperweight": RS45 } };
 })(typeof window !== "undefined" ? window : globalThis);

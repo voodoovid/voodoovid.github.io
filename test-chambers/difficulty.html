@@ -93,7 +93,7 @@ iframe { position: fixed; left: -9999px; top: 0; width: 640px; height: 400px; bo
 <div id="tip" hidden></div>
 <script src="difficulty-bots.js"></script>
 <script>
-const VERSION = "v1.3";
+const VERSION = "v1.4";      // v1.4 (v8.61): the robots of rooms 40 to 45; a shut inner door hides what is behind it in the Doorway column
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 $("ver").textContent = "Difficulty Check " + VERSION;
 const D = window.DIFF_BOTS, P = D.PLAN;

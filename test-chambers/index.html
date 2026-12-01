@@ -583,6 +583,9 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
             <li><b>Fire</b> comes from gas burners. A flame is four metres long and goes through portals, but the four metres are shared by the whole path: what it spends before the portal it does not have after it. It burns through straps and boards, and it lights a <b>pilot light</b>, which is then a burner of its own. Water puts fire out, and a flame stops at the surface of a pool. A red <b>drain valve</b> (GRAB) empties a pond.</li>
             <li><b>Presses</b> flatten anything under them as they fall. <b>Wall switches</b> are pressed with GRAB and run on a timer. <b>Slow buttons</b> need weight for a few seconds before they count.</li>
             <li><b>Cameras</b> hang on walls. Open a portal on the wall one hangs from and it falls off and goes dark. Bring down every camera in a chamber for the <b>Lens Cap</b> award, and every camera in the game for <b>Blind Spot</b>.</li>
+            <li>A camera that falls in a sump comes back in the <b>Returns</b> tray. A camera <b>wired in</b> on a cable only comes down once both portals are open, and it stays on its cable.</li>
+            <li>A <b>scale</b> may want one kind of weight only: amber for a crate, pale for a sentry, blue for cameras. A scale can be on a ceiling, for whatever falls up. A burned-out sentry you set down stands up, and stops a beam.</li>
+            <li>Some <b>gravity rigs</b> take whatever you are carrying the moment you cross into them while they are turned over. Some floor grates hold a crate you set down, and give way under one that has fallen a long way.</li>
             <li><b>Off the test track</b>, cameras sweep a cone of light. Stay in one too long and SaDos puts you back at the start of the section.</li>
             <li><b>Light beams</b> burn. A cube on the floor blocks one. Portals carry one from place to place, and a glowing <b>receiver</b> that is lit opens its door.</li>
             <li><b>Reset fields</b> close every portal as you pass. Place new ones on the other side.</li>
@@ -709,7 +712,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.60";
+const VERSION = "v8.61";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -2971,56 +2974,72 @@ function level40() {
     done: ["You painted my wall and then walked through it. I have had contractors who did less damage."] } });
 }
 function level41() {
-  // v6.6 Prism: the crate sits in the beam by the door, bending it into a blank wall. Slide it along and the light finds the receiver on the back
-  // wall: the inner door opens. The second receiver, round the corner past that door, needs the crate too, and lifting the crate shuts the door.
-  // There is another receiver for the door, further along the back wall, and one panel past the doorway looks straight down the room at it. The
-  // beam, with no crate in it, lands on a panel. So: both portals while the door is open, then take the crate. One portal never moves again
-  const L = 34, W = 12, H = 7, h = hall({ L, W, H, zc: 9 }); darkAll(h);
+  // v8.61 (Batch 5) Prism, reworked: "The light goes in last". The way out is beside the start, in the side wall, and it answers to a receiver on
+  // the far face of a pillar: the face that looks at the inner doorway. Nothing on the start side can light it. A dust curtain (a reset field)
+  // hangs in the inner doorway: you can walk through and lose your portals; the crate cannot (it goes back to its shelf); shots and light pass.
+  // Inside, one cradle, in line with the end wall's panel: the lens crate on it holds the inner door open, and is in the light's way unless the
+  // light goes through it. So: crate in the beam (the door opens), a portal on the start side and one on the end wall, the crate through, onto the
+  // cradle with its lens to the doorway, yourself back out, and only then the light: in at the beam's landing panel, out of the end wall, through
+  // the crate, the doorway and the curtain, onto the pillar. The landing panel is in a bay behind a curtain of its own and a fin: you cannot walk
+  // a portal into it or out of it, and it cannot be seen from the inner room, so the light can only be sent from out here
+  const L = 34, W = 12, H = 7, h = hall({ L, W, H, exit: { wall: "z0", at: 8.6 } }); darkAll(h);
   const B = h.boxes;
   B.push(bx(20, 0, 0, 20.6, H, 4.2, "dark"), bx(20, 0, 7.4, 20.6, H, W, "dark"), bx(20, 3.2, 4.2, 20.6, H, 7.4, "dark"));     // the wall, and its doorway
   whiteOn(h, bx(0.75, 0.05, 0, 2.25, 2.3, 0.1));                                                    // where the beam lands when nothing is in it
+  B.push(bx(2.4, 0, 0, 2.6, H, 1.75, "dark"), bx(0, 3.2, 1.5, 2.4, H, 1.75, "dark"));               // the landing bay: a fin (it hides the panel from the inner room) and a lintel
+  B.push(bx(8.2, 0, 9.5, 10.2, 2.7, 10.1, "dark")); whiteOn(h, bx(8.45, 0.05, 10.1, 9.95, 2.3, 10.2));     // a rack by the far wall, and the panel on the back of it: yours
+  whiteOn(h, bx(12.2, 0.05, W - 0.1, 13.7, 2.3, W));                                                // a spare on the far wall: it leads nowhere
+  B.push(bx(13.2, 0, 3.8, 14, 3.2, 5.4, "dark"));                                                   // the pillar: its back is to the start
   whiteOn(h, bx(L - 0.1, 0.05, 3.85, L, 2.3, 5.35));                                                // the end wall, seen through the doorway
-  whiteOn(h, bx(20.6, 0.05, 10.05, 20.7, 2.3, 11.55));                                              // the back of the wall: only from inside
+  whiteOn(h, bx(20.6, 0.05, 10.05, 20.7, 2.3, 11.55));                                              // the back of the wall: a spare, only from inside
+  whiteOn(h, bx(29.6, 0.05, W - 0.1, 31.1, 2.3, W));                                                // and another on the inner room's far wall
   h.beams = [{ pos: [1.5, 0.42, W - 0.02], dir: [0, 0, -1] }];
-  h.receivers = [{ pos: [0, 0.75, 9], n: [1, 0, 0], w: 1.5, h: 1.5, door: "d0" }, { pos: [0, 0.75, 4.6], n: [1, 0, 0], w: 1.5, h: 1.5, door: "d0" },
-    { pos: [27, 0.75, W], n: [0, 0, -1], w: 1.5, h: 1.5, door: "d1" }];
+  h.receivers = [{ pos: [0, 0.75, 9], n: [1, 0, 0], w: 1.5, h: 1.5, door: "d0" }, { pos: [14, 0.75, 4.6], n: [1, 0, 0], w: 1.5, h: 1.5, door: "d1" }];
   h.cubes = [[1.5, 0.35, 10.7, "prism", Math.PI / 2]];
-  h.plates = [{ pos: [22, 0, 8.7], door: "d0", hold: 2.5 }, { pos: [18.2, 0, 5.8], door: "d0", hold: 3 }];                                         // the way back out, for anyone who shuts themselves in
-  h.doors = [{ id: "d0", min: [20, 0, 4.2], max: [20.6, 3.2, 7.4], rise: 3.5, need: 1, safe: true }, exitDoor(L, 9)];
-  h.start = { pos: [4.5, 0, 7], yaw: -Math.PI / 2, pitch: -0.05 }; h.par = [150, 3];
+  h.plates = [{ pos: [27, 0, 4.6], door: "d0", only: "cube" }, { pos: [22, 0, 9], door: "d0", hold: 2.5, only: "you" }];      // the cradle; and the way back out, for anyone who shuts themselves in
+  h.fields = [{ min: [20.32, 0, 4.2], max: [20.6, 3.2, 7.4] }, { min: [0, 0, 1.5], max: [2.4, 3.2, 1.75] }];                  // the dust curtains: the inner doorway, and the landing bay
+  h.doors = [{ id: "d0", min: [20, 0, 4.2], max: [20.28, 3.2, 7.4], rise: 3.5, need: 1, safe: true }, sideDoor(h, "d1", 1)];
+  h.crateIn = { door: "d0", min: [20.6, -1, 0], max: [L, H, W], line: "crateHome" };                 // left shut inside with nobody in there, the crate goes back to its shelf
+  h.start = { pos: [4.5, 0, 7], yaw: -Math.PI / 2, pitch: -0.05 }; h.par = [200, 4];
   h.lamps.push(lamp(27, H - .3, 9, .5, 9));
-  h.signs.push(chSign(40, "PRISM", 8, 3.6));
+  (h.loose = h.loose || []).push(["box", 13.6, 0.03, 2.75, 0.09, 0.06, 2.1, 0x1c1f22], ["box", 11.75, 0.03, 1.7, 3.8, 0.06, 0.09, 0x1c1f22], ["box", 9.9, 0.03, 1.0, 0.09, 0.06, 1.5, 0x1c1f22],
+    ["box", 13.6, 3.26, 4.6, 0.5, 0.12, 0.5, 0x30353a]);                                             // the pillar's cable, along the floor to the exit, and its cap
+  h.signs.push(chSign(40, "PRISM", 4.6, 3.4));
   return Object.assign(h, { num: 40, name: "Prism", track: 1, say: {
-    intro: ["This crate has a lens in one face. Light that goes into the crate comes out of the lens. Somebody patented that. I have their key card somewhere.", "At present it is lighting a wall. The wall is not grateful. The receivers might be."],
-    hint: ["The crate cannot be in two places. I have checked. The light, on the other hand, has never been particular about where it comes from."], hint2: ["Put both portals up while the inner door is open. Then go and get the crate."],
-    done: ["One beam, three receivers, and a crate that did the thinking. I have put it forward for your job."] } });
+    intro: ["This crate has a lens in one face. Light that goes into the crate comes out of the lens. Somebody patented that. I have their key card somewhere.", "At present it is lighting a wall. The wall is not grateful. The way out is beside you, and it answers to a sensor that is looking the other way."],
+    hint: ["The curtain sends stock back to its shelf. It has never once sent back a portal."], hint2: ["Whatever sits on that cradle holds the door. It is also in the light's way, unless the light can go through it."],
+    crateHome: ["The crate was shut in there with nobody to look at it. I have put it back on its shelf. You are welcome."],
+    done: ["You went all the way in there to open a door that was beside you when you arrived. The light went in last. I notice you did not."] } });
 }
 function level42() {
-  // v6.6 Live Wire: the spark runs up and down a fenced lane by the door, where it can be watched safely. The socket is past a reset field, in
-  // a flue behind a shutter; a crate on the plate lifts the shutter, and the field recycles crates. So the crate goes round by portal first. Then
-  // the spark: the only panel it lands on cannot be seen from past the field, and the only panel that faces the socket cannot be seen from this
-  // side. The spark does not need portals to keep going, though. Send it through to bounce along the far lane, walk through the field while it
-  // is over there (your portals close, it carries on), and catch it again from the far side before it burns out
-  const L = 32, W = 12, H = 7, h = hall({ L, W, H, zc: 8 }); darkAll(h);
+  // v8.61 (Batch 5) Live Wire, reworked: "The curtain is the way home". The spark runs up and down its fenced lane by the door. The socket is past a
+  // reset field, in a flue behind a shutter; a crate on the far scale lifts the shutter, and the field recycles crates. So the crate goes round by
+  // portal first; then the spark is sent over, you walk through the field while it is over there (your portals close, it carries on) and catch it
+  // again from the far side. New: the way out is on the START side, in the bay between the spark's lane and the field wall, and the crate begins on
+  // a scale beside that door. The door wants the spark in its socket AND the crate back on that scale. The field sends crates home, and home is
+  // the scale: so the last thing you do is walk the crate into the field on purpose. Both scales take a crate only
+  const L = 32, W = 12, H = 7, h = hall({ L, W, H, exit: { wall: "zW", at: 10.2 } }); darkAll(h);
   const B = h.boxes;
   B.push(bx(8, 0, 9, 8.4, H, W, "dark"), bx(0, 0, 8.9, 8, 1, 9, "dark"));                           // the lane: a wall to bounce off, and a rail
   whiteOn(h, bx(7.9, 0.05, 9.45, 8, 2.35, 10.95));                                                  // where the spark lands
   whiteOn(h, bx(4.75, 0.05, 0, 6.25, 2.35, 0.1));                                                   // a panel on this side for you
   B.push(bx(12, 0, 0, 12.4, H, 4.75, "dark"), bx(12, 0, 7.25, 12.4, H, W, "dark"), bx(12, 3.2, 4.75, 12.4, H, 7.25, "dark"));
   h.fields = [{ min: [12, 0, 4.75], max: [12.4, 3.2, 7.25] }];
-  whiteOn(h, bx(L - 0.1, 0.05, 1.25, L, 2.35, 2.75));                                               // the end wall: seen from both sides of the field
+  whiteOn(h, bx(L - 0.1, 0.05, 0.3, L, 2.35, 1.8));                                                 // the end wall: in its corner, out of sight from the way in; seen through the field from further up the room
   whiteOn(h, bx(12.4, 0.05, 9.25, 12.5, 2.35, 10.75));                                              // the back of the field wall: it faces the socket
+  whiteOn(h, bx(15.5, 0.05, W - 0.1, 17, 2.35, W)); whiteOn(h, bx(26.5, 0.05, 0, 28, 2.35, 0.1));  // two spares on the far side
   B.push(bx(24, 0, 9, 25, H, 11, "dark"), bx(22.6, 0, 8.9, 24, 3.3, 9.2, "dark"), bx(22.6, 0, 10.8, 24, 3.3, 11.1, "dark"));     // the flue
   h.sparkers = [{ pos: [0.05, 1.5, 10.2], dir: [1, 0, 0], speed: 6, life: 18 }];
   h.sockets = [{ pos: [24, 1.5, 10], n: [-1, 0, 0], door: "d1" }];
-  h.cubes = [[3, 0.35, 3]]; h.plates = [{ pos: [17, 0, 4], door: ["d0", "d1"] }];
-  h.doors = [{ id: "d0", min: [22.6, 0, 9.2], max: [22.9, 3.2, 10.8], rise: 3.5, need: 1 }, exitDoor(L, 8, "d1", 2)]; h.par = [170, 5];
+  h.cubes = [[7, 0.35, 7.6]];                                                                        // the crate starts on its own scale, beside the way out
+  h.plates = [{ pos: [17, 0, 4], door: "d0", only: "cube" }, { pos: [7, 0, 7.6], door: "d1", only: "cube", quiet: true }];
+  h.doors = [{ id: "d0", min: [22.6, 0, 9.2], max: [22.9, 3.2, 10.8], rise: 3.5, need: 1 }, sideDoor(h, "d1", 2)]; h.par = [200, 5];
   h.lamps.push(lamp(22, 3, 10, .4, 5));
   h.signs.push(chSign(44, "LIVE WIRE", 4.6, 3.6));
   return Object.assign(h, { num: 44, name: "Live Wire", track: 2, say: {
     intro: ["That is a spark. It travels in a straight line, bounces off whatever it meets, and gives up after a while. I have worked with people like that.", "The socket would like it. The socket is past the field, behind a shutter, at the end of a flue. I did not want it to be easy for the spark either."],
-    hint: ["The field takes your portals away. It has never once taken anything from the spark. Think about which of you is better off."], hint2: ["The crate goes round the field by portal first, to lift the shutter. Then send the spark, and catch it from the far side."],
-    done: ["The socket has its spark, and you still have your eyebrows. I had a small bet with myself. I have lost it."] } });
+    hint: ["The field takes your portals away. It has never once taken anything from the spark. Think about which of you is better off."], hint2: ["The shutter answers to a weight, not to the spark. The field sends a crate back where it belongs."],
+    done: ["The socket has its spark, the crate is back on its shelf mark, and you walked it into the one thing in the room built to stop it. I had a small bet with myself. I have lost it."] } });
 }
 function level43() {
   // v8.59 (Batch 3 = Batch J step 4): Press reworked. The presses are re-timed: all three are never up at once (each is down for 2.4 s in every 6,
@@ -3996,8 +4015,8 @@ const BS_NAME = { "Pilot Light": "BOILER ROOM", "Water Feature": "STAFF ATRIUM",
 const BS_SAY = {
   "Second Opinion": ["There you are. You are not on the test track. You are in the sentry charging bay, and those two are on charge. They will still shoot you. Charging is not sleeping.", "Come back to the track. I will not even write it down."],
   "Prism": ["This is the optics store. That crate has a lens in one face. Light that goes into the crate comes out of the lens. It is stock. It is not a test.", "Put it down and come back. Everything on the track is clean, and labelled, and yours."],
-  "Hot Seat": ["The burn-in bench. The beam is turned all the way up, because nobody is supposed to be standing where you are standing.", "The shutter wants light on its sensor and a dead weight on the scale. I am only telling you so that you will see it is not worth it."],
-  "Heavy Hat": ["Overhead stores. Two sentries on their cradles, one crate, and a ceiling nobody finished.", "The shutter wants the crate. You want the lift. The lift is back the way you came."],
+  "Hot Seat": ["The burn-in bench. The beam is turned all the way up, because nobody is supposed to be standing where you are standing.", "The shutter wants light on its sensor and a dead weight on each scale. I am only telling you so that you will see it is not worth it."],
+  "Heavy Hat": ["Overhead stores. Two sentries on their cradles, one crate, and a ceiling nobody finished.", "The shutter wants the crate, and its scale is under the grate. You want the lift. The lift is back the way you came."],
   "Lift Off": ["Somebody left the gravity rig running. The panel beside you turns it over for anything loose in the zone. Not you. I would not do that to you. Come back, and I will prove it."],
   "Live Wire": ["The switch room. That is a spark. It goes in a straight line, bounces off whatever it meets, and gives up after a while. The socket past the dust curtain would like it.", "You are not an electrician. I checked your label. It says parcel."],
   "Paperweight": ["Camera stores. The shutter is on a camera scale, and it wants two. The camera across the sump watches where the kicker throws things. If it sees you land, I start you again.", "It is the only thing down here that still does what I tell it. I am rather fond of it."],
@@ -4181,7 +4200,7 @@ function bsDress(lv, idx) {
   for (const sn of lv.sentries || []) if (sn.bolt) { const [x, y, z] = sn.pos, zw = z < Wd / 2 ? 0.05 : Wd - 0.05, len = Math.abs(zw - z) - 0.7;
     Lz.push(["box", x + 0.15, y + 0.012, z, 1.3, 0.024, 1.1, 0x2a2e33], ["box", x + 0.72, y + 0.05, z, 0.12, 0.1, 0.9, 0xd9a520], ["box", x + 0.72, y + 0.11, z + 0.3, 0.06, 0.03, 0.06, 0x35d06a]);
     if (len > 0.5) Lz.push(["box", x + 0.72, y + 0.03, (z + Math.sign(zw - z) * 0.5 + zw) / 2, 0.05, 0.05, len + 0.2, 0x15181b]); }
-  for (const p of lv.plates || []) { const [x, y, z] = p.pos; if (p.hold) continue;
+  for (const p of lv.plates || []) { const [x, y, z] = p.pos; if (p.hold || p.ceil) continue;
     Lz.push(["box", x, y + 0.012, z, 2.3, 0.024, 2.3, 0x4a5056]); for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) Lz.push(["box", x + ox * 1.02, y + 0.02, z + oz * 1.02, 0.26, 0.03, 0.26, 0xd9a520]); }
   if (BS_EXTRA[lv.name]) BS_EXTRA[lv.name](lv, Lz, L, H, Wd);
 }
@@ -4250,7 +4269,7 @@ const I2 = {
   },
   // 40. Key card 17, in a locker beside the receiver nobody needs. The lens crate, set down a third way, opens it for as long as it stays there
   "Prism": h => {
-    h.route = [[3.1, 0, 10.2], [3, 0, 9], [4.5, 0, 6.2], [6, 0, 7.2], [18.5, 0, 6.4], [22.5, 0, 6.4], [26, 0, 8.6], [27, 0, 9.2], [31, 0, 9]];                 // where the solver stands (for the check)
+    h.route = [[3.1, 0, 10.2], [3, 0, 9], [7.2, 0, 11.2], [9.2, 0, 11.3], [11, 0, 6.6], [33.2, 0, 4.6], [28.5, 0, 4.6], [30, 0, 6.2], [4, 0, 7], [2.15, 0, 5], [8.6, 0, 3]];                 // where the solver stands (for the check)
     corner(h, { id: "card17", wall: "x0", a: 1.0, y: 0.5, w: 0.8, hh: 1.0, d: 0.7, lit: true, badge: true, door: "lock40", way: "receiver", seen: [[2.2, 0, 1.2]] });
     h.doors.push({ id: "lock40", min: [-0.2, 0.5, 0.6], max: [-0.06, 1.5, 1.4], rise: 1.05, need: 1 });
     h.receivers.push({ pos: [0, 0.75, 2.5], n: [1, 0, 0], w: 1.5, h: 1.5, door: "lock40" });
@@ -4258,18 +4277,18 @@ const I2 = {
   // 41. The work-lights breaker, with the burned-out sentry eye on it: high on the back of the block the beam lands on, the side that faces the wall.
   // Every spot on the route is on the beam's side of that block. (The plan said "behind the short panel's fin"; this room has no fin.)
   "Hot Seat": h => {
-    h.route = [[3, 0, 6.5], [12, 0, 6], [22.9, 0, 4.2], [21.5, 0, 6], [27, 0, 6.5], [28.4, 0, 9.2], [28.5, 0, 6], [30.5, 0, 6]];                 // where the solver stands (for the check)
+    h.route = [[4, 0, 10], [7.6, 0, 10], [7.6, 0, 5], [12, 0, 6], [19, 0, 8.2], [20.9, 0, 9.4], [21.3, 0, 6], [18.4, 0, 7.6], [18.4, 0, 5.2], [22.5, 0, 7.4], [24.9, 0, 4.4], [27.6, 0, 3], [29, 0, 2.5], [28.6, 0, 5.5], [30.5, 0, 6]];                 // where the solver stands (for the check)
     corner(h, { id: "lens", o: [9.5, 2.75, 1.2], dir: [0, 0, 1], a: 9.5, y: 2.38, w: 0.7, hh: 0.72, d: 0.6, lit: true, way: "walk", more: ["dark"], seen: [[9.5, 0, 0.8]],
       find: { kind: "pickup", look: "lens", name: "A sentry's eye, burned out and still warm", r: 0.4, hover: 0.26 } });
     (h.breakers = h.breakers || []).push({ id: "dark", label: "Work lights", fx: "dark", toggle: true, offToast: "Work lights back on", offHint: "GRAB switches the work lights back on", pos: [9.5, 2.86, 2.849], n: [0, 0, -1], under: "lens" });
-    ajar(h, "z0", 15.5); obsWindow(h, { w: "z1", a: 9, y: 4.6, props: ["chair", "monitor"] });
+    ajar(h, "z0", 15.5); obsWindow(h, sevenSafe() ? { w: "z1", a: 9, y: 4.6, lit: true, props: ["seven"] } : { w: "z1", a: 9, y: 4.6, props: ["chair", "monitor"] });      // v8.61: if Seven went into O.'s slot, it is on a shelf behind this glass, under a work lamp: the first window you pass after the slot
   },
   // 42. Key card 18, in a parts bin up in the overhead racks, under the corner of a ceiling strip: come down out of the ceiling yourself
   "Heavy Hat": h => {
-    h.route = [[2.6, 0, 8.2], [3, 0, 6], [2.5, 0, 6], [16.7, 0, 2.5], [16.7, 0, 9.5], [23.7, 0, 6], [25, 0, 8], [27, 0, 6]];                 // where the solver stands (for the check)
+    h.route = [[5, 0, 6], [10.3, 0, 6], [2.6, 0, 8.2], [2, 0, 4.9], [3.6, 0, 2.6], [8.4, 0, 2.6], [13, 0, 6], [18, 0, 9.5], [15.1, 0, 2.5], [22, 0, 9], [27.5, 0, 9], [28, 0, 6]];                 // where the solver stands (for the check)
     const bin = [bx(18.75, 6.3, 0, 20.5, 6.5, 2.4, "dark"), bx(18.75, 6.5, 0, 18.9, 7.25, 2.4, "dark"), bx(20.35, 6.5, 0, 20.5, 7.25, 2.4, "dark"), bx(18.9, 6.5, 2.25, 20.35, 7.25, 2.4, "dark")];
     for (const b of bin) b.look = "girder"; h.boxes.push(...bin);
-    const S = corner(h, { id: "card18", perch: [19.62, 6.5, 1.15], badge: true, by: 0.6, br: 1.45, way: "ceiling", seen: [[10, 0, 6]], tell: { min: [18.75, 6.3, 0], max: [20.5, 7.25, 2.4] } });
+    const S = corner(h, { id: "card18", perch: [19.62, 6.5, 1.15], badge: true, by: 0.6, br: 1.45, way: "ceiling", seen: [[8, 0, 6]], tell: { min: [18.75, 6.3, 0], max: [20.5, 7.25, 2.4] } });
     S.open = { c: [19.62, 7.25, 1.15], n: [0, 1, 0], w: 1.3, h: 2.0 };
     const Lz = h.loose = h.loose || [];
     for (const [x, z] of [[18.82, 2.32], [20.42, 2.32], [18.82, 0.1], [20.42, 0.1]]) Lz.push(["box", x, 8.62, z, 0.06, 2.75, 0.06, 0x30353a]);                      // hangers up to the ceiling
@@ -4280,7 +4299,7 @@ const I2 = {
   },
   // 43. The lift call button, in a shaft under a loose floor grate in the gravity zone. Flip the zone and the grate falls up; walk in under it. Flip back and it drops home
   "Lift Off": h => {
-    h.route = [[6, 0, 6], [4, 0, 6], [4, 0, 5], [12.6, 0, 6], [9, 0, 7], [3.6, 0, 8.8], [3.5, 0, 5], [24.7, 0, 6], [27.8, 0, 3.2], [29, 0, 5.5], [30.5, 0, 6]];                 // where the solver stands (for the check)
+    h.route = [[6, 0, 6], [4, 0, 6], [4, 0, 8], [3.6, 0, 8.8], [9, 0, 6], [16.1, 0, 6], [12.6, 0, 6], [22, 0, 2.5], [29.5, 0, 2.5], [29.5, 0, 6], [27, 0, 6], [30.2, 0, 4.4], [30, 0, 9.6], [30.5, 0, 6]];                 // where the solver stands (for the check)
     corner(h, { id: "callbtn", o: [15.6, 1, 10.6], dir: [0, -1, 0], w: 1.3, hh: 1.3, d: 0.9, lit: true, way: "gravity", cover: "grate43", seen: [[15.6, 0, 8.6]],
       find: { kind: "pickup", look: "button", name: "A lift call button, prised off its panel", r: 1.0 } });
     loosePiece(h, { id: "grate43", kind: "grate", min: [14.9, 0, 9.9], max: [16.3, 0.06, 11.3], fall: [0, 1, 0], home: true });
@@ -4289,7 +4308,7 @@ const I2 = {
   },
   // 44. Key card 19 and the Paperweight monitor, in a switch cupboard: a second socket, in the spark's own lane, opens it for good
   "Live Wire": h => {
-    h.route = [[6, 0, 6.5], [4, 0, 3.7], [5.5, 0, 1.6], [30.5, 0, 2], [18.4, 0, 4], [30.3, 0, 2], [6.5, 0, 7.5], [11, 0, 6], [14.5, 0, 6.3], [20, 0, 7], [28, 0, 8]];                 // where the solver stands (for the check)
+    h.route = [[6, 0, 6.5], [6.5, 0, 7.2], [7, 0, 6.3], [5.5, 0, 1.6], [31.3, 0, 1.05], [18.4, 0, 4], [30.3, 0, 1.05], [4.5, 0, 7.5], [11, 0, 6], [14.5, 0, 6.3], [10.8, 0, 6], [10.2, 0, 9.5]];                 // where the solver stands (for the check)
     corner(h, { id: "card19", wall: "z0", a: 9.6, y: 0.45, w: 1.0, hh: 1.4, d: 0.6, lit: true, badge: true, by: 0.3, br: 1.0, door: "cup44", way: "socket", more: ["mon"], seen: [[9.6, 0, 2]] });
     h.doors.push({ id: "cup44", zf: -1, min: [9.1, 0.45, -0.2], max: [10.1, 1.85, -0.06], rise: 1.45, need: 1 });
     h.sockets.push({ pos: [5.5, 1.5, 12], n: [0, 0, -1], spare: true, door: "cup44" });
@@ -4298,11 +4317,24 @@ const I2 = {
   },
   // 45. The den stays (BS_DEN), but nothing of it shows from the room: a rack of camera reels stands off the wall, and the little scale and the shutter are in the aisle behind it
   "Paperweight": h => {
-    h.route = [[2.2, 0, 9.1], [5, 0, 6], [6.5, 0, 6], [22.5, 0, 6], [24.8, 0, 8.6], [28, 0, 6]];                 // where the solver stands (for the check)
+    h.route = [[2.2, 0, 9.1], [5, 0, 6], [6.5, 0, 6], [22.5, 0, 6], [23, 0, 2], [29.5, 0, 2.2], [27.6, 0, 8.6], [28, 0, 6]];                 // where the solver stands (for the check)
     const rk = bx(1.3, 0, 3.0, 7.3, 2.6, 3.6, "dark"); rk.look = "pallet"; h.boxes.push(rk);
     const Lz = h.loose = h.loose || [];
-    for (let x = 1.7; x < 7.2; x += 0.62) Lz.push(["cyl", x, 2.6 + 0.2, 3.3, 0.2, 0.12, 0, x * 10 % 3 < 1 ? 0x30353a : 0x6f7a80, 0, 0], ["cyl", x + 0.1, 2.6 + 0.07, 3.28, 0.21, 0.1, 0, 0x8a4a32, 0, Math.PI / 2]);      // reels, stacked along the top
-    (h.secrets = h.secrets || []).push({ kind: "den", what: "den", id: "den45", open: { c: [5, 1.15, 0], n: [0, 0, 1], w: 1.5, h: 2.3 }, finds: ["page7"], badge: false, way: "camera", cover: "den45", seen: [[0.7, 0, 1.3]] });
+    for (let x = 1.7; x < 7.2; x += 0.62) { if (x > 4.2 && x < 5.8) continue;      // v8.61: a gap between two reels, in line with the den's doorway
+      Lz.push(["cyl", x, 2.6 + 0.2, 3.3, 0.2, 0.12, 0, x * 10 % 3 < 1 ? 0x30353a : 0x6f7a80, 0, 0], ["cyl", x + 0.1, 2.6 + 0.07, 3.28, 0.21, 0.1, 0, 0x8a4a32, 0, Math.PI / 2]); }      // reels, stacked along the top
+    // v8.61 (sealed-rooms-plan.md 6.2): the reel store. The den's inner room is behind a second shutter, and a camera of its own is wired in over it, on the den's ceiling.
+    // Its ring is the only white in the den (the two panels den() gave it are dark now), and one portal on it is not enough: the hole has to go somewhere. The only
+    // other white in sight is a ring out in the big room, seen through the den's doorway and the gap between the reels. The camera drops and hangs by its cable
+    for (const b of h.boxes) if (b.portal && b.max[2] <= 0.001 && b.min[2] < -1) darken(b);
+    { const i = h.boxes.findIndex(b => b.min[0] === 7 && b.max[0] === 7.5 && b.min[1] === 0 && Math.abs(b.max[1] - 1.3) < 1e-6 && b.max[2] < 0); if (i < 0) throw new Error("reel store: no slot wall"); h.boxes.splice(i, 1); }
+    h.air.push([7, 0, -4.6, 7.5, 2.15, -3.4]);
+    h.doors.push({ id: "reel45", min: [7.12, 0, -4.56], max: [7.38, 2.15, -3.44], rise: 2.3, need: 1, ev: "hang:reel" });
+    whiteOn(h, bx(4.5, 2.6, -5.3, 6.9, 2.7, -2.9));
+    h.cams.push({ pos: [5.7, 2.6, -4.1], n: [0, -1, 0], tether: "reel", mount: "kept" });
+    (h.items = h.items || []).push({ id: "photo2", kind: "page", photo: "lobby", title: "8:38", text: ["8:38.", "Every coat on its hook.", "Nobody came back for one.  - O."], pos: [10.6, 0, -5.1] });
+    h.signs.push(scrawl("THIS ONE IS WIRED IN.", "IT WANTS A REAL HOLE.  - O.", [5, 1.55, -5.899], [0, 0, 1], 2.5, 0.8));
+    if (sevenSafe()) h.sevenShow = [{ pos: [10.9, 0.35, -9.35], ry: 0.3 }];      // v8.61 (crate-seven-plan.md 4.3): in O.'s home base, by his shelves, if it went into his slot
+    (h.secrets = h.secrets || []).push({ kind: "den", what: "den", id: "den45", open: { c: [5, 1.15, 0], n: [0, 0, 1], w: 1.5, h: 2.3 }, finds: ["page7", "photo2"], badge: false, way: "camera", cover: "den45", seen: [[0.7, 0, 1.3]] });
   },
   // 46. The BE RIGHT BACK sticker: in a hole at the foot of the heap, behind the one sentry in it that is still on. It faces the hole. Pick it up from behind
   "Hall Of Mirrors": h => {
@@ -4417,71 +4449,124 @@ function level48() {                       // v6.1 Scales: one camera, and it is
     hint: ["You are the wrong weight. So is a crate. The scale wants something else that has been hanging about in here."], hint2: ["The only other thing in this room is on a wall. Walls, in here, can be made to stop holding things."],
     done: ["The door is satisfied. I would like it on record that I am not."] } });
 }
-function level49() {                       // v6.6 Paperweight (kept, trimmed): the camera that watches the landing is also the weight you need
-  // The only white in the room is a panel round each camera, both too high to walk into, so portals move nothing but cameras here. The door
-  // wants two cameras on the scale past the acid; the pad throws anything; the camera over there watches where it throws you
+function level49() {                       // Paperweight
+  // v8.61 (Batch 5), a choice pass: "Returns". The only white in the room is a ring round each camera (and round two places where cameras used
+  // to be), all too high to walk into, so portals move nothing but cameras here. The door wants two cameras on the scale past the sump; the kicker
+  // throws anything; the camera across the sump watches where it throws you. New: that camera hangs OVER the sump. Knock it down, as the room has
+  // always taught, and it falls in, and whatever goes in the sump comes back in the RETURNS tray on the start side (so no camera is ever lost). The
+  // weight you counted on is behind you. There is a third camera on the far side, on the back of a pier: its ring cannot be seen from the start
+  // side. A second kicker on the far side throws you (or a camera) back, so nobody is left over there one camera short. Racks hide the scale and
+  // the exit from the way in
   const L = 32, W = 12, H = 8, h = hall({ L, W, H, zc: 6, pits: [[10, 18]] }); darkAll(h);
-  whiteOn(h, bx(0, 3.7, 8.3, 0.1, 6.1, 10.7)); whiteOn(h, bx(22.3, 4.4, W - 0.1, 24.7, 6.8, W));
-  h.pads = [{ pos: [6.5, 0, 6], from: [6.5, 0.92, 6], to: [22.5, 0.92, 6], T: 1.2 }];
-  h.cams = [{ pos: [0.12, 4.8, 9.5], n: [1, 0, 0] }, { pos: [23.5, 5.6, W - 0.1], n: [0, 0, -1], watch: { aim: [22.5, 0, 6], sweep: 0.55, period: 5, range: 13, cone: 22 } }];
-  h.plates = [{ pos: [26, 0, 9], door: "d1", cams: 2 }]; h.doors = [exitDoor(L, 6, "d1", 1)];
-  h.par = [120, 2];
-  h.signs.push(chSign(45, "PAPERWEIGHT", 4.6, 4.4));
+  const B = h.boxes;
+  whiteOn(h, bx(0, 3.7, 8.3, 0.1, 6.1, 10.7));                             // the near camera's ring
+  whiteOn(h, bx(14.3, 4.4, W - 0.1, 16.7, 6.8, W));                        // the watcher's ring, over the sump
+  whiteOn(h, bx(3.8, 3.7, W - 0.1, 6.2, 6.1, W)); whiteOn(h, bx(21.3, 4.4, 0, 23.7, 6.8, 0.1));      // two rings with nothing in them
+  { const p = bx(27.5, 0, 0.9, 28.1, H, 3.6, "dark"); p.look = "girder"; B.push(p); }               // a pier on the far side,
+  whiteOn(h, bx(28.1, 3.5, 1.05, 28.2, 5.9, 3.45));                        // and the third camera's ring on the back of it
+  { const r = bx(24.2, 0, 3, 24.8, 3, 10.8, "dark"); r.look = "pallet"; B.push(r); }                // racks: the scale and the exit are behind them
+  { const t = bx(6.4, 0, 11.05, 8, 0.5, 11.9, "dark"); t.look = "pallet"; B.push(t); }              // the returns tray
+  h.returns = { pos: [7.2, 1.1, 11.45], line: "tray" };
+  h.pads = [{ pos: [6.5, 0, 6], from: [6.5, 0.92, 6], to: [22.5, 0.92, 6], T: 1.2 }, { pos: [21, 0, 10.6], from: [21, 0.92, 10.6], to: [5, 0.92, 9.3], T: 1.2 }];
+  h.cams = [{ pos: [0.12, 4.8, 9.5], n: [1, 0, 0] }, { pos: [28.22, 4.6, 2.25], n: [1, 0, 0] },
+    { pos: [15.5, 5.6, W - 0.1], n: [0, 0, -1], watch: { aim: [22.5, 0, 6], sweep: 0.55, period: 5, range: 13, cone: 22 } }];
+  h.plates = [{ pos: [26.4, 0, 8.6], door: "d1", cams: 2 }]; h.doors = [exitDoor(L, 6, "d1", 1)];
+  h.par = [170, 2];
+  h.signs.push(chSign(45, "PAPERWEIGHT", 4.6, 4.4), hint("RETURNS", [7.2, 1.25, W - 0.001], [0, 0, -1], 1.5, 0.42));
   return Object.assign(h, { num: 45, nohint: true, name: "Paperweight", track: 0, say: {
     intro: ["The door is on a camera scale. It wants two. Over there, past the acid. The launch pad will take anything you give it.", "The camera across the pit watches the landing. If it sees you arrive, you start again. I do like a welcome committee."],
-    done: ["You knocked down the only camera watching you and used it as a paperweight. I have stopped being surprised. I have not stopped being offended."] } });
+    tray: ["Whatever goes into the sump is fished out and sent to Returns. Returns is the tray on your side of it. I did not design the sump. I did design the paperwork."],
+    done: ["You dropped my camera in the sump, got it back from Returns, and weighed a door down with two of its colleagues. I have stopped being surprised. I have not stopped being offended."] } });
 }
 function level50() {
-  // v6.6 Hot Seat (kept, tightened): the facility's own laser burns out the guards, then lights the receiver. The near sentry now stands
-  // close enough to the long panel to jam the stretch opposite it, so it has to be burned from the short panel on the other wall. The door
-  // wants a sentry on the plate as well as the light, and only a burned-out one comes off its bolts. The receiver's beam crosses the room, so
-  // the light goes on last, from past it
+  // v8.61 (Batch 5) Hot Seat, a choice pass: "Somewhere to park the laser". The facility's own laser burns out both guards, parks, and lights the
+  // receiver last. The block that has always caught the beam has a second white face, on its far side: send the beam in at the front and out at the
+  // back and it runs on down the room, which is the only way to reach the far sentry (it stands in that line now, and no wall panel is opposite it).
+  // The door wants BOTH bodies, on two scales, as well as the light. The far scale is in the strip past that line, and the line stays hot for as
+  // long as the beam is on the block's far face: so the beam has to be parked somewhere else before the far body can cross. The only other lane is
+  // the near sentry's own (the short panel, or the far-wall piece its jamming ring covered), and it crosses the whole room unless something stands in
+  // it. The near scale is in that lane: a burned-out sentry set down on it stands up, and stops the beam. The receiver's lane crosses the room too,
+  // so the light goes on last, from past it. A partition by the start hides the scales, the receiver, the short panel and the exit from the door
   const L = 32, W = 12, H = 7, h = hall({ L, W, H, zc: 6 }); darkAll(h);
-  h.beams = [{ pos: [0.02, 1.0, 3], dir: [1, 0, 0], hot: 900 }];
-  h.boxes.push(bx(9, 0, 2.25, 10, 3.2, 3.75, "dark")); whiteOn(h, bx(8.9, 0.05, 2.25, 9, 2.35, 3.75));    // a white block catches the beam
-  whiteOn(h, bx(15, 0.05, W - 0.1, 27, 2.6, W));                           // a long low panel on the far wall
-  whiteOn(h, bx(19.25, 0.05, 0, 20.75, 2.35, 0.1));                        // and a short one on the near wall
-  h.boxes.push(bx(5, 0, 8, 6, 2.6, 11.5, "dark"));                         // cover by the start
-  h.sentries = [{ pos: [20, 0, 8.5], yaw: Math.PI / 2, range: 15, cone: 55, dmg: 15, bolt: true }, { pos: [24, 0, 3.6], yaw: Math.PI / 2, range: 17, cone: 55, dmg: 15, bolt: true }];
+  const B = h.boxes;
+  h.beams = [{ pos: [0.02, 1.0, 3], dir: [1, 0, 0], hot: 4000 }];      // v8.61: hotter (900 before). At 900 a body carried up the line as a shield got you across it for 30 health
+  B.push(bx(9, 0, 2.25, 10, 3.2, 3.75, "dark")); whiteOn(h, bx(8.9, 0.05, 2.25, 9, 2.35, 3.75));    // a white block catches the beam
+  whiteOn(h, bx(10, 0.05, 2.25, 10.1, 2.35, 3.75));                                                 // and its far face is white too: the beam's way on down the room
+  whiteOn(h, bx(19.25, 0.05, W - 0.1, 20.75, 2.6, W));                     // the far wall's panel is cut into short pieces. This one is in the near sentry's jamming ring
+  whiteOn(h, bx(25.25, 0.05, W - 0.1, 26.75, 2.6, W));                     // and this one looks straight at the receiver
+  whiteOn(h, bx(19.25, 0.05, 0, 20.75, 2.35, 0.1));                        // the short one on the near wall
+  B.push(bx(6, 0, 0, 6.4, H, 2.3, "dark"), bx(6, 0, 3.7, 6.4, H, 9, "dark"), bx(6, 0, 11, 6.4, H, W, "dark"), bx(6, 3.2, 9, 6.4, H, 11, "dark"),      // the partition: a doorway by the far wall,
+    bx(6, 2.0, 2.3, 6.4, H, 3.7, "dark"), bx(6, 0, 2.3, 6.4, 0.45, 3.7, "dark"));                                                                    // and a port for the beam
+  h.sentries = [{ pos: [20, 0, 8.5], yaw: Math.PI / 2, range: 11, cone: 55, dmg: 15, bolt: true }, { pos: [24, 0, 3], yaw: Math.PI / 2, range: 10, cone: 55, dmg: 15, bolt: true }];
   h.receivers = [{ pos: [26, 1.1, 0], n: [0, 0, 1], w: 1.6, h: 1.6, door: "d1" }];
-  h.plates = [{ pos: [29.5, 0, 9.8], door: "d1" }]; h.doors = [exitDoor(L, 6, "d1", 2)];
-  h.par = [150, 5];
-  h.signs.push(chSign(41, "HOT SEAT", 4.6, 3.8),
+  h.plates = [{ pos: [20, 0, 6], door: "d1", only: "sentry" }, { pos: [29, 0, 1.2], door: "d1", only: "sentry" }]; h.doors = [exitDoor(L, 6, "d1", 3)];
+  h.par = [200, 5];
+  h.signs.push(chSign(41, "HOT SEAT", 3.2, 3.4),
     scrawl("SHE THINKS THE LASERS", "ARE FOR THE DOORS.  - O.", [12, 1.3, 0.001], [0, 0, 1], 3.2, 0.95));
   return Object.assign(h, { badge: [31, 1, 11.3], num: 41, name: "Hot Seat", track: 1, say: {
-    intro: ["The door wants light on the receiver and a sentry on the plate. Both sentries are bolted down. The laser is behind you. I have had it turned up. It does not care who is in the way. I have always admired that about it."],
-    hint: ["A bolt holds a sentry for exactly as long as the sentry is worth bolting down. I will say no more. I have already been told off for saying that."], hint2: ["Only a burned-out sentry comes off its bolts. The beam can do the burning, from the short panel on the other wall."],
-    done: ["You burned out two sentries with a laser I installed to open doors, and then you weighed the door down with one of them. The list of things you have repurposed is getting longer."] } });
+    intro: ["The door wants light on the receiver and a sentry on each scale. Both sentries are bolted down. The laser is behind you. I have had it turned up. It does not care who is in the way. I have always admired that about it."],
+    hint: ["That block has stopped the beam for years. It has more than one side."], hint2: ["A burned-out sentry is only furniture. Furniture can sit in a laser all day."],
+    done: ["You burned out two sentries with a laser I installed to open doors, stood one of them in it as a doorstop, and weighed the door down with both. The list of things you have repurposed is getting longer."] } });
 }
-function level51() {                       // Heavy Hat (kept in v6.6, hints trimmed): crates from the ceiling, and the same crate twice
+function level51() {                       // Heavy Hat
+  // v8.61 (Batch 5), a choice pass: three drops. A storage deck over the first third hides the ceiling from the door, and two rows of racks make a
+  // covered aisle from the start to a pocket at the deck's edge: the one spot where you can look up and neither sentry can see you. The scale is in
+  // a pit under a floor grate: a crate set down by hand rests on the grate; a crate that arrives from the ceiling goes through it. A third ceiling
+  // strip is over the pit. The floor by the second sentry is dark, so the crate has to be fetched after the second drop
   const L = 30, W = 12, H = 10, h = hall({ L, W, H, zc: 6 }); darkAll(h);
-  whiteOn(h, bx(3.5, 0, 4.5, 6.5, 0.1, 7.5));                             // a white floor patch at the start
+  const B = h.boxes;
+  whiteOn(h, bx(0.6, 0, 1.2, 3.4, 0.1, 4.0));                             // a white floor patch by the start, out of the aisle (in the aisle you would walk into your own portal, and come out of the ceiling)
   whiteOn(h, bx(16, H - 0.1, 1, 20, H, 4)); whiteOn(h, bx(16, H - 0.1, 8, 20, H, 11));    // ceiling strips over each sentry
-  whiteOn(h, bx(15.5, 0, 0.3, 20.5, 0.1, 4.5));                            // and a white floor patch round the first one
+  whiteOn(h, bx(23.8, H - 0.1, 4.8, 26.2, H, 7.2));                        // and one over the pit
+  whiteOn(h, bx(0.6, 0, 9.8, 3.4, 0.1, 11.6)); whiteOn(h, bx(5, 4.1, 0.6, 8, 4.2, 3.4));      // two spares: a second patch by the start, and a panel on the underside of the deck
+  whiteOn(h, bx(13, 0, 0.3, 21, 0.1, 4.8));                                // a white floor patch round the first sentry, wide enough for wherever the crate comes to rest. The floor round the second is dark
+  B.push(bx(0, 4.2, 0, 9.5, 4.5, W, "dark"));                              // the storage deck
+  for (const r of [bx(4, 0, 4.2, 11.5, 2.3, 4.6, "dark"), bx(4, 0, 7.4, 11.5, 2.3, 7.8, "dark"), bx(11.1, 0, 4.6, 11.5, 2.3, 7.4, "dark")]) { r.look = "pallet"; B.push(r); }      // the racks: an aisle, and the pocket at its end
+  opening(h, [23.8, -0.9, 4.8, 26.2, 0, 7.2]);                             // the pit
+  loosePiece(h, { id: "grate42", kind: "grate", min: [23.8, -0.06, 4.8], max: [26.2, 0, 7.2], fall: [0, -1, 0], crash: 13 });      // its grate: it holds a crate you set down, not one that has fallen ten metres
   h.cubes = [[2.2, 0.35, 9]];
   h.sentries = [{ pos: [18, 0, 2.5], yaw: Math.PI / 2, range: 14, cone: 55, dmg: 15, bolt: true }, { pos: [18, 0, 9.5], yaw: Math.PI / 2, range: 14, cone: 55, dmg: 15, bolt: true }];
-  h.plates = [{ pos: [25, 0, 6], door: "d1" }]; h.doors = [exitDoor(L, 6)];
-  h.par = [120, 6];
+  h.plates = [{ pos: [25, -0.9, 6], door: "d1", only: "cube", reach: 1.05, size: 1.35 }]; h.doors = [exitDoor(L, 6)];
+  h.par = [170, 6];
+  h.lamps.push(lamp(4.5, 3.9, 6, .4, 6), lamp(10.4, 5.5, 6, .3, 4));
   h.signs.push(chSign(42, "HEAVY HAT", 4.6, 3.8));
+  for (const sg of h.signs) if (sg.kind === "chamber") sg.pos[1] = 3.1;                             // under the deck
   return Object.assign(h, { num: 51, name: "Heavy Hat", track: 2, say: {
-    intro: ["Two bolted sentries, one crate, and a very high ceiling. I had the ceiling raised. I cannot remember why. Something about morale.", "The door wants the crate."],
-    hint: ["They watch the door. They watch each other's backs. In all the years they have stood there, neither has once looked up. I find that very relatable."], hint2: ["A crate dropped from the ceiling onto a sentry knocks it over. The same crate can do it twice."],
-    done: ["You hit two sentries on the head with the same crate. Twice is not a coincidence. Twice is a technique."] } });
+    intro: ["Two bolted sentries, one crate, and a very high ceiling. I had the ceiling raised. I cannot remember why. Something about morale.", "The door wants the crate. The scale is under the grate."],
+    hint: ["They watch the door. They watch each other's backs. In all the years they have stood there, neither has once looked up. I find that very relatable."], hint2: ["A crate falls a long way from a ceiling that high. It does not break. Some things under it do."],
+    done: ["You hit two sentries on the head with the same crate, and then my floor. Three times is not a coincidence. Three times is a technique."] } });
 }
-function level52() {                       // Lift Off (kept in v6.6, hints trimmed): flip gravity under two sentries and let the ceiling do the rest
+function level52() {                       // Lift Off
+  // v8.61 (Batch 5), a choice pass: "Up is only a direction". No floor in this room takes a portal: the white is all on the ceiling. Flip the first
+  // zone twice and the loose two are finished, as before. The bolted one stands in a stock pen now (bars all round, open to the ceiling, its gate on
+  // the sentry's own circuit), so nothing can be carried up to it or set down on it. The crate goes under the strip in the first zone; a portal on
+  // that strip, the other on the strip over the pen; turn the zone over and the crate falls UP into the ceiling and comes DOWN out of it, on the
+  // bolted one. The gate opens. (The first zone takes whatever you carry out of your hands while it is turned over, `grab`: the loose two are finished
+  // on the way UP, and without this the crate could simply be let go under the portal after one press.) The scale is on the ceiling of a second, smaller zone by the door, with a panel of its own: the crate goes under
+  // it, and the zone is turned over. The shutter wants the crate on that scale and the bolted sentry finished (v8.56: a crate carried past it as a
+  // shield used to be enough)
   const L = 32, W = 12, H = 9, h = hall({ L, W, H, zc: 6 }); darkAll(h);
-  h.boxes.push(bx(11, 0, 0, 12, H, 4.5, "dark"), bx(11, 0, 7.5, 12, H, W, "dark"), bx(11, 3.2, 4.5, 12, H, 7.5, "dark"));     // a wall with a doorway
+  const B = h.boxes;
+  B.push(bx(11, 0, 0, 12, H, 4.5, "dark"), bx(11, 0, 7.5, 12, H, W, "dark"), bx(11, 3.2, 4.5, 12, H, 7.5, "dark"));     // a wall with a doorway
   h.sentries = [{ pos: [19, 0, 3], yaw: Math.PI / 2, range: 13, cone: 55, dmg: 15 }, { pos: [19, 0, 9], yaw: Math.PI / 2, range: 13, cone: 55, dmg: 15 }, { pos: [26, 0, 6], yaw: Math.PI / 2, range: 9, cone: 50, dmg: 15, bolt: true }];
-  h.gravs = [{ pad: [6, 0, 6], min: [14, 0, 0.2], max: [23, H, W - 0.2] }];
+  h.gravs = [{ pad: [6, 0, 6], min: [14, 0, 0.2], max: [23, H, W - 0.2], grab: true }, { pad: [30, 0, 9.6], min: [28.6, 0, 0.3], max: [31.7, H, 3.9] }];
   h.cubes = [[3, 0.35, 10]];
-  whiteOn(h, bx(24, H - 0.1, 4.5, 28, H, 7.5)); whiteOn(h, bx(2, 0, 1.5, 5, 0.1, 4.5));      // a ceiling strip over the bolted one, a floor patch at home
-  h.plates = [{ pos: [29, 0, 3], door: "d1" }]; h.doors = [exitDoor(L, 6)];
-  h.par = [120, 4];
+  whiteOn(h, bx(16, H - 0.1, 4.6, 18.8, H, 7.4));                          // a ceiling strip inside the first zone, well in from its edge
+  whiteOn(h, bx(24.6, H - 0.1, 4.6, 27.4, H, 7.4));                        // one over the bolted sentry's pen
+  whiteOn(h, bx(2, H - 0.1, 1.5, 5, H, 4.5)); whiteOn(h, bx(18.6, H - 0.1, 9.2, 21.4, H, 11.6));      // and two spares: over the start, and in a corner of the first zone
+  // the pen: bars 0.4 m apart (a look and a bullet go through; a crate and a person do not), 2.8 m high, no roof. The gate is in its far side
+  const bar = (x0, z0, x1, z1) => { const b = bx(x0, 0, z0, x1, 2.8, z1, "dark"); b.look = "girder"; B.push(b); };
+  for (let k = 0; k <= 8; k++) { const t = 24 + k * 0.5; bar(t - 0.05, 3.95, t + 0.05, 4.05); bar(t - 0.05, 7.95, t + 0.05, 8.05); bar(23.95, t - 20.05, 24.05, t - 19.95); if (t < 25 || t > 27) bar(27.95, t - 20.05, 28.05, t - 19.95); }
+  for (const r of [bx(23.95, 2.8, 3.95, 28.05, 2.92, 4.05, "dark"), bx(23.95, 2.8, 7.95, 28.05, 2.92, 8.05, "dark"), bx(23.95, 2.8, 3.95, 24.05, 2.92, 8.05, "dark"), bx(27.95, 2.8, 3.95, 28.05, 2.92, 8.05, "dark")]) { r.look = "girder"; B.push(r); }
+  h.plates = [{ pos: [30.2, H, 2.1], door: "d1", only: "cube", ceil: true }];
+  h.doors = [Object.assign(exitDoor(L, 6, "d1", 2), { sentry: 2 }), { id: "pen43", min: [27.92, 0, 5.05], max: [28.08, 2.8, 6.95], rise: 2.85, need: 1, sentry: 2 }];
+  h.par = [170, 4];
   h.signs.push(chSign(43, "LIFT OFF", 4.6, 3.6));
   return Object.assign(h, { badge: [10.5, 1, 11.3], num: 52, name: "Lift Off", track: 0, say: {
     intro: ["Two sentries stand in a gravity zone. A third, bolted down, is further on. The panel by you turns their gravity upside down. Yours stays where it is. I am not a monster."],
-    hint: ["Two of them are only standing there out of habit. The third I bolted down myself, and it has never thanked me. Bolts do nothing about what arrives from above."], hint2: ["Flip gravity and the loose two fall up, then come down hard. The bolted one needs a crate from above."],
-    done: ["They fell up, then down, and the last one was hit by a crate from above. I have never seen sentries so thoroughly informed about gravity."] } });
+    hint: ["Two of them are only standing there out of habit. The third I bolted down myself, and it has never thanked me."], hint2: ["In that zone, things fall up. A ceiling can have a hole in it."],
+    rig: ["While the rig is turned over, anything loose that crosses its line belongs to the rig. That includes whatever you were carrying."],
+    done: ["They fell up, then down. The last one was hit by a crate that fell up first and down afterwards, and the door was opened by a crate lying on the ceiling. Nothing in here knows which way up it is. You have that effect."] } });
 }
 function level53() {                       // Hall Of Mirrors: every trick at once
   const L = 36, W = 14, H = 9, h = hall({ L, W, H, zc: 7 }); darkAll(h);
@@ -4601,6 +4686,7 @@ function wallHit(lv, w, a, y) {
 }
 const wallOfN = n => n[0] > 0.5 ? "x0" : n[0] < -0.5 ? "x1" : n[2] > 0.5 ? "z0" : n[2] < -0.5 ? "z1" : n[1] < -0.5 ? "ceil" : "floor";
 // a frosted observation window: a dark frame (no portals) on the wall, the painted glass in it. Seam only: nothing to collect, nothing in reach
+function sevenSafe() { try { return sevenKept(); } catch (e) { return false; } }      // v8.61: (the rooms are also built once while the page loads, before the save is read)
 function obsWindow(h, o) {
   const hit = o.hit || wallHit(h, o.w, o.a, o.y); if (!hit) throw new Error("obsWindow: no wall at " + o.w + " " + o.a);
   const n = hit.n, ax = n[0] ? 0 : 2, lat = ax === 0 ? 2 : 0, f = hit.p[ax], ww = o.ww || 2.6, hh = o.hh || 1.3, c = hit.p[lat], y = o.y, fr = 0.12;
@@ -4699,11 +4785,11 @@ const CAM_PLAN = {
   "Gauntlet": [{ m: "overExit", a: 3, look: "exit" }, { m: "corner", w: "x0", end: 1, look: "exit" }],
   "Second Opinion": [{ m: "pipe", w: "z0", a: 6, y: 4.6, look: "start" }],
   "Prism": [{ m: "overEntry", look: "start" }],
-  "Hot Seat": [{ m: "pole", at: [8, 6], drop: 1.1, look: "start" }],
-  "Heavy Hat": [{ m: "pipe", w: "z1", a: 7, y: 5.4, look: "start" }],
+  "Hot Seat": [{ m: "pole", at: [4, 9.4], drop: 1.1, look: "start" }],
+  "Heavy Hat": [{ m: "pipe", w: "z1", a: 3, y: 3.3, look: "start" }],
   "Lift Off": [{ m: "corner", w: "x1", a: 2, y: 5.2, look: "start" }],
   "Live Wire": [{ m: "pipe", w: "z0", a: 7, y: 4.6, look: "start" }],
-  "Paperweight": [{ keep: "plain", m: "corner" }, { keep: "watch" }],
+  "Paperweight": [{ keep: "plain", m: "corner" }, { keep: "plain", m: "pillar", look: "exit" }, { keep: "watch" }],
   "Hall Of Mirrors": [{ keep: "plain", m: "corner" }, { m: "pole", at: [20, 9.5], drop: 2.2, watch: { aim: [20, 0, 6], sweep: 0.8, period: 6, range: 12, cone: 18 } }],     // the sweeping one now hangs from the ceiling (a white patch round its pole), no longer Paperweight's pair
   "Final Exam": [{ m: "corner", w: "x0", end: 1, look: "start" }, { keep: "watch" }],
   "Out Of Order": [{ m: "pole", at: [12, 6], drop: 1.2, look: "start" }],
@@ -4755,7 +4841,7 @@ function camWrap(f, i) {
   return () => {
     const l = f(); if (IT_TEST && !l.secretTest) return l;
     const plan = l.secretTest ? l.camPlan : CAM_PLAN[l.name]; if (plan === undefined) return l;
-    const old = l.cams || [], keepDen = old.filter(c => c.denCam), plain = old.filter(c => !c.watch && !c.denCam), watch = old.filter(c => c.watch);
+    const old = l.cams || [], keepDen = old.filter(c => c.denCam || c.tether), plain = old.filter(c => !c.watch && !c.denCam && !c.tether), watch = old.filter(c => c.watch);
     if (plan === "none") { l.cams = []; return l; }
     const cams = []; let wi = 0, pi = 0;
     for (const e of plan) {
@@ -4777,7 +4863,7 @@ function camWrap(f, i) {
    as "rebuilt later" (they go in steps I-2 to I-4), not as failures. */
 const NOTHING_ROOMS = [1, 5, 6, 9, 11, 17, 22, 32, 54];      // v8.48: the last one was 53 until Pilot Light went in as room 49 (and 52 until Water Feature went in as room 50, in v8.46)
 const sentryBox = s => ({ min: [s.pos[0] - 0.26, s.pos[1], s.pos[2] - 0.26], max: [s.pos[0] + 0.26, s.pos[1] + 1.28, s.pos[2] + 0.26] });
-const WATCH_FIXED = { "Scales": [[12, 5.6, 13.9]], "Paperweight": [[23.5, 5.6, 11.9]], "Final Exam": [[31.7, 7.9, 13.9]], "Corridor Nine": [[12.5, 3.8, 0.02], [28.98, 3.9, 5]], "Sorting Hall": [[14, 6.5, 0.02]], "The Last Order": [[33.98, 4.2, 3], [26.1, 8.2, 0.02]], "Hall Of Mirrors": [[20, 8.9, 9.5]] };
+const WATCH_FIXED = { "Scales": [[12, 5.6, 13.9]], "Paperweight": [[15.5, 5.6, 11.9]], "Final Exam": [[31.7, 7.9, 13.9]], "Corridor Nine": [[12.5, 3.8, 0.02], [28.98, 3.9, 5]], "Sorting Hall": [[14, 6.5, 0.02]], "The Last Order": [[33.98, 4.2, 3], [26.1, 8.2, 0.02]], "Hall Of Mirrors": [[20, 8.9, 9.5]] };
 function secretAudit(only) {
   const rows = [], N = LEVEL_FUNCS.length, wayTally = {}, plateDens = [];
   const add3 = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -4795,7 +4881,7 @@ function secretAudit(only) {
     const bsRoom = i >= BS_FIRST && i <= BS_LAST, scaleRoom = (lv.plates || []).some(p => p.cams && !p.den);
     // ---- cameras
     for (let k = 0; k < (lv.cams || []).length; k++) {
-      const c = lv.cams[k]; if (c.denCam) continue;
+      const c = lv.cams[k]; if (c.denCam || c.tether) continue;
       const reach = c.reach || 0.3, head = add3(c.pos, c.n, reach + 0.02), look = camTarget(lv, c.look || "start"), C = { k, mount: c.mount || "corner", wall: c.wall || wallOfN(c.n), pos: c.pos.map(v => +v.toFixed(2)), watch: !!c.watch, kept: !!c.kept, probs: [] };
       if (!solid.some(s => { const e = [0, 1, 2].map(a => c.pos[a] >= s.min[a] - 0.02 && c.pos[a] <= s.max[a] + 0.02); return e[0] && e[1] && e[2]; })) C.probs.push("not on a surface");
       if (!inAir(head) || inSolid(head)) C.probs.push("its head is inside something");
@@ -4825,7 +4911,7 @@ function secretAudit(only) {
     const route = (lv.route || []).map(p => [p[0], p[1] + 1.6, p[2]]), st = lv.start.pos, exC = camTarget(lv, "exit");
     route.push([st[0], st[1] + 1.6, st[2]]);
     for (let t = 0; t <= 1.0001; t += 1 / 24) { const q = [st[0] + (exC[0] - st[0]) * t, st[1] + 1.6 + (exC[1] - 1 - st[1]) * t, st[2] + (exC[2] - st[2]) * t]; if (!inAir(q) || inSolid(q)) continue; const fy = floorUnder(q); route.push([q[0], fy + 1.6, q[2]]); }
-    for (const p of lv.plates || []) { if (p.off || /^den/.test([].concat(p.door)[0] || "") || (lv.denAir || []).some(a => p.pos[0] > a[0] && p.pos[0] < a[3] && p.pos[2] > a[2] && p.pos[2] < a[5])) continue; route.push([p.pos[0], p.pos[1] + 1.6, p.pos[2]]); }      // (a button inside a den is not on the route)
+    for (const p of lv.plates || []) { if (p.off || p.ceil || /^den/.test([].concat(p.door)[0] || "") || (lv.denAir || []).some(a => p.pos[0] > a[0] && p.pos[0] < a[3] && p.pos[2] > a[2] && p.pos[2] < a[5])) continue; route.push([p.pos[0], p.pos[1] + 1.6, p.pos[2]]); }      // (a button inside a den is not on the route)
     for (const c0 of lv.cubes || []) { const c = c0.pos || c0; if (c0[3] === "den") continue; route.push([c[0], c[1] + 1.3, c[2]]); }      // (v8.39: a raft is { pos }; a den's own crate is not on the route)
     for (const q of route.slice()) route.push([q[0], q[1] + 0.5, q[2]]);              // and at the top of a jump
     R.routeN = route.length;
@@ -5764,6 +5850,10 @@ const Loose = (() => {
   function crate(c, sp0, vx, vy, vz) {
     if (!LS.length || c.kind !== "cube" || c.held || sp0 < 3) return;
     for (const L of LS) {
+      if (!L.state && L.d.kind === "grate" && L.d.crash) {      // v8.61 (Heavy Hat): a floor grate that holds a crate set down by hand, and gives way under one that has fallen a long way
+        const g = L.box; if (sp0 >= L.d.crash && vy / sp0 < -0.7 && c.p.x > g.min[0] - 0.1 && c.p.x < g.max[0] + 0.1 && c.p.z > g.min[2] - 0.1 && c.p.z < g.max[2] + 0.1 && c.p.y - 0.35 < g.max[1] + 0.3 + sp0 / 100 && c.p.y > g.min[1]) { go(L); L.v.set(0, -sp0 * 0.5, 0); c.body.setLinvel({ x: 0, y: -3, z: 0 }, true); c.body.wakeUp(); }
+        continue;
+      }
       if (L.state || L.d.kind !== "panel" || sp0 < L.d.speed) continue;
       const m = 0.47 + sp0 / 100, b = L.box;
       if (c.p.x + m > b.min[0] && c.p.x - m < b.max[0] && c.p.y + m > b.min[1] && c.p.y - m < b.max[1] && c.p.z + m > b.min[2] && c.p.z - m < b.max[2] && (vx * L.f.x + vy * L.f.y + vz * L.f.z) / sp0 > 0.35) go(L);
@@ -6002,6 +6092,7 @@ function buildLevel(idx) {
     g.add(shell, ring, ring2, eye); g.traverse(o => { o.frustumCulled = false; }); ring.userData.ownMat = 1; eye.userData.ownMat = 1; levelGroup.add(g);
     W.core = { g, ring, ring2, eye, ringMat, pos: new V3(...lv.core.pos) };
   }
+  for (const d of (lv.sevenShow || [])) { const c7 = makeCube(); v5Dress({ seven: true }, c7); c7.group.position.set(...d.pos); c7.group.rotation.y = d.ry || 0; c7.group.traverse(o => { o.frustumCulled = false; }); levelGroup.add(c7.group); }      // v8.61: Crate Seven kept safe, where O. put it (seen, never carried)
   // the chamber's hidden staff badge, if it is in this room and not yet found
   W.badge = null;
   if (lv.badge && !store.get("badges", []).includes(ROOM[idx].c)) {
@@ -6019,9 +6110,10 @@ function buildLevel(idx) {
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.07, 32), MAT.plateTop.clone()); top.position.y = 0.105; top.userData.ownMat = 1;
     const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .32, .12) });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.035, 10, 64), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = 0.1; ring.userData.ownMat = 1;
-    g.add(base, top, ring); g.position.set(p.pos[0], p.pos[1], p.pos[2]); if (p.size) g.scale.set(p.size, 1, p.size); levelGroup.add(g);      // v8.60: size (a small button, as in Crate Seven's hatch: it looks smaller; what presses it is unchanged)
-    W.plates.push({ pos: p.pos.slice(), door: p.door, top, group: g, pressed: false, press: 0, ringMat, aim: 0, hold: p.hold || 0, left: 0, active: false, pump: p.pump || null, charge: p.charge || 0, chg: 0, cams: p.cams || 0, camN: 0, only: p.only || null });
-    if (p.only) top.material.color.setRGB(p.only === "sentry" ? .78 : 1.7, p.only === "sentry" ? .8 : 1.1, p.only === "sentry" ? .95 : .18);      // v8.16: a scale that only takes one kind of thing (pale: a sentry; amber: a crate)
+    g.add(base, top, ring); g.position.set(p.pos[0], p.pos[1], p.pos[2]); if (p.size) g.scale.set(p.size, 1, p.size); if (p.ceil) g.rotation.x = Math.PI; levelGroup.add(g);      // v8.61: `ceil`: a scale on a ceiling, for whatever falls up (Lift Off); `reach`: a wider one (Heavy Hat's pit)
+         // v8.60: size (a small button, as in Crate Seven's hatch: it looks smaller; what presses it is unchanged)
+    W.plates.push({ pos: p.pos.slice(), door: p.door, top, group: g, pressed: false, press: 0, ringMat, aim: 0, hold: p.hold || 0, left: 0, active: false, pump: p.pump || null, charge: p.charge || 0, chg: 0, cams: p.cams || 0, camN: 0, reach: p.reach || 0, ceil: !!p.ceil, quiet: !!p.quiet, only: p.only || null });
+    if (p.only && p.only !== "you") top.material.color.setRGB(p.only === "sentry" ? .78 : 1.7, p.only === "sentry" ? .8 : 1.1, p.only === "sentry" ? .95 : .18);      // v8.16: a scale that only takes one kind of thing (pale: a sentry; amber: a crate)
     if (p.cams) { top.material.color.setRGB(.25, 1.1, 2.2); const ticks = new THREE.Group(); for (let k = 0; k < p.cams; k++) { const a = k / p.cams * Math.PI * 2, t = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.12), MAT.doorRed); t.position.set(Math.cos(a) * 1.12, 0.06, Math.sin(a) * 1.12); ticks.add(t); } g.add(ticks); W.plates[W.plates.length - 1].ticks = ticks.children; }   // a camera scale: one tick round its rim per camera it wants
   }
   // cubes
@@ -6093,7 +6185,7 @@ function buildLevel(idx) {
     const zmat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, color: new THREE.Color(1.1, .45, 1.9) });
     const zone = new THREE.Mesh(new THREE.BoxGeometry(ext[0] - 0.04, ext[1] - 0.04, ext[2] - 0.04), zmat); zone.userData.ownMat = 1; zone.renderOrder = 4; zone.frustumCulled = false;
     zone.position.set((d.min[0] + d.max[0]) / 2, (d.min[1] + d.max[1]) / 2, (d.min[2] + d.max[2]) / 2); levelGroup.add(zone);
-    W.gravs.push({ pad: d.pad.slice(), min: d.min, max: d.max, flip: false, wasOn: false, pulse: 0, mat, zmat, tex });
+    W.gravs.push({ pad: d.pad.slice(), min: d.min, max: d.max, grab: !!d.grab, flip: false, wasOn: false, pulse: 0, mat, zmat, tex });
   }
   // coolant pools: cold enough to stop you, but loose things float; a pump (worked by a plate) sets up a current
   for (const a of (lv.pools || [])) {
@@ -6144,7 +6236,7 @@ function buildLevel(idx) {
     const led = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, .2, .15) })); led.position.set(0.06, 0.05, 0.245); head.add(led);
     levelGroup.add(root); head.position.applyQuaternion(root.quaternion).add(root.position); levelGroup.add(head);
     head.traverse(o => { o.frustumCulled = false; });
-    const cam = { head, led, root, q: new QT().copy(root.quaternion), n, watch: d.watch || null, seen: 0, sees: false, dir: new V3(), cone: null, mount: new V3(...d.pos), reach, mountKind: d.mount || "corner", key: ROOM_NAMES[idx] + ":" + W.cams.length, dead: false, fall: null };
+    const cam = { tether: d.tether || null, head, led, root, q: new QT().copy(root.quaternion), n, watch: d.watch || null, seen: 0, sees: false, dir: new V3(), cone: null, mount: new V3(...d.pos), reach, mountKind: d.mount || "corner", key: ROOM_NAMES[idx] + ":" + W.cams.length, dead: false, fall: null };
     if (d.watch) {                               // a watching camera: it sweeps a cone of light, and SaDos gets you back if you stay in it
       const w = d.watch, half = (w.cone || 20) * Math.PI / 180, len = w.range || 11;
       cam.aim0 = new V3(...w.aim).sub(head.position).normalize(); cam.cos = Math.cos(half); cam.range = len;
@@ -6179,6 +6271,12 @@ function officeProps(g, o, w, h, R) {
     const s = h * 0.32;
     if (pr === "chair") { g.fillRect(x, desk - s * 1.15, s * 0.62, s * 0.78); g.fillRect(x - s * 0.06, desk - s * 0.4, s * 0.74, s * 0.14); g.fillRect(x + s * 0.27, desk - s * 0.3, s * 0.08, s * 0.5); g.fillRect(x - s * 0.05, desk + s * 0.17, s * 0.72, s * 0.06); x += s * 1.3; }
     else if (pr === "mug") { g.fillRect(x, desk - s * 0.32, s * 0.24, s * 0.3); g.beginPath(); g.arc(x + s * 0.27, desk - s * 0.17, s * 0.08, -1.4, 1.4); g.lineWidth = s * 0.05; g.strokeStyle = ink; g.stroke(); g.fillRect(x - s * 0.6, desk, s * 1.6, s * 0.06); x += s * 1.1; }
+    else if (pr === "seven") {      // v8.61 (crate-seven-plan.md 4.3): Crate Seven on a shelf under a work lamp. The one thing behind any window that is not a soft shape
+      const cx = w * 0.56, sh = h * 0.7, cs = h * 0.4; g.fillRect(cx - cs * 1.25, sh, cs * 2.5, h * 0.035); g.fillRect(cx - cs * 1.1, sh, h * 0.03, h * 0.3); g.fillRect(cx + cs * 1.1 - h * 0.03, sh, h * 0.03, h * 0.3);
+      g.filter = "blur(" + Math.max(1, h * 0.004) + "px)"; const lg = g.createRadialGradient(cx, sh - cs * 1.5, 0, cx, sh - cs * 0.6, cs * 1.9); lg.addColorStop(0, "rgba(255,226,170,.75)"); lg.addColorStop(1, "rgba(255,226,170,0)"); g.fillStyle = lg; g.fillRect(cx - cs * 2, sh - cs * 2.4, cs * 4, cs * 2.6);
+      g.fillStyle = "rgba(196,176,138,.92)"; g.fillRect(cx - cs / 2, sh - cs, cs, cs); g.fillStyle = "rgba(60,52,40,.85)"; for (const e of [0, 1]) { g.fillRect(cx - cs / 2 + e * cs * 0.9, sh - cs, cs * 0.1, cs); g.fillRect(cx - cs / 2, sh - cs + e * cs * 0.9, cs, cs * 0.1); }
+      g.fillStyle = "rgba(40,30,22,.9)"; g.font = "900 " + Math.round(cs * 0.62) + "px Helvetica, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("7", cx, sh - cs * 0.48);
+      g.filter = "blur(" + Math.max(2, h * 0.012) + "px)"; g.fillStyle = ink; }
     else if (pr === "monitor") { g.fillRect(x, desk - s * 1.0, s * 1.2, s * 0.74); g.fillRect(x + s * 0.52, desk - s * 0.28, s * 0.16, s * 0.26); g.fillRect(x + s * 0.3, desk - s * 0.04, s * 0.6, s * 0.06);
       if (o.dark) { g.filter = "none"; g.fillStyle = "rgba(120,150,170,.08)"; g.fillRect(x + s * 0.08, desk - s * 0.93, s * 0.4, s * 0.6); g.filter = "blur(" + Math.max(2, h * 0.012) + "px)"; g.fillStyle = ink; } x += s * 1.6; }
   }
@@ -6255,7 +6353,11 @@ function zonesStep(dt) {
   }
   if (!W.gravs.length && !W.pools.length) return;
   for (const c of props()) {
+    if (c.held && c === holding) for (const g of W.gravs) if (g.grab && g.flip && c.p.x > g.min[0] + 0.3 && c.p.x < g.max[0] - 0.3 && c.p.y > g.min[1] && c.p.y < g.max[1] && c.p.z > g.min[2] && c.p.z < g.max[2]) {      // v8.61 (Lift Off): a zone with `grab` takes what you carry out of your hands while it is turned over
+      dropCube(true); c.body.setLinvel({ x: 0, y: 0, z: 0 }, true); c.v.set(0, 0, 0); sfx.grav(true); if (state === "play") toast("The rig took it"); const L = W.lv.say && W.lv.say.rig; if (L && !run.said.rig) { run.said.rig = 1; say(null, L[0]); } break; }
     if (c.held) continue;
+    { let rig = false; for (const g of W.gravs) if (g.grab && g.flip && c.p.x > g.min[0] && c.p.x < g.max[0] && c.p.y > g.min[1] && c.p.y < g.max[1] && c.p.z > g.min[2] && c.p.z < g.max[2]) rig = true;      // (and whatever slides, is pushed or is let go across its line goes straight up from there: the rig allows no sideways speed)
+      if (rig && c.body) { const v = c.body.linvel(); if (v.x || v.z) c.body.setLinvel({ x: 0, y: v.y, z: 0 }, true); } }      // (every step, so a shove on the way up does not send it sideways either)
     let gs = 1; if (!(c.bolt && c.state === "on")) for (const g of W.gravs) if (g.flip && c.p.x > g.min[0] && c.p.x < g.max[0] && c.p.y > g.min[1] && c.p.y < g.max[1] && c.p.z > g.min[2] && c.p.z < g.max[2]) gs = -1;
     if (gs !== c.gs) { c.body.setGravityScale(gs, true); c.body.wakeUp(); c.gs = gs; }
     for (const a of W.pools) {
@@ -6313,7 +6415,12 @@ function camKnock(P) {
     if (c.dead || c.n.dot(P.n) < 0.9) continue;
     tmpA.copy(c.mount).sub(P.o); if (Math.abs(tmpA.dot(P.n)) > 0.35) continue;
     tmpA.addScaledVector(P.n, -tmpA.dot(P.n)); tmpB.crossVectors(P.u, P.n);
-    if (Math.abs(tmpA.dot(P.u)) < PH + 0.25 && Math.abs(tmpA.dot(tmpB)) < PW + 0.25) dropCam(c);
+    if (Math.abs(tmpA.dot(P.u)) < PH + 0.25 && Math.abs(tmpA.dot(tmpB)) < PW + 0.25) { if (c.tether) { if (!bothPortals()) { if (state === "play") toast("It is wired in. The hole has to go somewhere."); } } else dropCam(c); }
+  }
+  if (bothPortals()) for (const c of world.cams) {      // v8.61: a `tether` camera (Paperweight's reel store) is wired through its panel. One portal on that panel is not enough: both have to be open
+    if (c.dead || !c.tether) continue;
+    for (const Q of portals) { if (c.n.dot(Q.n) < 0.9) continue; tmpA.copy(c.mount).sub(Q.o); if (Math.abs(tmpA.dot(Q.n)) > 0.35) continue; tmpA.addScaledVector(Q.n, -tmpA.dot(Q.n)); tmpB.crossVectors(Q.u, Q.n);
+      if (Math.abs(tmpA.dot(Q.u)) < PH + 0.25 && Math.abs(tmpA.dot(tmpB)) < PW + 0.25) { dropCam(c); break; } }
   }
 }
 // v7.8: does a shot's path (through portals) pass through a live camera on its wall? The head and its arm count, a ball 0.38 m round them
@@ -6338,11 +6445,22 @@ function camShot(res) {
 function dropCam(c) {
   c.dead = true; c.sees = false; c.seen = 0; if (c.cone) c.cone.visible = false;
   c.led.material.color.setRGB(.03, .01, .01);
+  if (c.tether) {                                    // it drops the length of its cable and hangs there: never a loose camera, never a weight
+    c.hang = { t: 0, from: c.head.position.clone(), len: 0.42, q0: c.head.quaternion.clone() };
+    const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 6), SENT.dark); cab.frustumCulled = false; levelGroup.add(cab); c.hang.cab = cab;
+    world.ev["hang:" + c.tether] = true; sfx.camSnap(); onCamDown(c); return;
+  }
   camProp(c, new V3().copy(c.n).multiplyScalar(1.2 + Math.random() * .8).add(new V3((Math.random() - .5) * 1.2, 1.4, (Math.random() - .5) * 1.2)), new V3((Math.random() - .5) * 9, (Math.random() - .5) * 9, (Math.random() - .5) * 9));
   sfx.camSnap(); onCamDown(c);
 }
 const _down = new V3(0, -1, 0);
 function camFalls(dt) {
+  for (const c of world.cams) if (c.hang) {          // v8.61: a tethered camera swinging on its cable
+    const g = c.hang; g.t += dt; const k = Math.min(1, g.t * 3.2), drop = g.len * (1 - (1 - k) * (1 - k)), sw = Math.exp(-g.t * 0.9) * 0.16 * Math.sin(g.t * 5.2);
+    c.head.position.set(g.from.x + sw, g.from.y - drop, g.from.z + sw * 0.6); c.head.quaternion.copy(g.q0); c.head.rotateX(Math.min(1.15, g.t * 4)); c.head.rotateZ(sw * 2);
+    const top = c.mount, mid = tmpA.copy(top).add(c.head.position).multiplyScalar(0.5), len = top.distanceTo(c.head.position);
+    g.cab.position.copy(mid); g.cab.scale.set(1, Math.max(0.01, len), 1); g.cab.quaternion.setFromUnitVectors(_yAxis, tmpB.copy(c.head.position).sub(top).normalize());
+  }
   for (const pr of world.camProps) {                  // knocked-down cameras are physical now: the head follows its body
     const h = pr.cam.head; h.position.copy(pr.p); h.quaternion.copy(pr.q);
     if (Math.abs(pr.v.y) > 2.5 && !pr.wasFast) pr.wasFast = true; else if (pr.wasFast && Math.abs(pr.v.y) < 0.4) { pr.wasFast = false; sndAt(pr.p); sfx.camCrash(); }
@@ -6974,7 +7092,17 @@ function cubesAfterStep() {
 }
 // gone for good: a sentry or a loose camera that went into the acid, off the edge of the world or under a press
 function destroyProp(c, why) {
-  const W = world; if (!W || c.gone) return; c.gone = true;
+  const W = world; if (!W || c.gone) return;
+  if (c.kind === "camera" && why === "acid" && W.lv.returns && c.body) {      // v8.61 (Paperweight): a camera that goes in the sump comes back in the returns tray. No camera is ever lost in a room that weighs them
+    const R = W.lv.returns, n = W.camProps.filter(q => q !== c && Math.hypot(q.p.x - R.pos[0], q.p.z - R.pos[2]) < 0.6).length, p = { x: R.pos[0] + (n % 2 ? 0.3 : -0.3) * (n ? 1 : 0), y: R.pos[1] + 0.25 * Math.floor(n / 2), z: R.pos[2] };
+    if (holding === c) dropCube(true);
+    for (let i = 0; i < 6; i++) fxSpark(tmpA.copy(c.p).setY(c.p.y + 0.2)); sfx.splash && sfx.splash();
+    c.body.setTranslation(p, true); c.body.setLinvel({ x: 0, y: 0, z: 0 }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true); c.p.set(p.x, p.y, p.z); c.pv.copy(c.p); c.v.set(0, 0, 0);
+    W.ev.returned = (W.ev.returned || 0) + 1; if (state === "play") toast("Camera returned to the tray");
+    const L = W.lv.say && W.lv.say[R.line]; if (L && !run.said.tray) { run.said.tray = 1; const tw = W; setTimeout(() => { if (world === tw && state === "play") say(null, L[0]); }, 1400); }
+    return;
+  }
+  c.gone = true;
   if (holding === c) dropCube(true);
   for (let i = 0; i < 6; i++) fxSpark(tmpA.copy(c.p).setY(c.p.y + 0.2));
   sfx.fizzle(); if (why === "acid") sfx.splash && sfx.splash();
@@ -8280,11 +8408,11 @@ function physicsStep(dt) {
   for (const d of W.doors) { d.want = 0; d.cnt = 0; }
   for (const r of W.receivers) if (r.lit) for (const d of W.doors) if (d.id === r.door) d.cnt++;
   for (const p of W.plates) {
-    let on = !p.cams && !p.only && alive && Math.abs(pl.p.x - p.pos[0]) < 0.8 && Math.abs(pl.p.z - p.pos[2]) < 0.8 && pl.p.y - HY < p.pos[1] + 0.22;
+    let on = !p.cams && (!p.only || p.only === "you") && alive && Math.abs(pl.p.x - p.pos[0]) < 0.8 && Math.abs(pl.p.z - p.pos[2]) < 0.8 && pl.p.y - HY < p.pos[1] + 0.22;
     if (p.cams) {           // a camera scale: weighed in cameras, and only cameras (a crate or a person is the wrong sort of weight)
       let n = 0; for (const c of W.camProps) if (!c.held && Math.abs(c.p.x - p.pos[0]) < 0.95 && Math.abs(c.p.z - p.pos[2]) < 0.95 && c.p.y - c.h[1] < p.pos[1] + 0.45 && c.p.y > p.pos[1]) n++;
       if (n !== p.camN) { if (n > p.camN) sfx.tick(1); p.camN = n; } on = n >= p.cams;
-    } else if (!on) for (const c of props()) if (!c.held && c.kind !== "camera" && (!p.only || c.kind === p.only) && Math.abs(c.p.x - p.pos[0]) < 0.8 && Math.abs(c.p.z - p.pos[2]) < 0.8 && c.p.y - c.h[1] < p.pos[1] + 0.3 && c.p.y > p.pos[1]) { on = true; if (!p.pressed && c.kind === "cube" && alive && !p.quiet) chatter("plateCube", 0.2, 600); break; }
+    } else if (!on) for (const c of props()) if (!c.held && c.kind !== "camera" && (!p.only || c.kind === p.only) && Math.abs(c.p.x - p.pos[0]) < (p.reach || 0.8) && Math.abs(c.p.z - p.pos[2]) < (p.reach || 0.8) && (p.ceil ? c.p.y + c.h[1] > p.pos[1] - 0.3 && c.p.y < p.pos[1] : c.p.y - c.h[1] < p.pos[1] + 0.3 && c.p.y > p.pos[1])) { on = true; if (!p.pressed && c.kind === "cube" && alive && !p.quiet) chatter("plateCube", 0.2, 600); break; }
     if (on !== p.pressed) { p.pressed = on; sndAt(p.pos); sfx.button(on); }
     const full = !p.charge || (p.chg = on ? Math.min(p.charge, (p.chg || 0) + dt) : 0) >= p.charge;      // a slow button needs weight on it for a while before it counts
     if (p.hold) { if (on && full) p.left = p.hold; else if (p.left > 0) { const b = Math.ceil(p.left * 2); p.left -= dt; if (Math.ceil(p.left * 2) !== b) sfx.tick(p.left); } }   // a relay holds it for a few seconds after you step off
@@ -9993,6 +10121,13 @@ function updateFields(dt) {
   if (di && state === "play") {
     const dd = world.doors.find(q => q.id === di.door), inB = p => p.x > di.min[0] && p.x < di.max[0] && p.y > di.min[1] && p.y < di.max[1] && p.z > di.min[2] && p.z < di.max[2];
     if (dd && dd.t <= 0 && !inB(player.p)) for (const c of world.cubes) if (c.den && !c.held && inB(c.p)) respawnCube(c);
+  }
+  const ci = world.lv.crateIn;                                              // v8.61 (Prism): the room's own crate, left behind a shut door with nobody in there, goes back to its shelf (after a second, so a door that is only on its way down does not count)
+  if (ci && state === "play") {
+    const dd = world.doors.find(q => q.id === ci.door), inB = p => p.x > ci.min[0] && p.x < ci.max[0] && p.y > ci.min[1] && p.y < ci.max[1] && p.z > ci.min[2] && p.z < ci.max[2];
+    let n = 0; if (dd && dd.t <= 0 && !inB(player.p)) for (const c of world.cubes) if (!c.den && !c.held && inB(c.p)) n++;
+    ci.t = n ? (ci.t || 0) + dt : 0;
+    if (ci.t > 1) { ci.t = 0; for (const c of world.cubes) if (!c.den && !c.held && inB(c.p)) respawnCube(c); if (ci.line && world.lv.say && world.lv.say[ci.line] && !run.said["ci:" + ci.line]) { run.said["ci:" + ci.line] = 1; say(null, world.lv.say[ci.line][0]); } }
   }
 }
 const HZ = () => HX;
@@ -13116,7 +13251,7 @@ function boot() {
   setTimeout(() => HoldMusic.render(), 2200);
   setTimeout(() => { try { HoldShow.ensure(); HoldShow.preload(); } catch (e) { console.error(e); } }, 3000);   // the TV show's picture and voices, ready before anyone reaches the office                                       // and its music, rendered once in the background
 }
-window.__tc = { version: VERSION, get camera() { return camera; }, water: { WATER, poolPart, get state() { return world && world.water; } }, fire: { FIRE, get state() { return world && world.fire; } }, Lit, GLOW, probeAt, scene, Music, roomProgress, actOf, Snd, sfx, sndAt, floorKind, setSfxRoom, get actx() { return actx; }, get audioBus() { return { master, sfxBus, sfxIn, sfxWet, musicBus }; }, ensureAudio, kit: { shell, exitPort, refinish, stairs, pane, opening, nook, mergeBoxes }, findRefund, offTrack, kitAudit: lv => kitAudit(lv || world.lv), dbg: { wallHit, lvRay, rayBox, hallOf, camTarget, corner, I3 }, secretAudit, CAM_PLAN, Loose, camResolve, sadosPick, holdQuiet, get curPr() { return curPr; }, get subBusy() { return subBusy; }, Bonus, STAFF_DOORS, denAudit, LEVEL_FUNCS, bsSeen, bsTick, say, get subQ() { return subQ.slice(); }, BS_DEN, isBS, Items, GunSticker, STICKERS, FIND_CH, KEY_INFO, findsOf, store, Slot7, get seven() { return { here: sevenHere, slotted: sevenSlotted, bonus: sevenBonusCh }; }, set sevenAt(i) { sevenHere = i; sevenSlotted = false; sevenSaid = false; }, get levelIdx() { return levelIdx; }, Self, render: t => renderFrame(t), set showGun(v) { showGun = v; }, hazards: (dt, t) => { updateSentries(dt, t); updateBeams(dt, t); updateFields(dt); updateZones(dt, t); updateFx(dt); }, get pads() { return world.pads; }, setCube: (c, x, y, z) => { setCubeState(c, new V3(x, y, z), new QT()); c.pv.set(x, y, z); }, get phys() { return phys; }, names: ROOM_NAMES, chamberPar, opts, chambers: CH_NAMES, ROOM, FIRST, allLines: () => ({ LINES, story: Object.values(STORY).concat(PARCEL_LINES, Object.values(LINT_ASIDE), [LINT_LINES.sadosHello, LINT_LINES.sadosTake]), lint: [LINT_LINES.hello, LINT_LINES.take, CUT_LINT_LINE], reels: window.HoldShowArt ? [1, 2, 3, 4, 5].flatMap(n => HoldShowArt.tapeTexts(n)) : [], cut: CUT_LINES, levels: LEVEL_FUNCS.map(f => { const l = f(); return Object.assign({}, l.say, { extra: [...(l.trig || []), ...(l.evs || []), ...(l.sockets || []), ...(l.pools || []).flatMap(p => [{ line: p.line }, { line: p.dunk }])].map(z => z.line).filter(Boolean) }); }), quips: SENTRY_QUIPS, show: window.HoldShowArt ? HoldShowArt.TEXTS : [] }), lineHash, HoldShow, Parcel, LintRoom, lintPuppet, Log, STORY, LINT_DRESS, LINT_ASIDE, lintDress, lintCarSpec, paintSticker, paintNote, get state() { return state; }, Cut, get Lift() { return Lift; }, get liftFloor() { return liftFloorTxt; }, liftSeq, get Dock() { return Dock; }, HoldMusic, planDock, paintScrawl, sightVia, sentryEye, clearPortals, player, inp, portals, get world() { return world; }, cam, run, startLevel: beginLevel, firePortal, useAction, castRay, physicsStep, completeLevel, die, V3, keys, QUAL, tryPlacePortal, set state(v) { state = v; } };
+window.__tc = { version: VERSION, get camera() { return camera; }, water: { WATER, poolPart, get state() { return world && world.water; } }, fire: { FIRE, get state() { return world && world.fire; } }, Lit, GLOW, probeAt, scene, Music, roomProgress, actOf, Snd, sfx, sndAt, floorKind, setSfxRoom, get actx() { return actx; }, get audioBus() { return { master, sfxBus, sfxIn, sfxWet, musicBus }; }, ensureAudio, kit: { shell, exitPort, refinish, stairs, pane, opening, nook, mergeBoxes }, findRefund, offTrack, kitAudit: lv => kitAudit(lv || world.lv), dbg: { wallHit, lvRay, rayBox, hallOf, camTarget, corner, I3, looseGo: L => Loose.go(L) }, secretAudit, CAM_PLAN, Loose, camResolve, sadosPick, holdQuiet, get curPr() { return curPr; }, get subBusy() { return subBusy; }, Bonus, STAFF_DOORS, denAudit, LEVEL_FUNCS, bsSeen, bsTick, say, get subQ() { return subQ.slice(); }, BS_DEN, isBS, Items, GunSticker, STICKERS, FIND_CH, KEY_INFO, findsOf, store, Slot7, get seven() { return { here: sevenHere, slotted: sevenSlotted, bonus: sevenBonusCh }; }, set sevenAt(i) { sevenHere = i; sevenSlotted = false; sevenSaid = false; }, get levelIdx() { return levelIdx; }, Self, render: t => renderFrame(t), set showGun(v) { showGun = v; }, hazards: (dt, t) => { updateSentries(dt, t); updateBeams(dt, t); updateFields(dt); updateZones(dt, t); updateFx(dt); }, get pads() { return world.pads; }, setCube: (c, x, y, z) => { setCubeState(c, new V3(x, y, z), new QT()); c.pv.set(x, y, z); }, get phys() { return phys; }, names: ROOM_NAMES, chamberPar, opts, chambers: CH_NAMES, ROOM, FIRST, allLines: () => ({ LINES, story: Object.values(STORY).concat(PARCEL_LINES, Object.values(LINT_ASIDE), [LINT_LINES.sadosHello, LINT_LINES.sadosTake]), lint: [LINT_LINES.hello, LINT_LINES.take, CUT_LINT_LINE], reels: window.HoldShowArt ? [1, 2, 3, 4, 5].flatMap(n => HoldShowArt.tapeTexts(n)) : [], cut: CUT_LINES, levels: LEVEL_FUNCS.map(f => { const l = f(); return Object.assign({}, l.say, { extra: [...(l.trig || []), ...(l.evs || []), ...(l.sockets || []), ...(l.pools || []).flatMap(p => [{ line: p.line }, { line: p.dunk }])].map(z => z.line).filter(Boolean) }); }), quips: SENTRY_QUIPS, show: window.HoldShowArt ? HoldShowArt.TEXTS : [] }), lineHash, HoldShow, Parcel, LintRoom, lintPuppet, Log, STORY, LINT_DRESS, LINT_ASIDE, lintDress, lintCarSpec, paintSticker, paintNote, get state() { return state; }, Cut, get Lift() { return Lift; }, get liftFloor() { return liftFloorTxt; }, liftSeq, get Dock() { return Dock; }, HoldMusic, planDock, paintScrawl, sightVia, sentryEye, clearPortals, player, inp, portals, get world() { return world; }, cam, run, startLevel: beginLevel, firePortal, useAction, castRay, physicsStep, completeLevel, die, V3, keys, QUAL, tryPlacePortal, set state(v) { state = v; } };
 try { boot(); } catch (err) { console.error(err); $("loading").hidden = false; $("loading").innerHTML = '<div style="max-width:420px;text-align:center;line-height:1.6;font-size:13px;letter-spacing:.05em">Something went wrong starting the game.<br><small>' + String(err && err.message || err) + "</small></div>"; }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){});</script>
