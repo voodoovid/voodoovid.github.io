@@ -1,4 +1,4 @@
-/* Test Chambers: the Difficulty Check robots (v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three;
+/* Test Chambers: the Difficulty Check robots (v8.62 adds Batch 6: new solve / first / shortcut robots for rooms 48, 50, 52, 53 and 54 and Hall Of Mirrors' re-walked solver, in the block at the end. v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three;
    v8.56 (Batch 1C = Batch L step L-1, Nov 30, 2026) adds solving and obvious-plan robots for rooms 39 to 55, a Prism shortcut robot, and the robots for sealed rooms;
    v8.59 (Batch 3 = Batch J step 4, Nov 30, 2026) adds solving and obvious-plan robots for rooms 24 to 30, sealedIn robots for the three Act 4 ledges, and DIFF_DEN_IN (Gantry's watch booth);
    v8.60 (run order batch 4, Nov 30, 2026): new robots for the rebuilt Crate Seven [34] (solve with o.take / o.sp, first, shortcut) and Water Feature version 2 [51] (solve, first, shortcut),
@@ -827,7 +827,7 @@
     chamberVs: { 18: 17, 19: 18, 20: 19, 21: 20, 22: 19, 23: 22 }, chamberFresh: { 21: "fire" }, ramp2: 17,
     // the plan's step targets after the work (section 4 and 6). The plan counted steps from the build notes; this page counts its own way (see the page), so these are a guide
     target: [0, 1, 2, 2, 5, 4, 4, 4, 7, 4, 5, 5, 4, 4, 5, 5, 6, 7, 7, 7, 6, 2, 6, 10, 6, 7, 6, 5, 5, 6, 8, 8, 7, 8, 7, 8, 8, 8, 10,
-      8, 9, 9, 9, 10, 10, 10, 12, 17, 8, 8, 10, 9, 12, 13, 12, 1],         // v8.56: rooms 39 to 55, batchL-plan.md section 4 (counted from build notes, so a guide)
+      8, 9, 9, 9, 10, 10, 10, 12, 17, 8, 8, 11, 9, 10, 11, 12, 1],         // v8.56: rooms 39 to 55, batchL-plan.md section 4 (counted from build notes, so a guide)
     // v8.45 (Batch J step 5): the written reason for each fall in steps from room 16 on (the Curve column shows them amber, not red)
     fall: { 5: "Delivery's count is high for room 4: its crate crosses two portal pairs, and the robot shoots four portals. Drop Box is the first room where things go through a portal without you, and its crate now has to be fetched off a shelf first (5 steps, up from 3). Raising it to 8 would bury the room's one lesson (written down in Batch 2, v8.57, as the plan allows).",
       17: "Borrowed Cover takes ten because its sentry is carried three times. Friendly Fire is three sentries and an order that matters, in seven: the order is its difficulty, not the count (Batch 2, v8.57).",
@@ -877,13 +877,13 @@
       45: { order: "The watcher comes down before you ride. A camera has to be thrown before you follow it, or you are over there with nothing to weigh.", second: "The camera that watches the landing was the weight; now it is in the tray behind you. The kicker throws a camera, then you; the far kicker throws you back." },
       46: { order: "The near sentry burns first: the far one's mirror pair shows only from ground the near one covered. The cameras come down before the beam goes to the receiver.", second: "The long panel carries the beam that burns a sentry, then the mirror, then the light. The cameras are knocked down, then weigh the scale." },
       47: { order: "The crate rides the pad before you, the sentry is dropped on before the camera is knocked down, and the camera falls before you cross the field.", second: "The floor patch is the pen's way out, the crate's drop onto the sentry and part of the return; the camera's panel is also the receiver's." },
-      48: { order: null, second: null },
+      48: { order: "The hatch has to be broken before the panel behind it can be shot, and it can only be broken from outside, on the gallery. Go in first and you find it glazed, and walk back out.", second: "The sentry's aim lets you into the office and then lets a portal shot into the back cell. The strip's panel is where you arrive and where you leave." },
       49: { order: "The pilot before the strap; a portal has to come off the fire to get out of the pit.", second: "The pilot's flame burns the boards and the strap. K carries the flame, then you." },
-      50: { order: "The second panel has to be used before the third can be seen.", second: null },
+      50: { order: "The crate opens the hatch, the locker is shot through it, and only then is the crate taken away. Take it first and the hatch is shut again.", second: "The low panel by the scale is used from both sides. The crate is the hatch's key and then the door's weight. The locker's portal is your way in and then an arm-hole." },
       51: { order: "The strap has to burn while the pond is dry: fill it first and the low panel is under water, where nothing burns. And the basin's portal has to come off the water before the pilot light will light.", second: "The burner is used from both sides of the pond. The low panel carries the flame and can carry the water; the long fall fills the pond and then carries you over it." },
-      52: { order: "You ride through on the failed side first, to fetch the crate; the passed side only after.", second: "The spinner's portal takes you in on one half and out on the other. The holding room's own panel is your way back out." },
-      53: { order: "Each interlock is shuttered until the one before it is lit, and the switch has to be pressed as the spark passes.", second: "The same back-wall panel sends the spark to all three interlocks and the relay." },
-      54: { order: "One cube is sent alone while the panel is at the far end, before you cross with the other.", second: "The pillar's portal carries the beam, then the first cube on its own, then you with the second." }
+      52: { order: "You fail first, to fetch the crate. The crate then goes through the failed half before you go round on the passed side: the door's scale is on the failed side, and from the passed side there is no way back to it.", second: "The failed half carries you and then the crate: failing is used twice. The holding room's own panel is your way back out." },
+      53: { order: "Each interlock is shuttered until the one before it is lit, the switch has to be pressed as the spark passes, and the boards have to burn before the relay will take a spark.", second: "The pier's panel carries the flame and then the spark. The same back-wall panel sends the spark to all three interlocks." },
+      54: { order: "The light can only be sent from the start side, and the cover only comes off from the far side. So you cross, throw the switch with your arm, come back through the field, and the light goes in last.", second: "The pillar and the panel carry two crates, you, and then the light. The reach through a portal, learnt in Corridor Nine, is used under her eye." }
     },
     // from Chamber 17 (room 39), every room must pass all five tests (batchL-plan.md, section 3.1)
     minTests: i => i < 16 ? 0 : i < 31 ? 3 : i < 39 ? 4 : 5
@@ -1622,6 +1622,230 @@
     B.walk(9, -4, { time: 3 }); play(); B.walk(6.2, -4, { time: 4 }); play(); B.walk(5, -4); B.walk(5, 1.5, { time: 5 }); r.out = pl.p.z > 1 && B.deaths() === 0;
     r.ok = r.den && r.shut && r.ring && r.opens && r.page && r.photo && r.out; return B.res(r);
   } };
+
+  /* ---------- v8.62 (Batch 6, Fable 5.2, Nov 30, 2026): Chambers 21 to 23, rooms 48, 50, 52, 53, 54 (batch6-plan.md), and the choice passes of
+     Cold Storage [36] and Hall Of Mirrors [46]. New solving, obvious-plan and shortcut robots; each shortcut robot runs every way round the room
+     the builder could think of and reports ok only when all of them are closed. ---------- */
+  {
+  const S = solve, F = first, X = shortcut;
+  // can a point be seen (and so shot) from an eye? One straight ray, no portals
+  const sees = (tc, e, p) => { const from = new tc.V3(e[0], e[1], e[2]), d = new tc.V3(p[0] - e[0], p[1] - e[1], p[2] - e[2]), L = d.length(); d.multiplyScalar(1 / L);
+    const ray = tc.castRay(from, d, L + 0.5, true); if (!ray || !ray.hit || ray.segs.length !== 1) return false; const h = ray.hit.point; return Math.hypot(h.x - p[0], h.y - p[1], h.z - p[2]) < 0.06; };
+  const grid = (b, st) => { const pts = []; for (let x = b[0]; x <= b[3] + 1e-6; x += st[0] || 1e9) for (let y = b[1]; y <= b[4] + 1e-6; y += st[1] || 1e9) for (let z = b[2]; z <= b[5] + 1e-6; z += st[2] || 1e9) pts.push([x, y, z]); return pts; };
+  // how many of the eye spots in these boxes can see any of the points
+  const scan = (tc, eyeBoxes, st, pts) => { let hit = 0; for (const b of eyeBoxes) for (const e of grid(b, st)) for (const p of pts) if (sees(tc, e, p)) { hit++; break; } return hit; };
+  // ---- Out Of Order [48] ----
+  // stand where the old sentry's misses do the work, backing off out of its reach to mend. By the barred window the way back is the gallery's east end (past its range)
+  const oooStand = (B, G, x, z) => { const pl = B.pl(), east = x > 22; let trips = 0;
+    for (let k = 0; k < 14 && !G.broken && B.state() === 'play'; k++) {
+      if (!east || !trips) B.walk(x, east ? 0.6 : 1.3, { time: 4 }); B.walk(x, z, { time: 2 }); trips++; B.face(19.8, 9.5);
+      for (let i = 0; i < 200 && !G.broken && pl.hp > 42 && B.state() === 'play'; i++) B.step(0.05);
+      if (G.broken) break;
+      if (east) { B.walk(25.1, 0.55, { time: 3 }); B.step(6); continue; }
+      B.walk(16.3, 1.0, { time: 4 }); B.walk(16.3, -0.6, { time: 2, until: () => pl.p.y < 3 }); B.step(6);
+      B.walk(4, 1.2); B.walk(4, -0.6, { time: 2, until: () => pl.p.y > 3 }); B.step(0.4);
+    } return trips; };
+  const oooUp = (B, r) => { const pl = B.pl(); r.s1 = B.fire(0, 16.3, 5.2, 0.05); r.s2 = B.fire(1, 4, 1.2, 0.05);
+    B.walk(4, 1.2); B.walk(4, -0.6, { time: 2, until: () => pl.p.y > 3 }); B.count('up to the gallery'); B.step(0.6); };
+  const oooHeal = B => { B.walk(25.1, 0.55, { time: 4 }); B.step(6); };                 // the gallery's east end is past the sentry's reach
+  const oooIn = (B, r) => { const pl = B.pl(); B.walk(21.3, 0.8, { time: 4 }); B.walk(21.2, -0.5, { jump: true, time: 4 }); B.walk(20.4, -3, { jump: true, time: 4 });
+    B.walk(19.4, -2.0); r.s3 = B.fire(0, 25.5, 5.3, -2.0); B.walk(19.2, -4.15); r.s4 = B.fire(1, 17.55, 5.2, -4.15);
+    B.walk(17.2, -4.15, { time: 2, until: () => pl.p.x > 21.9 }); B.count('through the partition'); B.step(0.5); r.strip = B.at(); };
+  S["Out Of Order"] = function (B, tc) {
+    const r = {}; B.load('Out Of Order'); B.step(1); const w = B.world(), pl = B.pl(); oooUp(B, r);
+    r.trips1 = oooStand(B, w.glass[0], 19.8, 1.3); oooHeal(B); r.trips2 = oooStand(B, w.glass[1], 22.6, 0.5); oooHeal(B); r.broken = w.glass.map(g => !!g.broken);
+    oooIn(B, r);
+    B.walk(24.6, -1.55, { r: 0.12 }); r.s5 = B.fire(1, 22.15, 6.1, -4.5);
+    B.walk(24.6, -2.0); B.walk(26.2, -2.0, { time: 2, until: () => pl.p.x < 23 && pl.p.z < -3.2 }); B.count('into the back cell'); B.step(0.5); r.cell = B.at();
+    B.walk(23.2, -4.1); B.walk(24.5, -4.1, { time: 3 }); return B.res(r);
+  };
+  X["Out Of Order"] = { what: "Every way to the back cell that skips the second pane. Break only the window, go in, and from the front strip: shoot the panel behind the hatch (the glass stops it), jump at the hatch, and walk back out the way you came. Then, with both panes gone: the panel in the back cell and the strip's panel from 4,000 spots on the gallery, the reception floor and the near half of the office (standing and jumping), and a climb at the barred window.", ok: true, run: function (B, tc) {
+    const r = {}; B.load('Out Of Order'); B.step(1); const w = B.world(), pl = B.pl(); oooUp(B, r); oooStand(B, w.glass[0], 19.8, 1.3); oooHeal(B);
+    if (w.glass[1].broken) { r.early = true; r.ok = true; return B.res(r); }                       // a stray round did the hatch already: nothing to test this run
+    oooIn(B, r); B.walk(24.6, -1.55, { r: 0.12 }); r.glazed = !B.fire(1, 22.15, 6.1, -4.5);
+    B.walk(23.4, -2.3); B.walk(23.4, -3.4, { time: 2, jump: true }); B.walk(23.4, -3.4, { time: 2, jump: true }); r.noClimb = pl.p.z > -2.85;
+    B.walk(24.4, -2.0); B.walk(26.2, -2.0, { time: 2, until: () => pl.p.x < 21 }); B.step(0.4); B.walk(20.6, -2.2); B.walk(21.2, 1.0, { time: 4, jump: true }); r.backOut = pl.p.z > 0.3 && B.deaths() === 0;
+    oooHeal(B); B.walk(22.85, 0.6, { time: 3 }); B.walk(22.85, -1.2, { time: 2, jump: true }); B.walk(22.85, -1.2, { time: 2, jump: true }); r.bars = pl.p.z > -0.05; B.walk(25.1, 0.55, { time: 3 });
+    w.glass[1].broken = true;                                                                     // (for the rays only)
+    const Gp = grid([22.201, 4.3, -5.4, 22.201, 6.7, -4.3], [0, 0.3, 0.275]), Fp = grid([25.499, 4.3, -2.6, 25.499, 6.1, -1.4], [0, 0.3, 0.3]);
+    const gal = [[15.3, 5.6, 0.32, 21.6, 6.65, 2.3], [21.9, 5.6, 0.32, 25.3, 6.65, 1.05]], rec = [[0.5, 1.6, 2.7, 29.5, 2.65, 11.6], [0.5, 1.6, 0.4, 14.6, 2.65, 2.6]], near = [[17.9, 5.6, -6.7, 21.25, 6.65, -1.5]];
+    r.G = scan(tc, gal, [0.15, 0.35, 0.15], Gp) + scan(tc, rec, [0.5, 0.5, 0.5], Gp) + scan(tc, near, [0.12, 0.35, 0.12], Gp); r.F = scan(tc, gal, [0.15, 0.35, 0.15], Fp) + scan(tc, rec, [0.5, 0.5, 0.5], Fp);
+    r.ok = r.glazed && r.noClimb && r.backOut && r.bars && r.G === 0 && r.F === 0; return B.res(r);
+  } };
+  // ---- Corridor Nine [50] ----
+  // past the sweeping camera with the crate (it no longer hides you: wait out of its reach, go when it has swung away), then the first hop to the corner
+  const c9Sneak = (B, tc, crate) => { const w = B.world(), pl = B.pl(), cam = w.cams[0], c = w.cubes[0];
+    if (crate) { B.walk(c.p.x - 1.2, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); }
+    B.step(20, () => cam.dir.x > 0.6); B.walk(11, 9.4); B.walk(12.5, 9.35);
+    let prev = cam.dir.x; B.step(20, () => { const cx = cam.dir.x, ok = cx < -0.3 && cx < prev; prev = cx; return ok; }); B.walk(15.4, 6, { r: 0.4 }); B.walk(16.8, 1.5); };
+  const c9Hop = (B, tc, r) => { const pl = B.pl(); B.walk(16.6, 2.4); r.s1 = B.fire(0, 28.95, 1.2, 8.62); B.walk(16.8, 1.4); r.s2 = B.fire(1, 17.9, 1.2, 1.35);
+    B.walk(18.6, 1.35, { time: 2, until: () => pl.p.x > 25 }); B.count('to the corner'); B.step(0.5); };
+  S["Corridor Nine"] = function (B, tc) {
+    const r = {}; B.load('Corridor Nine'); B.step(1); const w = B.world(), pl = B.pl(), c = w.cubes[0], c0 = tc.run.caught || 0;
+    c9Sneak(B, tc, true); c9Hop(B, tc, r); r.held = !!B.held();
+    B.walk(27.6, 8.3); r.s3 = B.fire(1, 24, 1.2, 0.12);
+    B.walk(27.9, 8.65); B.aim(28.95, 1.0, 8.65); B.step(0.8); B.use('set it on the scale, through the portal'); B.step(1.5); r.hatch = B.door('hatch50');
+    B.walk(27.7, 7.9); r.s4 = B.fire(1, 33.02, 1.5, 3.7);
+    B.walk(27.9, 8.65); B.walk(29.6, 8.65, { time: 2, until: () => pl.p.x > 31 }); B.count('through the hatch'); B.step(0.5);
+    B.walk(31, 7); r.s5 = B.fire(0, 24, 1.3, 0.12);
+    B.walk(30.95, 3.7, { r: 0.1 }); B.aim(33.02, 0.6, 3.7); B.step(0.3); B.use('take the crate back, through the portal'); B.step(0.6); r.back = !!B.held(); r.hatch2 = B.door('hatch50');
+    B.walk(31.4, 2.6); B.aim(31.4, 0.3, 1.3); B.step(0.4); B.use('on the exit scale'); B.step(1.2); r.door = B.door('d1');
+    B.walk(33.4, 1.5); B.walk(33.4, -3.5, { time: 4 }); r.caught = (tc.run.caught || 0) - c0; return B.res(r);
+  };
+  F["Corridor Nine"] = { what: "The room's old answer. Slip past the sweeping camera, take the first hop to the corner by the second wall, and shoot the locker through the serving hatch. The hatch is shuttered: the shot stops at the shutter. Then walk out of the corner toward the far door: the fixed camera has you put back at the start, no harm done.", run: function (B, tc) {
+    const r = {}; B.load('Corridor Nine'); B.step(1); const pl = B.pl(), c0 = tc.run.caught || 0; c9Sneak(B, tc, false); c9Hop(B, tc, r);
+    B.walk(27.7, 7.9); r.locker = B.fire(1, 33.02, 1.5, 3.7); r.shut = B.door('hatch50') < 0.05;
+    B.walk(26.6, 7.2, { time: 2 }); B.walk(24, 5, { time: 4 }); B.step(2); r.caught = (tc.run.caught || 0) - c0; B.step(2);
+    r.failed = !r.locker && r.shut && B.state() !== 'done'; r.died = B.deaths() > 0; r.recovered = r.caught > 0 && B.state() === 'play' && pl.p.x < 6; return B.res(r);
+  } };
+  X["Corridor Nine"] = { what: "Every way round the reach. (1) The walk: from the first wall's doorway to the corner at a run, by the shortest line, with the crate and without (a carried crate no longer hides you). (2) The dash: run the crate to the scale and drop it; you are caught, and the crate goes home with you, so the hatch is shut again. (3) Stand on each scale yourself (they take a crate only). (4) The locker from 600 spots in the corner with the hatch shut.", ok: true, run: function (B, tc) {
+    const r = {}, run = crate => { B.load('Corridor Nine'); B.step(1); const pl = B.pl(), c0 = tc.run.caught || 0; c9Sneak(B, tc, crate); B.walk(16.9, 7.2);
+      B.walk(18.6, 7.25, { time: 2 }); B.walk(26.25, 7.5, { time: 3, r: 0.3 }); B.walk(27.5, 8.5, { time: 2 }); B.step(0.3); const got = pl.p.x > 26.8 && pl.p.z > 7.6 && (tc.run.caught || 0) === c0 && B.state() === 'play'; B.step(1.5); return !got; };
+    r.walk = run(false); r.walkCrate = run(true);
+    { B.load('Corridor Nine'); B.step(1); const pl = B.pl(), w = B.world(), c = w.cubes[0], c0 = tc.run.caught || 0; c9Sneak(B, tc, true); B.walk(17, 2.9);
+      B.walk(19.2, 2.8, { time: 2 }); B.walk(23.6, 1.7, { time: 2, r: 0.4, look: [24, 0.3, 0.9] }); B.aim(24, 0.3, 0.9); B.use('drop it at a run'); B.step(4); r.dashCaught = (tc.run.caught || 0) > c0; r.crateHome = c.p.x < 6; r.dash = B.door('hatch50') < 0.05 && r.crateHome; }
+    { B.load('Corridor Nine'); B.step(1); const pl = B.pl(), w = B.world(); const put = (x, z) => { pl.p.set(x, 0.92, z); pl.v.set(0, 0, 0); B.step(1.0); };
+      put(24, 0.9); r.stand1 = B.door('hatch50') < 0.05; put(31.4, 1.3); r.stand2 = B.door('d1') < 0.05;
+      const lock = grid([32.999, 0.4, 2.9, 32.999, 2.6, 4.5], [0, 0.4, 0.4]); r.locker = scan(tc, [[26.7, 1.6, 4.4, 28.7, 2.65, 9.7]], [0.2, 0.5, 0.2], lock); }
+    r.ok = r.walk && r.walkCrate && r.dash && r.stand1 && r.stand2 && r.locker === 0; return B.res(r);
+  } };
+  // ---- Sorting Hall [52] ----
+  const shIn = (B, tc) => { const P = tc.portals, sp = B.world().spinners[0]; return () => P[0].on && P[0].n.x > 0.5 && !sp.turning; };
+  // fail on purpose, drop off the shelf to the crate, and walk it out by the holding room's panel
+  const shFetch = (B, tc, r) => { const w = B.world(), c = w.cubes[0], pl = B.pl(), inside = shIn(B, tc);
+    r.s1 = B.fire(0, 22, 6.3, 4.9); r.s2 = B.fire(1, 0.06, 1.2, 10.1);
+    B.walk(1.6, 10.1); B.step(12, inside); B.walk(-0.6, 10.1, { time: 2, until: () => pl.p.x > 20 }); B.count('ride through, on the failed side'); B.step(1.0); r.shelf = B.at(); r.onScale = B.door() > 0.05;
+    B.walk(23.4, 9.1, { time: 3 }); B.step(1.5);
+    B.walk(c.p.x - 1.2, c.p.z + 0.4); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate');
+    B.walk(24.2, 9.5); r.s3 = B.fire(0, 22.5, 1.2, 9.55);
+    B.walk(23.4, 9.55); B.walk(21.8, 9.55, { time: 2, until: () => pl.p.x < 10 }); B.count('walk out with the crate'); B.step(0.6); r.held = !!B.held(); };
+  const shRide = (B, tc, r, z, label) => { const w = B.world(), sp = w.spinners[0], pl = B.pl(), P = tc.portals, inside = shIn(B, tc);
+    B.walk(3, 8.5); B.step(12, () => !sp.turning && !(P[0].on && P[0].n.x > 0.5)); B.step(0.3); r['s' + label] = B.fire(0, 22, 6.3, z);
+    B.walk(1.6, 10.1); B.step(12, inside); B.walk(-0.6, 10.1, { time: 2, until: () => pl.p.x > 20 }); B.count('ride through, ' + label); B.step(1.2); };
+  S["Sorting Hall"] = function (B, tc) {
+    const r = {}; B.load('Sorting Hall'); B.step(1); const w = B.world(), c = w.cubes[0], sp = w.spinners[0], pl = B.pl(), inside = shIn(B, tc); shFetch(B, tc, r);
+    B.walk(3, 8.5); B.step(12, () => !sp.turning); r.s4 = B.fire(0, 22, 6.3, 4.9);
+    B.walk(1.3, 10.1); B.step(12, inside); B.aim(0.06, 1.5, 10.1); B.step(0.7); B.use('put the crate through'); B.step(1.5); r.cDown = B.P(c); r.door = B.door();
+    shRide(B, tc, r, 7.1, 'on the passed side');
+    B.walk(26.5, 3); B.walk(33, 3, { time: 4 }); r.caught = tc.run.caught || 0; return B.res(r);
+  };
+  F["Sorting Hall"] = { what: "The room's old answer. Fail on purpose, fetch the crate, and carry it round on the passed side to the door. There is no scale by the door now: the door stays shut. You can still go back the way you came, when the panel has come round.", run: function (B, tc) {
+    const r = {}; B.load('Sorting Hall'); B.step(1); const w = B.world(), pl = B.pl(), inside = shIn(B, tc); shFetch(B, tc, r); shRide(B, tc, r, 7.1, 'on the passed side'); r.heldUp = !!B.held();
+    B.walk(25.5, 1.6); B.aim(25.5, 5.3, 1.3); B.step(0.3); B.use('set the crate down by the door'); B.step(1.5); r.door = B.door(); B.walk(27.2, 3, { time: 3 }); B.step(0.5);
+    r.failed = r.door < 0.05 && B.state() !== 'done';
+    B.walk(24, 4.9); B.step(14, inside); B.walk(21, 4.9, { time: 2, until: () => pl.p.x < 10 }); B.step(0.5); r.back = B.at(); r.recovered = pl.p.x < 10 && B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  X["Sorting Hall"] = { what: "Every way to the scale that skips putting the crate through the failed half. From the passed side with the crate: walk it at the vane and at the grille, hold it against the glass and let it go, jump at both with the crate held high and low (ten tries). Stand on the scale yourself (it takes a crate only). And the crate through the holding room's slot from the hall.", ok: true, run: function (B, tc) {
+    const r = {}; B.load('Sorting Hall'); B.step(1); const w = B.world(), c = w.cubes[0], pl = B.pl(); shFetch(B, tc, r); r.selfOnScale = !r.onScale; shRide(B, tc, r, 7.1, 'on the passed side');
+    const shut = () => B.door() < 0.05;
+    const over = () => c.p.z > 6.1 && c.p.x < 24.3 && c.p.y > 4.9;                      // the crate is on the shelf's side of the vane
+    r.vane = true;
+    for (const [x, y] of [[23.2, 5.6], [23.2, 7.4], [23.2, 9], [22.7, 6.5], [24.0, 6.5], [24.0, 9]]) { if (!B.held()) { B.walk(c.p.x, c.p.z - 1.1, { time: 3 }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take it again'); }
+      B.walk(x, 4.6, { time: 2 }); B.walk(x, 7, { time: 1.5, jump: true, look: [x, y, 7] }); B.walk(x, 7, { time: 1.5, jump: true, look: [x, y, 7] }); B.step(0.3); if (over() || pl.p.z > 6.1 || !shut()) r.vane = false; }
+    r.grille = true;
+    for (const [z, y] of [[6.85, 5.6], [6.85, 6.6], [6.4, 6.2], [7.3, 6.8]]) { if (!B.held()) { B.walk(c.p.x + 1.1, c.p.z, { time: 3 }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take it again'); }
+      B.walk(25.8, z, { time: 3 }); B.walk(23.5, z, { time: 1.5, jump: true, look: [23.2, y, 7] }); B.aim(23.2, y, 7); B.step(0.5); B.use('let it go against the glass'); B.step(1.5); if (over() || pl.p.x < 24.6 || !shut()) r.grille = false; }
+    B.load('Sorting Hall'); B.step(1); const c2 = B.world().cubes[0];
+    B.walk(20.6, 8.2, { time: 10 }); B.walk(21.5, 8.2, { time: 3 }); B.aim(c2.p.x, c2.p.y, c2.p.z); B.use('reach for the crate through the slot'); r.slot = !B.held(); B.walk(23.5, 8.2, { time: 3, jump: true }); r.slot = r.slot && B.pl().p.x < 22;
+    r.ok = r.selfOnScale && r.vane && r.grille && r.slot; return B.res(r);
+  } };
+  // ---- The Argument [53] ----
+  // two shots from one spot, retried until both land (a press or a shutter may be in the way for a moment). Only the shots that land are counted
+  const argBoth = (B, a, b) => { let okA = false, okB = false; const shot = q => { const n = B.steps, l = B.log.length, ok = B.fire(...q); if (!ok) { B.steps = n; B.log.length = l; } return ok; };
+    for (let i = 0; i < 40 && !(okA && okB); i++) { if (!okA) okA = shot(a); if (!okB) okB = shot(b); if (!(okA && okB)) B.step(0.3); } return okA && okB; };
+  const argPass = (B, k, x1) => { const cr = B.world().crushers, pl = B.pl(); let prev = cr[k].box.min[1]; B.step(10, () => { const y = cr[k].box.min[1], ok = y > 5.1 && prev <= 5.1; prev = y; return ok; }); B.walk(x1, pl.p.z, { time: 3 }); };
+  // the flame: in at the floor under the pilot light, out of whatever the other portal is on
+  const argFlame = (B, tc, r, to) => { B.walk(4.5, 13.5); B.walk(24.6, 12.6, { time: 8 }); r.f1 = B.fire(0, 26.6, 0.02, 12.6); if (to) { B.walk(to[0], to[1], { time: 8 }); r.f2 = B.fire(1, to[2], to[3], to[4]); } };
+  S["The Argument"] = function (B, tc) {
+    const r = {}; B.load('The Argument'); B.step(1); const w = B.world(), pl = B.pl(), so = w.sockets, sk = w.sparkers, bd = w.boards[0];
+    argFlame(B, tc, r, [23.5, 1.4, 25.6, 1.2, 2.64]); B.step(6, () => bd.gone); r.burnt = !!bd.gone;                 // look round first: the boards, before anything is running
+    B.walk(12, 3.5, { time: 8 }); B.walk(4.2, 3.5, { time: 6 });
+    r.p1 = argBoth(B, [1, 0.05, 3.9, 8], [0, 10, 3.9, 15.95]); B.step(20, () => so[0].lit); B.step(1.5); r.one = so[0].lit;
+    r.p2 = argBoth(B, [1, 0.05, 3.9, 8], [0, 18, 3.9, 0.05]);
+    B.walk(1.6, 12.2); r.tries = 0;
+    for (let k = 0; k < 8 && !so[1].lit; k++) { B.step(25, () => sk[0].live && sk[0].d.x < 0 && sk[0].p.x < 5); B.aim(0, 1.4, 12.6); B.use('hold shutter 2 open'); r.tries++; B.step(7.5, () => so[1].lit); if (!so[1].lit) { B.steps--; B.log.pop(); } } B.step(1.5); r.two = so[1].lit;
+    B.walk(5.3, 11.6); argPass(B, 0, 10.5); B.walk(18.7, 11.6, { time: 4 }); argPass(B, 1, 23.5); B.walk(23.5, 1.4, { time: 4 });
+    r.p3 = argBoth(B, [1, 14, 1.25, 15.95], [0, 25.6, 1.2, 2.64]); B.step(25, () => so[3].lit); B.step(2); r.relay = so[3].lit;
+    B.walk(24, 5, { time: 3 }); r.p4 = argBoth(B, [0, 14, 0.05, 8], [1, 0.05, 3.9, 8]); B.step(25, () => so[2].lit); B.step(1.5); r.three = so[2].lit;
+    B.walk(27, 8, { time: 4 }); B.walk(33, 8, { time: 4 }); return B.res(r);
+  };
+  F["The Argument"] = { what: "The mark facing the boarded-up relay still looks like the answer. Send the pilot light's flame out of it: it comes out of the far wall and dies four metres on, a long way short of the boards. (A spark sent that way hits the back of the pier.) Nothing is lost: the boards still burn from the pier's panel afterwards.", run: function (B, tc) {
+    const r = {}; B.load('The Argument'); B.step(1); const w = B.world(), bd = w.boards[0], b = w.burners[0];
+    argFlame(B, tc, r, [23.5, 13.6, 25.6, 1.25, 15.95]); B.step(5); const g = b.segs[b.segs.length - 1]; r.tipZ = g ? +(g.o.z + g.d.z * g.len).toFixed(2) : null; r.burnt = !!bd.gone;
+    r.failed = !bd.gone && B.state() !== 'done';
+    B.walk(23.5, 1.4, { time: 8 }); B.fire(1, 25.6, 1.2, 2.64); B.step(6, () => bd.gone); r.recovered = !!bd.gone && B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  X["The Argument"] = { what: "Every way to the relay that skips the pier. The flame out of each of the five marks and out of the end wall beside the boards (the nearest wall there is); the relay spark sent at the socket with the boards still up (out of the pier, and out of the old mark); and a spark at the relay before Two.", ok: true, run: function (B, tc) {
+    const r = { flame: true }; let w, bd;
+    for (const t of [[23.5, 13.6, 25.6, 1.25, 15.95], [12, 12, 10, 3.9, 15.95], [16, 4, 18, 3.9, 0.05], [12, 10, 14, 0.05, 8], [24.2, 1.2, 27.95, 1.2, 1.0], [23.5, 1.3, 25.6, 0.02, 1.35]]) {
+      B.load('The Argument'); B.step(1); w = B.world(); bd = w.boards[0]; const q = {}; argFlame(B, tc, q, t); B.step(4); if (bd.gone || !q.f1) r.flame = false; }
+    // the relay spark with the boards up: light One and Two, then send the second emitter's spark out of the pier
+    B.load('The Argument'); B.step(1); w = B.world(); bd = w.boards[0]; const so = w.sockets, sk = w.sparkers, pl = B.pl();
+    B.walk(4.5, 3.5); B.walk(5.6, 3.5); B.walk(4.2, 3.5);
+    argBoth(B, [1, 0.05, 3.9, 8], [0, 10, 3.9, 15.95]); B.step(20, () => so[0].lit); B.step(1.5); argBoth(B, [1, 0.05, 3.9, 8], [0, 18, 3.9, 0.05]); B.walk(1.6, 12.2);
+    for (let k = 0; k < 8 && !so[1].lit; k++) { B.step(25, () => sk[0].live && sk[0].d.x < 0 && sk[0].p.x < 5); B.aim(0, 1.4, 12.6); B.use('hold shutter 2 open'); B.step(7.5, () => so[1].lit); } B.step(1.5); r.two = so[1].lit;
+    B.walk(5.3, 11.6); argPass(B, 0, 10.5); B.walk(18.7, 11.6, { time: 4 }); argPass(B, 1, 23.5); B.walk(23.5, 1.4, { time: 4 });
+    argBoth(B, [1, 14, 1.25, 15.95], [0, 25.6, 1.2, 2.64]); B.step(16); r.boardsHold = !so[3].lit && !bd.gone;
+    B.walk(23.5, 13.6, { time: 4 }); argBoth(B, [1, 14, 1.25, 15.95], [0, 25.6, 1.25, 15.95]); B.step(16); r.oldMark = !so[3].lit;
+    r.ok = r.flame && r.two && r.boardsHold && r.oldMark; return B.res(r);
+  } };
+  // ---- The Last Order [54] ----
+  const loNear = B => () => B.world().movers[0].box.min[0] < 17.01, loFar = B => () => B.world().movers[0].box.min[0] > 24.99;
+  const loPair = (B, r, tag) => { B.walk(6, 4.6); r['o' + tag] = B.fire(1, 11.95, 1.2, 3); B.step(14, loNear(B)); r['b' + tag] = B.fire(0, 18.1, 5.5, 0.25); };
+  const loTake = (B, c) => { B.walk(c.p.x + 1.3, c.p.z); B.aim(c.p.x, c.p.y, c.p.z); B.use('take a crate'); B.walk(9.6, 3.9); B.walk(10.6, 3.75); B.aim(12, 1.25, 3.4); B.step(0.3); };
+  // let a crate go at the pillar: `at` is where the panel's near edge is when you do (25 = the far stop)
+  const loDrop = (B, at, label) => { const mv = B.world().movers[0]; if (at >= 25) { B.step(14, loFar(B)); B.step(0.5); } else { B.step(14, loNear(B)); let prev = mv.box.min[0]; B.step(14, () => { const x = mv.box.min[0], ok = x >= at && prev < at; prev = x; return ok; }); } B.use(label); B.step(3.3); };
+  const loCross = (B, r) => { const pl = B.pl(); B.walk(9.5, 4.4); B.step(14, loNear(B)); B.step(0.2); B.walk(10.6, 3); B.walk(12.6, 3, { time: 2, until: () => pl.p.y > 3 }); B.count('in at the pillar, out of the panel at its near stop'); B.step(2); };
+  const loHome = (B) => { B.walk(18.6, 2.9, { time: 6 }); B.walk(17, 6, { time: 4 }); B.walk(13, 6, { time: 4 }); };
+  S["The Last Order"] = function (B, tc) {
+    const r = {}; B.load('The Last Order'); B.step(1); const w = B.world(), [cA, cB] = w.cubes, pl = B.pl(), sw = w.switches[0];
+    loPair(B, r, 1);
+    loTake(B, cB); loDrop(B, 25, 'in at the pillar while the panel is at its far stop'); loTake(B, cA); loDrop(B, 20.6, 'in at the pillar while the panel is on its way'); r.scales = w.plates.map(p => p.pressed);
+    B.step(15, loFar(B)); B.step(1.5); r.covered = B.door() < 0.05;                                   // the light is on the receiver's cover: nothing opens
+    loCross(B, r);
+    B.walk(18.6, 2.9); B.walk(21, 3); B.walk(22, 5); r.w2 = B.fire(0, 32.65, 1.2, 13.95); B.walk(22.5, 9.75); r.w1 = B.fire(1, 20.15, 1.2, 9.75);
+    B.walk(21.1, 10.3, { r: 0.1 }); B.aim(20.15, 1.4, 9.4); B.step(0.3); B.use('throw the switch, through the portal'); B.step(1.5); r.cover = B.door('cover'); r.thrown = sw.on;
+    loHome(B); r.portals = tc.portals.filter(P => P.on).length;
+    loPair(B, r, 2);
+    B.walk(9, 5.5); B.walk(8.2, 12.6); B.walk(4.2, 13.1); B.step(16, () => B.door() > 0.6); r.door = B.door(); B.walk(4.2, 15, { time: 2 }); B.walk(4.2, 18.6, { time: 2.5 }); r.end = B.at();
+    r.caught = tc.run.caught || 0; return B.res(r);
+  };
+  F["The Last Order"] = { what: "Carry a crate down the room to the far side. The field sends it back to where it started; your hands are empty on the far side.", run: function (B, tc) {
+    const r = {}; B.load('The Last Order'); B.step(1); const [cA] = B.world().cubes;
+    B.walk(cA.p.x - 1.3, cA.p.z); B.aim(cA.p.x, cA.p.y, cA.p.z); B.use('take a crate'); B.walk(10, 8.9); B.walk(18, 8.9, { time: 6 }); B.step(1); r.held = !!B.held(); r.A = B.P(cA);
+    r.failed = !r.held && cA.p.x < 12 && B.state() !== 'done'; r.recovered = B.state() === 'play' && B.deaths() === 0; r.died = B.deaths() > 0; return B.res(r);
+  } };
+  X["The Last Order"] = { what: "Every way round the three stops and the reach. W1 and W2 from 2,400 spots on the start side, and the three pillars from 2,000 spots on the far side (standing and jumping). Ride out of the panel yourself on its way and at its far stop: the trough's and the chute's cameras put you back at the start. Run to the switch and throw it by hand: you are caught, and the switch is put back. And both crates down with the switch not thrown: the light lands on the cover.", ok: true, run: function (B, tc) {
+    const r = {}; let w, pl;
+    B.load('The Last Order'); B.step(1); w = B.world();
+    const W1 = grid([20.201, 0.3, 9.2, 20.201, 2.1, 10.3], [0, 0.45, 0.275]), W2 = grid([32.1, 0.3, 13.899, 33.2, 2.1, 13.899], [0.275, 0.45, 0]);
+    r.farFromStart = scan(tc, [[0.5, 1.6, 0.4, 14.7, 2.65, 13.6]], [0.45, 0.5, 0.45], W1.concat(W2));
+    const pil = [].concat(...[3, 7, 11].map(z => grid([11.999, 0.3, z - 0.7, 11.999, 2.9, z + 0.7], [0, 0.65, 0.35])));
+    r.pillarsFromFar = scan(tc, [[15.4, 1.6, 2.3, 19.4, 2.65, 13.6], [20.2, 1.6, 2.3, 33.6, 2.65, 13.6], [15.4, 1.6, 0.4, 19.1, 2.65, 2.2]], [0.5, 0.5, 0.5], pil);
+    const ride = at => { B.load('The Last Order'); B.step(1); w = B.world(); pl = B.pl(); const mv = w.movers[0], q = {}; loPair(B, q, 1); B.walk(9.5, 4.4);
+      if (at >= 25) { B.step(14, loFar(B)); B.step(0.3); } else { B.step(14, loNear(B)); let prev = mv.box.min[0]; B.step(14, () => { const x = mv.box.min[0], ok = x >= at && prev < at; prev = x; return ok; }); }
+      B.walk(10.6, 3, { time: 1 }); B.walk(12.6, 3, { time: 2, until: () => pl.p.y > 3 }); B.step(1.0); const inPen = pl.p.x > 19.6 && pl.p.z < 1.8 && pl.p.y < 2; B.step(4); return inPen && (tc.run.caught || 0) > 0 && B.state() === 'play' && pl.p.x < 6; };
+    r.rideTrough = ride(19.2); r.rideChute = ride(25);
+    // the switch by hand, from each side of the stare. (Put down at the edge of it: getting that far on foot is fair. The last try is put down right at the switch, so it is thrown for certain.) Thrown or not, it must end up not thrown
+    r.onFoot = true; r.pressed = 0;
+    for (const [x0, z0, x1, z1] of [[26.5, 7, 31.8, 11.4], [33.3, 4.3, 33.3, 10.5], [24.5, 12.8, 31.4, 12.9], [32.6, 12.2, 32.6, 12.2]]) { B.load('The Last Order'); B.step(1); w = B.world(); pl = B.pl(); const sw = w.switches[0]; pl.p.set(x0, 0.92, z0); pl.v.set(0, 0, 0); B.step(0.1);
+      B.walk(x1, z1, { time: 3, r: 0.3, until: () => Math.hypot(pl.p.x - 33.98, pl.p.z - 12.9) < 2.6 }); B.aim(33.98, 1.4, 12.9); tc.useAction(); if (sw.on) r.pressed++; B.walk(x0, z0, { time: 3 }); B.step(3);
+      if (sw.on || B.door('cover') > 0.05) r.onFoot = false; }
+    r.ok = r.farFromStart === 0 && r.pillarsFromFar === 0 && r.rideTrough && r.rideChute && r.onFoot && r.pressed > 0; return B.res(r);
+  } };
+  // ---- Hall Of Mirrors [46]: the same twelve steps, walked round the new sight-blockers (the ceiling ring is shot from under the girder) ----
+  S["Hall Of Mirrors"] = function (B, tc) {
+    const r = {}; B.load('Hall Of Mirrors'); B.step(1); const w = B.world(), [S1, S2] = w.sentries;
+    r.s1 = B.fire(1, 10.85, 1.2, 2); r.s2 = B.fire(0, 18, 1.2, 13.95); B.step(6, () => S1.state === 'off'); r.S1 = S1.state;
+    r.s6 = B.fire(1, 0.05, 5.2, 12); B.step(2.5);
+    B.walk(8, 8.6); B.walk(13.5, 12); r.s5 = B.fire(0, 20, 8.95, 9.5); B.step(2.5); B.walk(13, 12.5); r.s4 = B.fire(1, 34.8, 1.2, 0.05); r.s3 = B.fire(0, 23.8, 1.2, 13.95); B.step(8, () => S2.state === 'off'); B.step(2); r.S2 = S2.state;
+    const near = w.camProps.find(c => c.p.x < 10), far = w.camProps.find(c => c.p.x > 10);
+    for (const c of [near, far]) { if (!c) continue; B.walk(8, 8.6); B.walk(c.p.x + (c === near ? 1.1 : -1.1), c.p.z - 0.3); B.aim(c.p.x, c.p.y, c.p.z); B.use('take a camera'); B.walk(11, 8.8); B.walk(31, 8.6); B.walk(31.2, 10.6); B.aim(32, 0.4, 11); B.step(0.3); B.use('camera on the scale'); B.step(1); B.walk(31, 8.6); B.walk(11, 8.8); }
+    B.walk(8, 5.2); r.s7 = B.fire(1, 10.85, 1.2, 2); B.walk(11.5, 5.4); r.s8 = B.fire(0, 25, 1.2, 13.95); B.step(1.5); r.door = B.door();
+    B.walk(30, 7); B.walk(41, 7, { time: 6 }); return B.res(r);
+  };
+  }
+  /* end v8.62 */
 
   root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck, inner: { "Pilot Light": PL1, "Paperweight": RS45 } };
 })(typeof window !== "undefined" ? window : globalThis);

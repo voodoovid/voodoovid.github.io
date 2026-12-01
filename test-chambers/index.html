@@ -586,7 +586,8 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
             <li>A camera that falls in a sump comes back in the <b>Returns</b> tray. A camera <b>wired in</b> on a cable only comes down once both portals are open, and it stays on its cable.</li>
             <li>A <b>scale</b> may want one kind of weight only: amber for a crate, pale for a sentry, blue for cameras. A scale can be on a ceiling, for whatever falls up. A burned-out sentry you set down stands up, and stops a beam.</li>
             <li>Some <b>gravity rigs</b> take whatever you are carrying the moment you cross into them while they are turned over. Some floor grates hold a crate you set down, and give way under one that has fallen a long way.</li>
-            <li><b>Off the test track</b>, cameras sweep a cone of light. Stay in one too long and SaDos puts you back at the start of the section.</li>
+            <li><b>Off the test track</b>, cameras sweep a cone of light. Stay in one too long and SaDos puts you back at the start of the section. A camera sees past anything you carry. In some rooms what you moved or switched on is put back with you.</li>
+            <li><b>Your arm goes through a portal.</b> Look through one and GRAB takes a crate that is just beyond it, sets one down there, or throws a wall switch. Step back from the portal and what you hold comes with you.</li>
             <li><b>Light beams</b> burn. A cube on the floor blocks one. Portals carry one from place to place, and a glowing <b>receiver</b> that is lit opens its door.</li>
             <li><b>Reset fields</b> close every portal as you pass. Place new ones on the other side.</li>
             </ul></div>
@@ -712,7 +713,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.61";
+const VERSION = "v8.62";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -1248,7 +1249,7 @@ const LINT_SET = {
       ["box", x - 0.6, y + 0.145, 0.17, 0.36, 0.24, 0.26, 0x9a7b52, 0.12], ["cyl", x - 0.18, y + 0.075, 0.2, 0.045, 0.1, 0, 0xd8d4c8], ["box", x + 0.22, y + 0.04, 0.16, 0.3, 0.03, 0.22, 0x51575e, -0.3],
       ["cyl", x + 0.62, y + 0.045, 0.2, 0.02, 0.5, 0, 0x7a2a30, 0, Math.PI / 2]];                                                  // a box, a mug, a clipboard, a rolled umbrella. No sock
   },
-  "Out Of Order": h => h.signs.push(hint("BE RIGHT BACK", [23.999, 6.0, -2.87], [-1, 0, 0], 1.25, 0.34))
+  "Out Of Order": h => h.signs.push(hint("BE RIGHT BACK", [23.999, 6.72, -4.05], [-1, 0, 0], 1.25, 0.34))
 };
 const HUSK = { parts: null };
 function huskParts() {                           // v8.17: a dead sentry, as [geometry, material key, matrix] (feet at the origin, low detail: there are dozens)
@@ -1292,7 +1293,7 @@ const LINT_DRESS = {
   "Prism": [{ note: "Are you more of a sock?", at: [[12.6, 1.5, 0], [0, 0, 1]] }, { t: "tl", at: [[14.3, 1.05, 0], [0, 0, 1]] }],
   "Lift Off": [{ t: "tl", at: [[8.6, 1.15, 0], [0, 0, 1]] }],
   "Hall Of Mirrors": [{ note: "Where's Lint?", small: true, at: [[6, 1.25, 11.4], [-1, 0, 0]] }, { t: "tl", at: [[2.6, 1.1, 0], [0, 0, 1]] }],      // the last time it is written small
-  "Out Of Order": [{ note: "Will they be right back?", at: [[24, 5.45, -2.87], [-1, 0, 0]] }, { t: "bumper", scale: 0.7, at: [[19.604, 5.1, -5.72], [-1, 0, 0]] }],   // by the office door; on the side of the television
+  "Out Of Order": [{ note: "Will they be right back?", at: [[22.55, 5.5, -5.68], [0, 0, 1]] }, { t: "bumper", scale: 0.7, at: [[19.604, 5.1, -5.72], [-1, 0, 0]] }],   // by the office door; on the side of the television
   "Sorting Hall": [{ t: "tl", at: [[8.4, 1.1, 0], [0, 0, 1]] }],
   "The Way Out": [{ note: "Where's Lint?", big: true, under: true, at: [[16, 1.7, 6.75], [-1, 0, 0]] }]                 // once more, large, on the dark end wall beside the door out
 };
@@ -2578,19 +2579,34 @@ function level32() {
   h.lamps.push(lamp(20.75, 6.7, -4.5, .7, 6, ...WARM), lamp(20.75, 8.6, 3, .4, 9)); h.fixtures.push([20.75, 7, -4.5]);
   // v7.0: the office is cut in two. The way out is past a partition with a slot in it, so the last stretch is by portal: one on the panel you can
   // see through the slot, one on the panel by the desk. The window only opens onto the near half
-  h.boxes.push(bx(21.6, 4, -7, 21.9, 7, -3.0, "dark"), bx(21.6, 4, -1.8, 21.9, 7, -1.2, "dark"), bx(21.6, 4, -3.0, 21.9, 5.3, -1.8, "dark"), bx(21.6, 6.15, -3.0, 21.9, 7, -1.8, "dark"), bx(21.6, 4.6, -1.2, 23.5, 6.5, 0, "dark"));
-  whiteOn(h, bx(21.95, 4.05, -1.3, 23.45, 6.35, -1.2)); whiteOn(h, bx(17.5, 4.05, -4.9, 17.6, 6.35, -3.4));
-  h.lamps.push(lamp(22.9, 6.6, -4.6, .5, 4, ...WARM));
+  // v8.62 (Batch 6): "It breaks what it misses. Twice." The far half is cut in two, front and back. The partition's slot opens onto a front strip
+  // (x 21.9 to 25.6, z -2.8 to -1.2) whose panel F is on its east end wall: straight ahead through the slot, and out of sight of the gallery. The
+  // back cell (the way out, and panel G on the partition's back) is behind a wall with a glass hatch high in it: too high to climb to, and it stops
+  // a portal shot until it is broken. It breaks the way the window did: the far half has a window of its own, barred
+  // (a look and a bullet go through, you do not), and the hatch is straight behind it. So the hatch can only be broken from outside, and G can only
+  // be shot from inside the strip, from its east end. The hatch is to the EAST of the shutter's gap (the sentry is to the west, so its misses drift
+  // east): from the gallery the gap and the hatch never line up with the partition's back.
+  h.boxes.push(bx(21.6, 4, -7, 21.9, 7, -2.5, "dark"), bx(21.6, 4, -1.5, 21.9, 7, -1.2, "dark"), bx(21.6, 4, -2.5, 21.9, 5.3, -1.5, "dark"), bx(21.6, 6.15, -2.5, 21.9, 7, -1.5, "dark"),
+    bx(21.6, 4.6, -1.2, 22.2, 6.5, 0, "dark"), bx(22.6, 4.6, -0.14, 22.66, 6.5, -0.08, "dark"), bx(23.04, 4.6, -0.14, 23.1, 6.5, -0.08, "dark"));      // the far window: a post, and two bars (a look and a bullet go through; you do not)
+  h.boxes.push(bx(21.9, 4, -3.1, 22.9, 7, -2.8, "dark"), bx(22.9, 4, -3.1, 24, 5.6, -2.8, "dark"), bx(22.9, 6.95, -3.1, 24, 7, -2.8, "dark"), bx(23.95, 5.6, -3.1, 24, 6.95, -2.8, "dark"));      // the wall between strip and cell, with the hatch (sill 1.4 m up)
+  { const pre = new Set(h.boxes); carveBoxes(h.boxes, { min: [24, 4, -2.8], max: [25.6, 7, -1.2] }); for (const b of h.boxes) if (!pre.has(b)) darken(b); }      // the strip runs on east, into the wall
+  h.boxes.push(bx(25, 3, -3.2, 26, 4, -2, "dark"), bx(25, 7, -3.2, 26, 8, -2, "dark"), bx(25, 4, -3.2, 26, 7, -2.8, "dark"), bx(25.6, 4, -2.8, 26, 7, -2, "dark"));
+  h.air.push([24, 4, -2.8, 25.6, 7, -1.2]);
+  whiteOn(h, bx(25.5, 4.05, -2.75, 25.6, 6.35, -1.25)); whiteOn(h, bx(17.5, 4.05, -4.9, 17.6, 6.35, -3.4));                     // F, and the panel by the desk
+  whiteOn(h, bx(21.9, 4.05, -5.6, 22.2, 6.9, -4.1));                                                                            // G, on the partition's back (0.3 m thick, so the partition behind it opens when you walk in)
+  whiteOn(h, bx(17.5, 4.05, -6.9, 17.6, 6.35, -5.4)); whiteOn(h, bx(21.3, 4.05, -6.95, 21.6, 6.35, -5.45));                         // two spares in the near half: neither leads anywhere new
+  h.boxes.push(bx(21.9, 4, -6.1, 23.2, 6.6, -5.68, "dark"));                                                                    // a tall cabinet, 0.9 m off the back wall: the hidden room's slot shows only from the gap behind it
+  h.lamps.push(lamp(22.9, 6.6, -4.6, .5, 4, ...WARM), lamp(24.3, 6.7, -2, .35, 3, ...WARM));
   // v7.2: the office TV, left on, playing Hold Music (HoldShow). It sits on the desk, off the route; its box is dark and solid
   h.boxes.push(bx(19.62, 4.78, -6.33, 20.78, 5.58, -5.47, "dark"));          // v8.6: a bigger set (1.45x), still at the desk's right end
   h.tv = { pos: [20.2, 4.78, -5.45], yaw: 0, scale: 1.45, zone: [17.5, 3.9, -7, 21.6, 7.5, -0.6] };
-  h.glass = [{ min: [18, 4.6, -1.2], max: [21.6, 6.5, -0.08], hp: 6 }];       // the pane you see is its front face; the block behind it is what stops you
-  h.offices.push({ pos: [19.8, 5.55, -0.08], n: [0, 0, 1], w: 3.6, h: 1.9, glass: 0 });
-  h.boxes.push(bx(15, 0, 0, 25.5, 4, 2.4, "dark"));                                   // the gallery under the window
+  h.glass = [{ min: [18, 4.6, -1.2], max: [21.6, 6.5, -0.08], hp: 6 }, { min: [22.9, 5.6, -3.1], max: [23.95, 6.95, -2.8], hp: 1 }];       // the pane you see is its front face; the block behind it is what stops you. v8.62: and the hatch
+  h.offices.push({ pos: [19.8, 5.55, -0.08], n: [0, 0, 1], w: 3.6, h: 1.9, glass: 0 }, { pos: [23.425, 6.275, -2.8], n: [0, 0, 1], w: 1.05, h: 1.35, glass: 1 });
+  h.boxes.push(bx(15, 0, 0, 21.9, 4, 2.4, "dark"), bx(21.9, 0, 0, 25.5, 4, 1.15, "dark"));      // the gallery under the window (v8.62: narrower under the barred one, so more of what the sentry misses gets in over its edge)
   h.boxes.push(skin(17.5, 7, 0, 24, H, 0.02), skin(24, 0, 0, L, H, 0.1), skin(0, H - 0.1, 0, L, H, W));   // the wall by the window is white only at the gallery's near end
   h.sentries = [{ pos: [19.8, 0, 9.5], yaw: 0, range: 11, cone: 60, acc: 0.3 }];
   h.doors = [exitDoor(L, 6, "dx", 9)];                                                // the official exit never opens
-  h.exit = { min: [23, 4, -5.6], max: [24, 6.4, -3.6] }; h.exitLight = { x: 23.97, y0: 4.3, y1: 6.5, z0: -5.5, z1: -3.7 };
+  h.exit = { min: [23.5, 4, -4.8], max: [24, 6.4, -3.3] }; h.exitLight = { x: 23.97, y0: 4.3, y1: 6.5, z0: -4.85, z1: -3.25 };      // v8.62: the way out moved 0.7 m along the wall and drawn in to the door, so the way round the cabinet's end does not count as leaving
   h.signs.push({ kind: "chamber", a: "TEST CHAMBER 32", b: "OUT OF ORDER", pos: [4.6, 4.3, 0.001], n: [0, 0, 1], w: 4.4, h: 1.15 }, hint("EXIT OUT OF ORDER. PLEASE WAIT.", [L - 0.02, 2.0, 6], [-1, 0, 0], 2.7, 0.8),
     scrawl("IF YOU CAN READ THIS,", "SHE CAN'T SEE YOU.  - O.", [19.6, 5.9, -6.98], [0, 0, 1], 3.4, 1));
   return Object.assign(h, { badge: [18.9, 5.5, -5.9], num: 32, name: "Out Of Order", track: 1, silent: true, nohint: true, say: {
@@ -2600,28 +2616,45 @@ function level32() {
 }
 // behind the scenes: service corridors, no test, no sentries. The cameras here are SaDos's only eyes
 function level33() {
-  const L = 36, W = 10, H = 5, h = hall({ L, W, H, zc: 5 });
+  // v8.62 (Batch 6 rework): "Where you cannot go, your hands can." The serving hatch in the second wall has a shutter now, down when you arrive, and
+  // a scale holds it up for as long as a crate stands on it. The scale is by the near wall in the middle section, in the fixed camera's stare (which
+  // is wider: nothing on foot gets to the scale or past it). One low panel, P4, is on the wall right behind the scale. So the crate from the start
+  // comes with you on the first hop, and from the corner the camera cannot turn to you put it on the scale with your arms: through the corner
+  // panel and out of P4. The hatch opens, the locker shows through it, and you go through. From the far side P4 shows through the hatch, so the
+  // locker's portal becomes an arm-hole and the crate comes back (the hatch shuts behind it, and no longer matters). The way out is in the far
+  // section's side wall, out of sight from the way in, and wants the crate on a scale of its own. The old far door is sealed.
+  // Caught by a camera, the crate goes home with you (`caughtHome`), so nothing is gained by being seen.
+  // No trap: every dead end can be left by walking into the stare. The far section has ONE white surface, the locker (a second would be a way to
+  // strand yourself there with the hatch shut).
+  const L = 36, W = 10, H = 5, h = hall({ L, W, H, zc: 5, exit: { wall: "z0", at: 33.4 } });
   for (const b of h.boxes) darken(b);
   for (const l of h.lamps) { l.i *= 0.5; l.g = .82; l.b = .62; }
-  partition(h.boxes, 18, 1, W, H, 2.5, 7.5); partition(h.boxes, 29, 1, W, H, 3.5, 6.5);
-  for (const b of h.boxes.slice(-6)) darken(b);
-  h.boxes.push(bx(17.9, 0, 0.3, 18, 3.2, 2.4));                              // one clean panel on this side of the first wall
+  { const n0 = h.boxes.length; partition(h.boxes, 18, 1, W, H, 2.5, 7.5); partition(h.boxes, 29, 1, W, H, 4.5, 7.5); for (const b of h.boxes.slice(n0)) darken(b); }
+  h.boxes.push(bx(17.9, 0, 0.3, 18, 3.2, 2.4));                              // one clean panel on this side of the first wall,
+  h.boxes.push(bx(17.9, 0, 7.7, 18, 3.2, 9.2));                              // and a second at its other end (v8.62: a choice; both do the same job)
   h.boxes.push(bx(28.9, 0, 7.9, 29, 3.2, 9.4));                              // v7.0: one on this side of the second wall, in the corner the fixed camera cannot turn to,
-  h.boxes.push(bx(33, 0, 0.4, 33.6, 3.2, 2.4));                              // and a white locker at the far end, off to one side: it only shows through the second opening, from that corner
-  h.boxes.push(bx(29, 0, 3.5, 30, 1.3, 6.5, "dark"), bx(29, 2.15, 3.5, 30, H, 6.5, "dark"));   // the second wall's doorway is a serving hatch now: you can see and shoot through it, not climb through it
-  h.boxes.push(bx(14.2, 0, 0, 15.2, 3.4, 3.4, "dark"), bx(11.8, 0, 7.6, 13.2, H, 8.6, "dark"), bx(5.5, 0, 0, 6.5, 2.2, 3, "dark"), bx(22, 0, 7.4, 24.5, 1.4, 9.6, "dark"));   // plant, a pillar, crates
+  h.boxes.push(bx(26.5, 0, 9.9, 28, 3.2, 10));                               // a spare beside it in the same corner (v8.62: it leads nowhere the corner panel does not),
+  h.boxes.push(bx(33, 0, 2.7, 33.6, 3.2, 4.7));                              // and a white locker at the far end, off to one side: it only shows through the hatch, from that corner
+  h.boxes.push(bx(23.25, 0.05, 0, 24.75, 2.35, 0.1));                        // v8.62: P4, low on the near wall, right behind the scale
+  h.boxes.push(bx(29, 0, 4.5, 30, 1.3, 7.5, "dark"), bx(29, 2.15, 4.5, 30, H, 7.5, "dark"));   // the second wall's doorway is a serving hatch: you can see and shoot through it (when its shutter is up), not climb through it
+  h.boxes.push(bx(14.2, 0, 0, 15.2, 3.4, 3.4, "dark"), bx(11.8, 0, 7.6, 13.2, H, 8.6, "dark"), bx(5.5, 0, 0, 6.5, 2.2, 3, "dark"), bx(26.2, 0, 7.9, 26.5, H, W, "dark"));   // plant, a pillar, crates; v8.62: a rack screens the corner, so the only way into it on foot is round its end, under the camera
   h.cams = [
     { pos: [12.5, 3.8, 0.02], n: [0, 0, 1], watch: { aim: [12.5, 0, 6], sweep: 0.9, period: 7, range: 11, cone: 20 } },
-    { pos: [28.98, 3.9, 5], n: [-1, 0, 0], watch: { aim: [23, 0, 5], sweep: 0, range: 12, cone: 30 } }
+    { pos: [28.98, 3.9, 5], n: [-1, 0, 0], watch: { aim: [23.5, 0, 3.4], sweep: 0, range: 12, cone: 55 } }
   ];
-  h.back = true;
+  h.cubes = [[3.2, 0.35, 8]];
+  h.plates = [{ pos: [24, 0, 0.9], door: "hatch50", only: "cube" }, { pos: [31.4, 0, 1.3], door: "d1", only: "cube" }];
+  h.doors = [{ id: "hatch50", min: [29.35, 1.3, 4.5], max: [29.65, 2.15, 7.5], rise: 0.88, need: 1 }, sideDoor(h, "d1", 1)];
+  h.back = true; h.caughtHome = true; h.par = [200, 6];
+  h.evs = [{ min: [26.5, 0, 7.6], max: [29, 5, 10], ev: "servery", when: w => !w.plates[0].pressed, line: "The servery is closed. It has been closed since the last lunch. Nobody came back for the trays." }];
   h.trig = [{ min: [30, 0, 0], max: [36, 5, 10], line: "Movement in corridor nine. No. A pipe. It was a pipe. I am almost sure it was a pipe." }];
   h.signs = h.signs.filter(sg => sg.kind !== "exit");
   h.signs.push(hint("SERVICE CORRIDOR 9 - STAFF ONLY", [4.5, 3.1, 0.001], [0, 0, 1], 4.2, 0.8), scrawl("WHERE THE LIGHT IS NOT,", "YOU CAN BE.  - O.", [4, 1.3, W - 0.001], [0, 0, -1], 3.2, 0.95),
+    hint("SERVERY - CLOSED", [28.999, 2.7, 6], [-1, 0, 0], 2.2, 0.42),
     scrawl("HER LAST ORDER: 'KEEP THEM BUSY", "UNTIL WE GET BACK.'  - O.", [L - 0.001, 3.9, 5], [-1, 0, 0], 3.6, 0.95));
   return Object.assign(h, { badge: [23.2, 2.2, 8.5], num: 33, name: "Corridor Nine", track: 2, say: {
-    intro: ["I know you are in the service corridors. I have cameras in the service corridors. They are older than the sentries, but they are mine.", "When one of them finds you, I will bring you back. For your safety. Everything here is for your safety."],
-    hint: ["One of my cameras sweeps. The other has not blinked since it was installed. Neither of them can see through a pot plant."], hint2: ["There are three clean panels down here, and the third cannot be seen until you have used the second. I would rather you had not noticed any of them."],
+    intro: ["I know you are in the service corridors. I have cameras in the service corridors. They are older than the sentries, but they are mine.", "When one of them finds you, I will bring you back, and anything you have moved with you. For your safety. Everything here is for your safety."],
+    hint: ["One of my cameras sweeps. The other has not blinked since it was installed. Neither has ever been interested in a crate."], hint2: ["That scale is in plain view. You are not allowed in plain view. Nobody said anything about your hands."],
     done: ["I have lost you again. Please stop doing that. It is a very long time since I lost anybody."] } });
 }
 // v8.48 Pilot Light (Batch L step L-2; plan: the Project doc batchL-plan.md, section 6; a new room, Chamber 21 Room 2, between Out Of Order and Corridor Nine).
@@ -2782,55 +2815,91 @@ function level34() {
   for (const l of h.lamps) { l.i *= 0.6; l.g = .85; l.b = .68; }
   B.push(bx(22, 0, 0, 28, 5, 6.15, "dark"), bx(22, 0, 10.3, 28, 5, W, "dark"), bx(26.4, 0, 6.15, 28, 5, 10.3, "dark"),                     // the ledge, built round the holding room
     bx(22, 0, 6.15, 22.24, 1.3, 10.3, "dark"), bx(22, 2.15, 6.15, 22.24, 5, 10.3, "dark"), bx(22, 1.3, 6.15, 22.24, 2.15, 7.6, "dark"), bx(22, 1.3, 8.8, 22.24, 2.15, 10.3, "dark"),   // its front wall, with a slot to look through
-    bx(24.3, 3.2, 6.15, 26.4, 5, 10.3, "dark"), bx(22.24, 3.2, 8.1, 24.3, 5, 10.3, "dark"),                                               // its ceiling, open under the chute
+    bx(24.3, 3.2, 6.15, 26.4, 5, 10.3, "dark"), bx(22.24, 3.2, 8.1, 24.3, 5, 8.45, "dark"), bx(22.24, 3.2, 9.8, 24.3, 5, 10.3, "dark"), bx(22.24, 3.2, 8.45, 22.5, 5, 9.8, "dark"), bx(24.2, 3.2, 8.45, 24.3, 5, 9.8, "dark"),      // its ceiling. v8.62: the way down is a hole off to one side (x 22.5 to 24.2, z 8.45 to 9.8),
+    bx(22.24, 4.7, 6.15, 24.3, 5, 8.1, "dark"),                                                                                          // and what you come out onto behind the failed half is a shelf, with the door's scale on it
     bx(22.24, -0.3, 6.15, 26.4, 0, 10.3, "dark"));
   B.push(bx(22, 5, 0, 22.24, H, 3.9, "dark"), bx(22, 5, 8.1, 22.24, H, W, "dark"), bx(22, 7.55, 3.9, 22.24, H, 8.1, "dark"), bx(22, 5, 3.9, 22.24, 5.05, 8.1, "dark"));   // the screen along the front of the ledge
-  B.push(bx(24.3, 5, 5.9, 24.6, H, 8.4, "dark"), bx(22.24, 5, 8.1, 24.6, H, 8.4, "dark"));                                                // the chute's walls, up on the ledge
+  // v8.62 (Batch 6 choice pass): "The crate fails too, from higher up." The door's scale is no longer by the door. It is on the shelf at the top of
+  // the chute, behind the failed half, and takes a crate only. A grille in the shelf's east wall shows the door from the shelf and the shelf from
+  // the door. So the crate, once fetched, is not carried to the passed side (there is no scale there): it is put through the failed half from the
+  // start, lands on the shelf, and only then do you go round on the passed side. The vane and these walls close the shelf off from the passed side.
+  B.push(bx(24.3, 5, 5.9, 24.6, 5.5, 10.2, "dark"), bx(24.3, 7, 5.9, 24.6, H, 10.2, "dark"), bx(24.3, 5.5, 5.9, 24.6, 7, 6.25, "dark"), bx(24.3, 5.5, 7.45, 24.6, 7, 10.2, "dark"),      // the shelf's east wall, with the grille's opening (z 6.25 to 7.45)
+    bx(22.24, 5, 9.9, 24.3, H, 10.2, "dark"), bx(22.24, 7.55, 5.85, 24.3, H, 6.15, "dark"));                                              // its north wall, past the hole; and a header over the vane (a crate carried at the top of a jump went over it)
+  h.panes = h.panes || []; pane(h, [24.3, 5.5, 6.25, 24.6, 7, 7.45]);                                                                              // glazed: a carried crate went between bars (the builder tried them)
   h.spinners = [{ min: [22, 5.05, 3.9], max: [22.24, 7.55, 8.1], dwell: 4, turn: 1, fin: 2.05 }];
   B.push(bx(0, 0, 8.6, 0.12, 3.2, 11.6));                                                                                                 // one clean panel down here,
+  B.push(bx(0, 0, 0.4, 0.12, 3.2, 3.4), bx(8.6, 0, W - 0.12, 10.1, 3.2, W));                                                              // v8.62: and two spares in the hall (neither is any nearer the screen),
   B.push(bx(22.24, 0.05, 8.85, 22.54, 2.35, 10.25));                                                                                      // and one in the holding room, on the wall you cannot see from outside
-  h.air.push([22.24, 0, 6.15, 26.4, 3.2, 10.3], [22.24, 3.2, 6.15, 24.3, 5, 8.1]);
-  h.cubes = [[25.4, 0.35, 7.2]]; h.plates = [{ pos: [25.5, 5, 1.3], door: "d1" }]; h.doors = [exitDoor(L, 3, "d1", 1, 5)];
+  h.air.push([22.24, 0, 6.15, 26.4, 3.2, 10.3], [22.24, 3.2, 6.15, 24.3, 4.7, 8.1], [22.5, 3.2, 8.45, 24.2, 5, 9.8]);
+  h.cubes = [[25.6, 0.35, 9.4]]; h.plates = [{ pos: [23.25, 5, 7.1], door: "d1", only: "cube" }];
+  B.push(bx(23.8, 0, 7.0, 26.4, 3.2, 7.25, "dark"));                                                                                      // v8.62: a rack of pigeonholes with a closed back, floor to ceiling, 0.85 m off the side wall: the hidden room's slot shows only from the gap behind it (in at its west end)
+  h.doors = [exitDoor(L, 3, "d1", 1, 5)];
   h.cams = [{ pos: [14, 6.5, 0.02], n: [0, 0, 1], watch: { aim: [14, 0, 5], sweep: 0.8, period: 8, range: 12, cone: 18 } }];
-  h.lamps.push(lamp(25, H - .4, 3, .45, 8, 1, .85, .65), lamp(24.6, 2.8, 8.6, .5, 4.5, 1, .55, .4));
+  h.lamps.push(lamp(25, H - .4, 3, .45, 8, 1, .85, .65), lamp(24.6, 2.8, 8.6, .5, 4.5, 1, .55, .4), lamp(23.3, 8.2, 7.8, .4, 4.5, 1, .8, .6));
   h.back = true; h.par = [240, 4];
+  h.evs = [{ min: [22.24, 4.9, 6.15], max: [24.3, 7.6, 8.1], ev: "shelf", line: "That is the door's scale. I had it moved up there. Nobody who passed ever had any luggage, so it has never weighed anything." }];
   h.trig = [{ min: [22.24, 0, 6.15], max: [26.4, 3, 10.3], line: "That is the holding room. Failed subjects waited there for collection. Collection was every second Thursday. I have lost track of Thursdays." }];
   h.signs = h.signs.filter(sg => sg.kind !== "exit");
   h.signs.push(hint("SORTING HALL", [5, 4.4, 0.001], [0, 0, 1], 3.2, 0.8), scrawl("I FAILED ON PURPOSE.", "IT IS WHERE SHE KEEPS THINGS.  - O.", [24.4, 2.0, 10.299], [0, 0, -1], 3, 0.95));
   return Object.assign(h, { num: 34, name: "Sorting Hall", track: 0, say: {
     intro: ["You are in the sorting hall. Subjects were sorted here. Passed to the left, failed to the right. Nobody ever went left.", "The door is up behind that screen. You cannot get up there. I am not saying that to challenge you. Please do not treat it as a challenge."],
     hint: ["The panel in the screen turns round every few seconds, and whatever is on it goes round with it. I am told left and right change places on the way. Nobody ever stayed to check."],
-    hint2: ["Failing is not a waste. What the door wants is kept where the failures were. After that, to come out on the left, start on the right."],
+    hint2: ["Failing is not a waste. What the door wants is kept where the failures were. It is weighed there, too."],
     done: ["You went left. Nobody has ever gone left. I do not have a line recorded for left."] } });
 }
 function level35() {
-  const L = 34, W = 14, H = 9, h = hall({ L, W, H, zc: 7 });
+  // v8.62 (Batch 6 rework): "Three stops, and the light goes in last."
+  //   The sliding panel has three stops' worth of floor under it. Near end: where you land. Middle: a walled trough with the second scale in it
+  //   (crate only, open only at the top, a camera looking down it as the chute has). Far end: the chute, as before. Whatever goes in at the pillar
+  //   comes out wherever the panel happens to be at the time, so the second crate is let go at the pillar while the panel is on its way.
+  //   The receiver has a cover, shut until the STAND-DOWN switch is thrown. The switch is on her end wall, in the door camera's stare, and nothing
+  //   that goes there on foot comes back with the switch still thrown (caught, and it is put back: `caughtOff`). One panel, W2, is on the far wall
+  //   by that corner; one, W1, is on the back of a screen in the corner the camera cannot see. You throw the switch with your arm, through W1.
+  //   The way out is beside the start (the old far door is sealed; her core stays where it was). The light can only be sent from the start side,
+  //   so you come back through the field, your portals go, and the light goes in last: pillar, panel, and the door beside you opens while the
+  //   panel is at its far stop.
+  //   Nothing white on the far side shows from the start side, and nothing on the start side from the far side, except the sliding panel.
+  const L = 34, W = 14, H = 9, h = hall({ L, W, H, zc: 7, exit: { wall: "zW", at: 4.2 } });
   for (const b of h.boxes) darken(b);
   for (const l of h.lamps) { l.i *= 0.6; l.g = .82; l.b = .6; }
   h.boxes.push(bx(12, 0, 2, 12.6, 3.2, 4), skin(12.6, 0, 2, 12.63, 3.2, 4));       // the pillar the beam lands on: white on the beam's side only
-  h.fields = [{ min: [14.85, 0, 0], max: [15.15, H, W] }];                         // v7.0: a field across the room, and no other white. Portals do not survive the walk, and neither does the cube,
-                                                                                   // so both of you go the way the light goes: in at the pillar, out of the sliding panel, which is past the field
-  h.boxes.push(bx(20, 0, 5.5, 21, 2.6, 8.5, "dark"), bx(6, 0, 6, 7, 1.2, 9, "dark"));
+  h.boxes.push(bx(12, 0, 6, 12.6, 3.2, 8), skin(12.6, 0, 6, 12.63, 3.2, 8), bx(12, 0, 10, 12.6, 3.2, 12), skin(12.6, 0, 10, 12.63, 3.2, 12));      // v8.62: two more like it. They take you and a crate across as well as the first; the light lands on one only
+  h.fields = [{ min: [14.85, 0, 0], max: [15.15, H, W] }];                         // v7.0: a field across the room. Portals do not survive the walk, and neither does a cube,
+                                                                                   // so both of you go the way the light goes: in at a pillar, out of the sliding panel, which is past the field
+  h.boxes.push(bx(6, 0, 6, 7, 1.2, 9, "dark"));
+  h.boxes.push(bx(1.8, 0, 11.3, 6.6, 3.4, 11.6, "dark"));                          // a rack stands in front of the way out: from the way in you see the rack
   h.beams = [{ pos: [0.02, 1.15, 3], dir: [1, 0, 0], hot: 40 }];                   // a weak beam: you have to share a portal with it
   h.movers = [{ min: [17, 4.3, 0.1], max: [19.2, 6.8, 0.3], move: [8, 0, 0], travel: 4, dwell: 3 }];
-  h.receivers = [{ pos: [26.1, 5.55, W], n: [0, 0, -1], w: 2.4, h: 2.4, door: "d1" }];
-  // v8.26: two cubes, two scales. One scale stands in a delivery chute under the far end of the panel's run: walls too high to reach over, a slit to
-  // look through, open only at the top. So one cube goes in at the pillar on its own, while the panel is at the far end, and falls into the chute;
-  // the other crosses in your arms. The camera over the chute looks straight down it: ride out at the far end yourself and it sends you back
-  h.boxes.push(bx(27.2, 0, 0, 27.5, 3.9, 2, "dark"), bx(25, 0, 1.7, 27.2, 3.9, 2, "dark"), bx(24.7, 0, 0, 25, 3.9, 0.75, "dark"), bx(24.7, 0, 1.1, 25, 3.9, 2, "dark"), bx(24.7, 0, 0.75, 25, 0.4, 1.1, "dark"), bx(24.7, 2, 0.75, 25, 3.9, 1.1, "dark"));      // the slit (too narrow for a cube or for you) is in the end you come to first, out of the door camera's reach
-  h.lamps.push(lamp(26.1, 3.2, 0.9, .45, 4, 1, .82, .6));
-  h.cubes = [[4, 0.35, 11], [6.5, 1.55, 7.5]]; h.plates = [{ pos: [29, 0, 12], door: "d1" }, { pos: [26.1, 0, 0.85], door: "d1", only: "cube" }]; h.doors = [exitDoor(L, 7, "d1", 3)];
-  h.cams = [{ pos: [33.98, 4.2, 3], n: [-1, 0, 0], watch: { aim: [27, 0, 6], sweep: 0, range: 10, cone: 28 } }, { pos: [26.1, 8.2, 0.02], n: [0, 0, 1], watch: { aim: [26.1, 0, 0.85], sweep: 0, range: 9, cone: 9 } }];
+  h.receivers = [{ pos: [26.1, 5.55, W], n: [0, 0, -1], w: 2.4, h: 2.4, door: "d1", when: w => w.doors.some(d => d.id === "cover" && d.t > 0.9) }];      // (v8.62: receivers take `when`. Light on the cover, 0.3 m in front, is not light on the receiver)
+  // the chute under the far stop (v8.26), and now the trough under the run between the stops: 4.8 m long inside, walls too high to reach over
+  // v8.62: the pens are a cabinet now. Its front runs up past the panel's track (you came out of the panel at a walk and cleared a 3.9 m wall, or stood
+  // on top of it with a crate), with one slot at the light's height (0.6 m: nothing else fits). Whatever comes out of the panel over a pen goes down into it
+  h.boxes.push(bx(27.2, 0, 0, 27.5, 7.2, 2, "dark"), bx(19.3, 0, 1.7, 27.2, 5.2, 2, "dark"), bx(19.3, 5.8, 1.7, 27.2, 7.2, 2, "dark"), bx(24.4, 0, 0, 24.7, 3.9, 1.7, "dark"), bx(19.3, 0, 0, 19.6, 3.9, 1.7, "dark"), bx(19.3, 3.9, 0.45, 19.6, 7.2, 1.7, "dark"));      // (the end wall's upper part stands clear of the panel's track)
+  carveBoxes(h.boxes, { min: [21.8, 0.5, 1.7], max: [22.15, 2, 2] }); carveBoxes(h.boxes, { min: [25.75, 0.5, 1.7], max: [26.1, 2, 2] });      // a slit in each to look through (too narrow for a crate or for you)
+  h.lamps.push(lamp(26.1, 3.2, 0.9, .45, 4, 1, .82, .6), lamp(22, 3.2, 0.9, .45, 4, 1, .82, .6));
+  // the far side: a screen (W1 on its back), W2 on the far wall by her corner, and the switch on her wall
+  h.boxes.push(bx(19.6, 0, 3.8, 19.9, H, W, "dark"));
+  whiteOn(h, bx(19.9, 0.05, 9, 20.2, 2.35, 10.5));                                 // W1 (0.3 m thick, so the screen behind it opens if you walk in)
+  whiteOn(h, bx(31.9, 0.05, W - 0.1, 33.4, 2.35, W));                              // W2
+  h.switches = [{ pos: [L - 0.02, 1.4, 12.9], n: [-1, 0, 0], hold: 0, door: "cover" }];
+  h.cubes = [[8.6, 0.35, 11.4], [6.5, 1.55, 7.5]];
+  h.plates = [{ pos: [22, 0, 0.85], door: "d1", only: "cube", reach: 2.4, reachZ: 0.85 }, { pos: [25.95, 0, 0.85], door: "d1", only: "cube", reach: 1.25, reachZ: 0.85 }];      // each scale is its pen's whole floor
+  h.doors = [sideDoor(h, "d1", 3), { id: "cover", min: [24.8, 4.25, W - 0.4], max: [27.4, 6.85, W - 0.1], rise: 2.7, need: 1 }];
+  h.cams = [{ pos: [33.98, 4.2, 3], n: [-1, 0, 0], watch: { aim: [31.5, 0, 11.5], sweep: 0, range: 14, cone: 40 } },
+    { pos: [25.95, 8.2, 0.02], n: [0, 0, 1], watch: { aim: [25.95, 0, 0.85], sweep: 0, range: 9, cone: 9, zone: [24.7, -0.1, 0.1, 27.2, 3.6, 1.7] } },
+    { pos: [22, 8.2, 0.02], n: [0, 0, 1], watch: { aim: [22, 0, 0.85], sweep: 0, range: 9, cone: 15, zone: [19.6, -0.1, 0.1, 24.4, 3.6, 1.7] } }];
   h.core = { pos: [33.2, 6.3, 7] };
-  h.back = true;
-  h.trig = [{ min: [14, 0, 0], max: [22, 9, 14], line: "My last instruction is on that wall. Keep them busy until we get back. It does not say what to do if nobody comes back. So I kept you busy." },
-    { min: [24, 0, 0], max: [34, 9, 14], line: "If that receiver is lit, I have to stand down. Every test, every door. I would have nothing left to do. Please think about what that is like." }];
+  h.back = true; h.caughtOff = true; h.par = [300, 8];
+  h.trig = [{ min: [15.2, 0, 0], max: [19.6, 9, 14], line: "My last instruction is on that wall. Keep them busy until we get back. It does not say what to do if nobody comes back. So I kept you busy." },
+    { min: [24, 0, 2], max: [34, 9, 14], line: "If that receiver is lit, I have to stand down. Every test, every door. I would have nothing left to do. Please think about what that is like." }];
+  h.evs = [{ min: [0, 0, 0], max: [14.8, 9, 14], ev: "coverOff", when: w => w.switches[0].on, line: "You have taken the cover off. I felt it go. Please do not send the light. I have never asked anybody for anything. I am asking now." }];
   h.signs = h.signs.filter(sg => sg.kind !== "exit");
   h.signs.push(hint("STAND-DOWN RECEIVER - AUTHORISED STAFF ONLY", [26.1, 7.6, W - 0.001], [0, 0, -1], 5, 0.8), hint("STANDING ORDER 1: KEEP THEM BUSY UNTIL WE GET BACK", [16, 4.6, W - 0.001], [0, 0, -1], 6.4, 0.9),
+    hint("STAND-DOWN - COVER RELEASE", [L - 0.001, 2.15, 12.9], [-1, 0, 0], 2.4, 0.42),
     scrawl("WE ARE NOT COMING BACK.", "LIGHT IT.  - O.", [16, 3.2, W - 0.001], [0, 0, -1], 3.2, 0.95));
   return Object.assign(h, { badge: [27, 1, 6], num: 35, name: "The Last Order", track: 1, say: {
     intro: ["This is where I am kept. I did not want you to see it. It is not very tidy.", "There is a receiver on the far wall, and a beam that was never meant to reach it. Leave them alone. That is not a test. That is me asking."],
-    hint: ["The beam lands on the pillar. The white panel on the other wall slides past the receiver every few seconds. I am telling you this because I have never once been able to stop myself giving hints."], hint2: ["The field takes your portals if you walk through it. Light is not the only thing that can go in at the pillar and come out at the panel. Whatever goes in comes out wherever the panel happens to be at the time."],
+    hint: ["The beam lands on the pillar. The white panel on the other wall slides past the receiver every few seconds. I am telling you this because I have never once been able to stop myself giving hints."], hint2: ["Whatever goes in at the pillar comes out wherever the panel happens to be at the time. It does not have to be at either end."],
     done: ["Standing down. All chambers. All doors. It is very quiet in here now. I think I had forgotten what quiet was."] } });
 }
 function level36() {
@@ -3116,13 +3185,28 @@ function level45() {
     { pos: [10, 3.9, 0], n: [0, 0, 1], door: "d1", r: 0.75, clear: true, when: w => w.shifters[0].s > 0.9, line: "One. That was an interlock. There are three, and I am allowed to make the other two difficult. I have closed your portals. I have started the presses. I am sorry. I am not very sorry." },
     { pos: [18, 3.9, W], n: [0, 0, -1], door: "d1", r: 0.75, clear: true, when: w => w.shifters[1].s > 0.9, line: "Two. Please stop. Behind that door is the only room in this building that is mine. I have sped things up. I have another emitter. I did not want to use the other emitter." },
     { pos: [14, H, 8], n: [0, -1, 0], door: "d1", r: 0.75, when: w => w.shifters[2].s > 0.9, line: "Three. The door is open. I cannot close it. I did try. Come in, then, and see what all of this was for." },
-    { pos: [25.6, 1.25, 0], n: [0, 0, 1], r: 0.6, when: w => lit(w) >= 2, line: "That was not an interlock. That was the latch on my last shutter, and you have opened it with one of my own sparks. I would like it noted that I find that rude." }];
+    { pos: [25.6, 1.25, 0], n: [0, 0, 1], r: 0.6, when: w => lit(w) >= 2 && !!w.ev["burnt:relay"], line: "That was not an interlock. That was the latch on my last shutter, and you have opened it with one of my own sparks. I would like it noted that I find that rude." }];
   h.shifters = [{ min: [9, 3, 0.02], max: [11, 4.8, 0.3], move: [0, 2.4, 0], when: w => w.ev.enter },
     { min: [17, 3, W - 0.3], max: [19, 4.8, W - 0.02], move: [0, 2.4, 0], when: w => w.sockets[1].lit || (w.sockets[0].lit && w.ev.sw2) },
     { min: [13, H - 0.3, 7], max: [15, H - 0.02, 9], move: [2.6, 0, 0], when: w => w.sockets[2].lit || w.sockets[3].lit }];
   h.switches = [{ pos: [0.02, 1.4, 12.6], n: [1, 0, 0], hold: 7, ev: "sw2" }];
   h.crushers = [{ min: [6, 5.2, 0.02], max: [8, H + 5.2, W - 0.02], drop: 5.2, period: 4, phase: 0, when: w => lit(w) >= 1 }, { min: [20, 5.2, 0.02], max: [22, H + 5.2, W - 0.02], drop: 5.2, period: 4, phase: 2, when: w => lit(w) >= 1 }];
-  h.evs = [{ min: [5, 0, 0], max: [L, H, W], ev: "enter", line: "Stop there. This is not a test chamber. This is the lock on my door. Three interlocks, and a spark to keep people away from them. It has kept everyone away. There was nobody to keep." }];
+  // v8.62 (Batch 6 choice pass): "A spark crosses a room. A flame does not."
+  //   The relay socket is boarded over, and a pier stands 2.4 m in front of it with one white face, toward it. The pier is in the line from the X on
+  //   the far wall, so that mark no longer works. A pilot light burns in a railed pen by her door, pointing straight down at the floor 1 m under it
+  //   (3 m of flame left). So: the flame in at the floor under the pilot, out of the pier, and the boards burn. Then the second emitter's spark comes
+  //   out of the same pier panel. The boards can be burnt before One, at leisure, by anyone who looks round first.
+  //   A screen stands just inside the way in: from the door you see the screen and the first few metres of side wall, not the sockets or the marks.
+  //   The first spark passes over it and still lands on the wall behind you.
+  h.boxes.push(bx(3, 0, 5, 3.3, 3.2, 11, "dark"));                                                                // the screen
+  h.boxes.push(bx(24.85, 0, 2.72, 26.35, 2.45, 3.3, "dark")); whiteOn(h, bx(24.85, 0.05, 2.62, 26.35, 2.35, 2.72));      // the pier, white toward the boards only
+  h.boards = [{ id: "relay", min: [24.8, 0.4, 0.02], max: [26.4, 2.1, 0.22] }];
+  h.burners = [{ id: "pilot", pos: [26.6, 1.02, 12.6], dir: [0, -1, 0] }];
+  h.boxes.push(bx(26.45, 1.05, 12.45, 28, 1.3, 12.75, "dark"));                                                   // the pilot's arm, out from the end wall
+  h.boxes.push(bx(25.4, 0, 11.4, 27.8, 0.9, 11.46, "dark"), bx(25.4, 0, 13.74, 27.8, 0.9, 13.8, "dark"), bx(25.4, 0, 11.46, 25.46, 0.9, 13.74, "dark"), bx(27.74, 0, 11.46, 27.8, 0.9, 13.74, "dark"));      // its rail
+  h.boxes.push(bx(1.0, 0, 0.9, 4.2, 2.3, 1.3, "dark"));                                                           // a row of lockers 0.9 m off the near wall: the hidden room's slot shows only from the gap behind them
+  h.evs = [{ min: [5, 0, 0], max: [L, H, W], ev: "enter", line: "Stop there. This is not a test chamber. This is the lock on my door. Three interlocks, and a spark to keep people away from them. It has kept everyone away. There was nobody to keep." },
+    { min: [0, 0, 0], max: [L, H, W], ev: "boards", when: w => !!w.ev["burnt:relay"], line: "Those boards were mine. I put them up myself, the day the last of the staff left. I did not think anybody would come back with a fire." }];
   h.doors = [exitDoor(L, 8, "d1", 3)]; h.back = true; h.par = [300, 8];
   h.signs = h.signs.filter(sg => sg.kind !== "exit");
   h.signs.push(hint("INTERLOCK HALL", [9, 6.6, W - 0.001], [0, 0, -1], 3.4, 0.85), scrawl("X", "", [10, 3.9, W - 0.001], [0, 0, -1], 1.4, 1.4), scrawl("X", "", [18, 3.9, 0.001], [0, 0, 1], 1.4, 1.4), scrawl("X", "", [14, 0.001, 8], [0, 1, 0], 1.4, 1.4), scrawl("X", "", [25.6, 1.25, W - 0.001], [0, 0, -1], 1.1, 1.1),
@@ -3130,7 +3214,7 @@ function level45() {
     scrawl("SHE WILL ARGUE.", "LIGHT ALL THREE.  - O.", [3, 1.3, W - 0.001], [0, 0, -1], 2.8, 0.95));
   return Object.assign(h, { num: 45, name: "The Argument", track: 2, say: {
     intro: ["You should not be here. I mean that as a fact about the floor plan. This corridor is not on any drawing you were given."],
-    hint: ["I am not going to help you with this one. The marks on the walls are not mine. I never found out who made them."], hint2: ["The spark comes out above my door and hits the wall behind you. Each mark faces something that would very much like a spark. The shutters are another matter. One answers to a switch. The other answers to a spark of its own."],
+    hint: ["I am not going to help you with this one. The marks on the walls are not mine. I never found out who made them."], hint2: ["Each mark faces something that would like a spark. One of them has been boarded up. A spark crosses a room. A flame gets about four metres."],
     done: ["Very well. You win the argument. I had prepared a great deal more to say, and I notice I am not saying it."] } });
 }
 
@@ -4367,12 +4451,12 @@ const I2 = {
     ajar(h, "z1", 24);
   },
   // 48, 50, 51: the hidden rooms reached by portal through a slot, as built
-  "Out Of Order": h => nookSecret(h, "nook48", h.nooks[0].o, [22.75, 4, -5.6], { badge: true }),
-  "Sorting Hall": h => nookSecret(h, "nook50", h.nooks[0].o, [25, 0, 7.6], { finds: ["clock"] }),
-  "The Argument": h => nookSecret(h, "nook51", h.nooks[0].o, [2.6, 0, 1.5], { badge: true }),
+  "Out Of Order": h => nookSecret(h, "nook48", h.nooks[0].o, [23.5, 4, -6.55], { badge: true }),
+  "Sorting Hall": h => nookSecret(h, "nook50", h.nooks[0].o, [24.7, 0, 6.6], { finds: ["clock"] }),
+  "The Argument": h => nookSecret(h, "nook51", h.nooks[0].o, [2.6, 0, 0.45], { badge: true }),
   // 49. Key card 22: the hidden room across from the locker has no slot and no panel now. One wall panel hangs ajar, and you walk in behind it
   "Corridor Nine": h => {
-    h.route = [[11, 0, 9.4], [12.5, 0, 9.35], [15.4, 0, 6], [16.8, 0, 1.5], [16.6, 0, 2.4], [26.5, 0, 1.35], [27.8, 0, 6.6], [27.9, 0, 8.65], [32.4, 0, 1.4], [31.5, 0, 5]];                 // where the solver stands (for the check)
+    h.route = [[2, 0, 8], [11, 0, 9.4], [12.5, 0, 9.35], [15.4, 0, 6], [16.8, 0, 1.5], [16.6, 0, 2.4], [27.6, 0, 8.3], [27.9, 0, 8.65], [27.7, 0, 7.9], [32.5, 0, 3.7], [31, 0, 7], [30.95, 0, 3.7], [31.4, 0, 2.6], [33.4, 0, 1.5]];                 // where the solver stands (for the check)
     const o = h.nooks[0].o;
     (h.secrets = h.secrets || []).push({ kind: "corner", what: "hidden room", id: "nook49", finds: [], badge: true, way: "flap", cover: "flap49", open: { c: [o.c, o.y + 1.15, o.face], n: [0, 0, -o.dir], w: 1.5, h: 2.3 }, seen: [[31.5, 0, 8.2]] });
   }
@@ -4576,6 +4660,11 @@ function level53() {                       // Hall Of Mirrors: every trick at on
   whiteOn(h, bx(14, 0, W - 0.1, 26, 7.6, W));                             // a long panel on the far wall, up to the camera
   whiteOn(h, bx(30, 0, 0, 35.6, 3.4, 0.1));                               // behind the far sentry,
   h.boxes.push(bx(29.4, 0, 0, 29.8, H, 2.6, "dark"));                     // and a fin that hides it from the doorway (v7.0): it shows from further in, on ground the near sentry covered
+  // v8.62 (Batch 6 choice pass: the Doorway test, 7 of 8 things in view from the way in). Nothing on the route moves and no step changes. From the way in
+  // you now see the beam's panel, the long panel and the ring round the camera behind you, and not: the way out (a pallet stands in the line to it),
+  // the receiver (a second fin, like the far one), the scale (a kerb across its bay) or the ring on the ceiling (a girder hangs across in front of it;
+  // the ring shows from under it, further in). The camera behind you still has to see the way in, so its ring stays in view.
+  h.boxes.push(bx(9, 0, 6.2, 10, 2.5, 7.8, "dark"), bx(23, 0, 0, 23.3, H, 2.8, "dark"), bx(30.2, 0, 9.8, 30.45, 0.65, 12.4, "dark"), bx(16.5, 6.8, 7.3, 17, H, 11.7, "dark"));
   whiteOn(h, bx(0, 3.6, 10.4, 0.1, 7, 13.6));                             // round the camera behind you
   whiteOn(h, bx(18.6, H - 0.1, 8.1, 21.4, H, 10.9));                       // v8.35: round the sweeping camera's pole (CAM_PLAN moved it from the far wall to the ceiling)
   h.sentries = [{ pos: [18, 0, 3], yaw: Math.PI / 2, range: 14, cone: 55, dmg: 15, bolt: true }, { pos: [27, 0, 9.5], yaw: Math.PI / 2, range: 12, cone: 55, dmg: 15, bolt: true }];
@@ -4795,7 +4884,7 @@ const CAM_PLAN = {
   "Out Of Order": [{ m: "pole", at: [12, 6], drop: 1.2, look: "start" }],
   "Pilot Light": [{ m: "corner", w: "x0", end: 1, look: "start" }], "Corridor Nine": [{ keep: "watch" }, { keep: "watch" }], "Water Feature": [{ m: "corner", w: "x0", end: 1, look: "start" }], "Sorting Hall": [{ keep: "watch" }],
   "The Argument": [{ m: "corner", w: "x0", end: 1, look: "start" }],
-  "The Last Order": [{ keep: "watch" }, { keep: "watch" }],
+  "The Last Order": [{ keep: "watch" }, { keep: "watch" }, { keep: "watch" }],
   "The Way Out": "none"
 };
 // where a plan entry puts its camera: { pos, n, mount, reach, wall, look, pipe?, pole? }
@@ -4863,7 +4952,7 @@ function camWrap(f, i) {
    as "rebuilt later" (they go in steps I-2 to I-4), not as failures. */
 const NOTHING_ROOMS = [1, 5, 6, 9, 11, 17, 22, 32, 54];      // v8.48: the last one was 53 until Pilot Light went in as room 49 (and 52 until Water Feature went in as room 50, in v8.46)
 const sentryBox = s => ({ min: [s.pos[0] - 0.26, s.pos[1], s.pos[2] - 0.26], max: [s.pos[0] + 0.26, s.pos[1] + 1.28, s.pos[2] + 0.26] });
-const WATCH_FIXED = { "Scales": [[12, 5.6, 13.9]], "Paperweight": [[15.5, 5.6, 11.9]], "Final Exam": [[31.7, 7.9, 13.9]], "Corridor Nine": [[12.5, 3.8, 0.02], [28.98, 3.9, 5]], "Sorting Hall": [[14, 6.5, 0.02]], "The Last Order": [[33.98, 4.2, 3], [26.1, 8.2, 0.02]], "Hall Of Mirrors": [[20, 8.9, 9.5]] };
+const WATCH_FIXED = { "Scales": [[12, 5.6, 13.9]], "Paperweight": [[15.5, 5.6, 11.9]], "Final Exam": [[31.7, 7.9, 13.9]], "Corridor Nine": [[12.5, 3.8, 0.02], [28.98, 3.9, 5]], "Sorting Hall": [[14, 6.5, 0.02]], "The Last Order": [[33.98, 4.2, 3], [25.95, 8.2, 0.02], [22, 8.2, 0.02]], "Hall Of Mirrors": [[20, 8.9, 9.5]] };
 function secretAudit(only) {
   const rows = [], N = LEVEL_FUNCS.length, wayTally = {}, plateDens = [];
   const add3 = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -6079,7 +6168,7 @@ function buildLevel(idx) {
     for (const k in o) { const mesh = new THREE.Mesh(geoFrom(o[k]), MAT[k]); mesh.frustumCulled = false; inner.add(mesh); }
     levelGroup.add(g);
     let fin = null;             // v7.0: a vane through the middle of the slab, standing out d.fin metres on both sides and turning with it. It keeps a portal to one half, and splits what is behind the slab in two
-    if (d.fin) { fin = { min: [c[0] - d.fin, d.min[1], c[2] - 0.08], max: [c[0] + d.fin, d.max[1], c[2] + 0.08], mat: "dark", portal: false }; const o2 = {}; bakeFaces([fin], [], lv.lamps, null, o2, d.min); for (const k in o2) { const mesh = new THREE.Mesh(geoFrom(o2[k]), MAT[k]); mesh.frustumCulled = false; inner.add(mesh); } }
+    if (d.fin) { const ft = d.finT || 0.08; fin = { min: [c[0] - d.fin, d.min[1], c[2] - ft], max: [c[0] + d.fin, d.max[1], c[2] + ft], mat: "dark", portal: false }; const o2 = {}; bakeFaces([fin], [], lv.lamps, null, o2, d.min); for (const k in o2) { const mesh = new THREE.Mesh(geoFrom(o2[k]), MAT[k]); mesh.frustumCulled = false; inner.add(mesh); } }
     W.spinners.push({ box, fin, c, dwell: d.dwell || 4, turn: d.turn || 1, phase: d.phase || 0, group: g, half: 0 });
   }
   // SaDos herself: the thing on the wall at the end of everything
@@ -6112,7 +6201,7 @@ function buildLevel(idx) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.035, 10, 64), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = 0.1; ring.userData.ownMat = 1;
     g.add(base, top, ring); g.position.set(p.pos[0], p.pos[1], p.pos[2]); if (p.size) g.scale.set(p.size, 1, p.size); if (p.ceil) g.rotation.x = Math.PI; levelGroup.add(g);      // v8.61: `ceil`: a scale on a ceiling, for whatever falls up (Lift Off); `reach`: a wider one (Heavy Hat's pit)
          // v8.60: size (a small button, as in Crate Seven's hatch: it looks smaller; what presses it is unchanged)
-    W.plates.push({ pos: p.pos.slice(), door: p.door, top, group: g, pressed: false, press: 0, ringMat, aim: 0, hold: p.hold || 0, left: 0, active: false, pump: p.pump || null, charge: p.charge || 0, chg: 0, cams: p.cams || 0, camN: 0, reach: p.reach || 0, ceil: !!p.ceil, quiet: !!p.quiet, only: p.only || null });
+    W.plates.push({ pos: p.pos.slice(), door: p.door, top, group: g, pressed: false, press: 0, ringMat, aim: 0, hold: p.hold || 0, left: 0, active: false, pump: p.pump || null, charge: p.charge || 0, chg: 0, cams: p.cams || 0, camN: 0, reach: p.reach || 0, reachZ: p.reachZ || 0, ceil: !!p.ceil, quiet: !!p.quiet, only: p.only || null });
     if (p.only && p.only !== "you") top.material.color.setRGB(p.only === "sentry" ? .78 : 1.7, p.only === "sentry" ? .8 : 1.1, p.only === "sentry" ? .95 : .18);      // v8.16: a scale that only takes one kind of thing (pale: a sentry; amber: a crate)
     if (p.cams) { top.material.color.setRGB(.25, 1.1, 2.2); const ticks = new THREE.Group(); for (let k = 0; k < p.cams; k++) { const a = k / p.cams * Math.PI * 2, t = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.12), MAT.doorRed); t.position.set(Math.cos(a) * 1.12, 0.06, Math.sin(a) * 1.12); ticks.add(t); } g.add(ticks); W.plates[W.plates.length - 1].ticks = ticks.children; }   // a camera scale: one tick round its rim per camera it wants
   }
@@ -6392,7 +6481,8 @@ function updateZones(dt, time) {
     const w = c.watch, chest = tmpA.set(player.p.x, player.p.y + 0.15, player.p.z), toP = _camV.copy(chest).sub(c.head.position), dist = toP.length(); toP.multiplyScalar(1 / (dist || 1));
     const a = (w.sweep || 0) * Math.sin((world.t / (w.period || 7) + (w.phase || 0)) * Math.PI * 2);
     if (!c.sees) c.dir.copy(c.aim0).applyAxisAngle(_yAxis, a);                     // sweeping; once it has you it follows you instead
-    c.sees = alive && dist < c.range && toP.dot(c.sees ? toP : c.dir) > c.cos && (c.sees ? toP.dot(_camW.copy(c.aim0).applyAxisAngle(_yAxis, a)) > c.cos - 0.5 : true) && lineClear(c.head.position, chest);
+    if (w.zone) c.sees = alive && inBox({ min: w.zone.slice(0, 3), max: w.zone.slice(3, 6) }, chest.x, chest.y, chest.z);      // v8.62: a camera with a `zone` sees you anywhere in that box (the pen it looks down into), and nowhere else
+    else c.sees = alive && dist < c.range && toP.dot(c.sees ? toP : c.dir) > c.cos && (c.sees ? toP.dot(_camW.copy(c.aim0).applyAxisAngle(_yAxis, a)) > c.cos - 0.5 : true) && lineClear(c.head.position, chest, carried);      // v8.62 (Batch 6, decision 1): a camera sees past whatever you carry (a sentry still does not)
     if (c.sees) c.dir.lerp(toP, Math.min(1, dt * 6)).normalize();
     c.seen = clamp(c.seen + (c.sees ? dt / 1.1 : -dt * 0.7), 0, 1); worst = Math.max(worst, c.seen);
     _gm.lookAt(c.head.position, tmpB.copy(c.head.position).add(c.dir), _yAxis); _gq.setFromRotationMatrix(_gm); _gq.multiply(CAM_FLIP); c.head.quaternion.copy(_gq); c.cone.quaternion.copy(_gq);
@@ -6499,6 +6589,8 @@ function onCamDown(c) {
 function caught() {
   if (state !== "play") return; state = "dead"; run.deadT = 0.35; run.caught = (run.caught || 0) + 1; sfx.field(); flash("r");
   if (holding) { const c = holding; dropCube(true); c.returnOnRespawn = true; }
+  if (world.lv.caughtHome) for (const c of world.cubes) if (!c.den) c.returnOnRespawn = true;      // v8.62 (Corridor Nine): what you moved goes back with you
+  if (world.lv.caughtOff) for (const sw of world.switches) { sw.on = false; sw.left = 0; }                   // v8.62 (The Last Order): and what you threw is put back
   sadosShutUp(); say("caught");
 }
 const CAM_FLIP = new QT().setFromAxisAngle(new V3(0, 1, 0), Math.PI);
@@ -7631,7 +7723,7 @@ function useAction() {
   if (thru) {                  // pulled back through the portal into your hands
     const near = castRay(eye, f, 4.2, false).segs[0].len;          // into your hands on this side, when there is room before the portal
     const target = near > 1.0 ? eye.clone().addScaledVector(f, Math.min(1.25, near - 0.5)) : holdTarget().target;
-    setCubeState(best, target, best.q); best.pv.copy(target); best.far = false; sfx.enter(0, 0.4);
+    setCubeState(best, target, best.q); best.pv.copy(target); best.far = near <= 1.0; sfx.enter(0, 0.4);      // v8.62: taken from right up against the portal it is still on the far side (it used to be dragged through the wall when you stepped back)
     if (tipOnce("tThru")) toast("Pulled it back through the portal");
   }
   if (best.kind === "sentry") {
@@ -8168,6 +8260,13 @@ function v5Use() {                             // GRAB on a wall switch presses 
 function v5Near() {
   if (!world || !world.switches.length) return null; const eye = eyePos(tmpB), f = viewDir(tmpC);
   for (const s of world.switches) { tmpA.copy(s.pos).sub(eye); const d = tmpA.length(); if (d < 2.7 && tmpA.dot(f) / d > 0.78) return s; }
+  if (bothPortals()) {                         // v8.62: your arm goes through a portal for a switch as it does for a crate: along the line of sight, 4.2 m in all
+    const ray = castRay(eye.clone(), f.clone(), 4.2, false);
+    if (ray.segs.length > 1) { let along = ray.segs[0].len;
+      for (let k = 1; k < ray.segs.length; k++) { const g = ray.segs[k];
+        for (const s of world.switches) { tmpA.copy(s.pos).sub(g.o); const t = tmpA.dot(g.d); if (t < -0.2 || along + t > 4.2 || t > g.len + 0.45) continue; if (tmpA.addScaledVector(g.d, -t).length() < 0.5) return s; }
+        along += g.len; } }
+  }
   return null;
 }
 function v5Doors(W) {
@@ -8412,7 +8511,7 @@ function physicsStep(dt) {
     if (p.cams) {           // a camera scale: weighed in cameras, and only cameras (a crate or a person is the wrong sort of weight)
       let n = 0; for (const c of W.camProps) if (!c.held && Math.abs(c.p.x - p.pos[0]) < 0.95 && Math.abs(c.p.z - p.pos[2]) < 0.95 && c.p.y - c.h[1] < p.pos[1] + 0.45 && c.p.y > p.pos[1]) n++;
       if (n !== p.camN) { if (n > p.camN) sfx.tick(1); p.camN = n; } on = n >= p.cams;
-    } else if (!on) for (const c of props()) if (!c.held && c.kind !== "camera" && (!p.only || c.kind === p.only) && Math.abs(c.p.x - p.pos[0]) < (p.reach || 0.8) && Math.abs(c.p.z - p.pos[2]) < (p.reach || 0.8) && (p.ceil ? c.p.y + c.h[1] > p.pos[1] - 0.3 && c.p.y < p.pos[1] : c.p.y - c.h[1] < p.pos[1] + 0.3 && c.p.y > p.pos[1])) { on = true; if (!p.pressed && c.kind === "cube" && alive && !p.quiet) chatter("plateCube", 0.2, 600); break; }
+    } else if (!on) for (const c of props()) if (!c.held && c.kind !== "camera" && (!p.only || c.kind === p.only) && Math.abs(c.p.x - p.pos[0]) < (p.reach || 0.8) && Math.abs(c.p.z - p.pos[2]) < (p.reachZ || p.reach || 0.8) && (p.ceil ? c.p.y + c.h[1] > p.pos[1] - 0.3 && c.p.y < p.pos[1] : c.p.y - c.h[1] < p.pos[1] + 0.3 && c.p.y > p.pos[1])) { on = true; if (!p.pressed && c.kind === "cube" && alive && !p.quiet) chatter("plateCube", 0.2, 600); break; }
     if (on !== p.pressed) { p.pressed = on; sndAt(p.pos); sfx.button(on); }
     const full = !p.charge || (p.chg = on ? Math.min(p.charge, (p.chg || 0) + dt) : 0) >= p.charge;      // a slow button needs weight on it for a while before it counts
     if (p.hold) { if (on && full) p.left = p.hold; else if (p.left > 0) { const b = Math.ceil(p.left * 2); p.left -= dt; if (Math.ceil(p.left * 2) !== b) sfx.tick(p.left); } }   // a relay holds it for a few seconds after you step off
@@ -10087,7 +10186,7 @@ function updateBeams(dt, time) {
         const ax = r.n.x !== 0 ? 0 : r.n.z !== 0 ? 2 : 1, sg = Math.sign(r.n.getComponent(ax));
         if (h.axis !== ax || h.sign !== sg) continue;
         const pt = h.point, ha = r.horiz, off = Math.abs(pt.getComponent(ha) - r.pos.getComponent(ha)), vo = ax === 1 ? Math.abs(pt.z - r.pos.z) : Math.abs(pt.y - r.pos.y);
-        if (off <= r.w / 2 + 0.05 && vo <= r.h / 2 + 0.05 && Math.abs(pt.getComponent(ax) - r.pos.getComponent(ax)) < 0.6) r.lit = true;   // v6.1: on its own wall, not on any wall in line with it
+        if (off <= r.w / 2 + 0.05 && vo <= r.h / 2 + 0.05 && Math.abs(pt.getComponent(ax) - r.pos.getComponent(ax)) < 0.6 && (!r.when || r.when(world))) r.lit = true;   // v6.1: on its own wall, not on any wall in line with it
       }
       if (h.box.mat === "cube") { for (const c of world.cubes) if (cubeBox(c) === h.box || c.held) { c.heat = Math.min(1, (c.heat || 0) + dt * 2); } }
       if (h.box.mat === "sentry") for (const sn of world.sentries) if (sn.box === h.box && sn.state === "on" && !sn.held) {      // light held on a sentry cooks it
