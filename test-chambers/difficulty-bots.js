@@ -1,6 +1,8 @@
 /* Test Chambers: the Difficulty Check robots (v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three;
    v8.56 (Batch 1C = Batch L step L-1, Nov 30, 2026) adds solving and obvious-plan robots for rooms 39 to 55, a Prism shortcut robot, and the robots for sealed rooms;
-   v8.59 (Batch 3 = Batch J step 4, Nov 30, 2026) adds solving and obvious-plan robots for rooms 24 to 30, sealedIn robots for the three Act 4 ledges, and DIFF_DEN_IN (Gantry's watch booth)).
+   v8.59 (Batch 3 = Batch J step 4, Nov 30, 2026) adds solving and obvious-plan robots for rooms 24 to 30, sealedIn robots for the three Act 4 ledges, and DIFF_DEN_IN (Gantry's watch booth);
+   v8.60 (run order batch 4, Nov 30, 2026): new robots for the rebuilt Crate Seven [34] (solve with o.take / o.sp, first, shortcut) and Water Feature version 2 [51] (solve, first, shortcut),
+   and DIFF_BOTS.inner["Pilot Light"] (the cold boiler: toHatch, inner, fails) with its sealedIn robot).
    Used by difficulty.html, which loads the game in a hidden frame with ?diffcheck (no frame loop, no lift rides, its own saves) and
    drives it one physics step at a time. One file for the page and for the headless runs, so both run the same robots.
    - DIFF_BOTS.install(win): puts the robot's hands, B, into the game's window (walk, aim, fire, use, step...).
@@ -264,16 +266,24 @@
       B.walk(25, 8); B.walk(27, 4.4); B.aim(27, 3.3, 3); B.step(0.3); B.use('put on the button'); B.step(1); r.door = B.door();
       B.walk(28.5, 6); B.walk(34, 6, { time: 5 }); return B.res(r);
     },
-    "Crate Seven": function (B, tc) {
-      const r = {}; B.load('Crate Seven'); B.step(0.5); const w = B.world(), c = w.cubes[0], pl = B.pl();
-      B.walk(8, 7); r.far = B.fire(1, 25.95, 1.2, 6); r.near = B.fire(0, 6.75, 1.2, 11.95);
-      B.walk(4.6, 7.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate'); r.held = !!B.held();
-      B.walk(6.75, 10.6); B.walk(6.75, 12.4, { time: 2, until: () => pl.p.x > 20 }); B.count('through the wall with the crate'); B.step(0.3); r.held2 = !!B.held();
-      B.walk(21.4, 4.4); B.aim(20, 0.3, 4.4); B.step(0.3); B.use('put on the first slow button'); B.step(0.3);
-      B.walk(18.5, 8.6); r.up = B.fire(0, 27.75, 3.95, 11.95);
-      B.walk(20, 7.6, { r: 0.15 }); B.step(3.8); r.charged = B.door();
-      B.walk(24.5, 6); B.walk(26.5, 6, { time: 2, until: () => pl.p.y > 3 }); B.count('through the foot of the ledge, out on top'); B.step(0.2); r.ledge = B.at();
-      B.walk(29, 6); B.walk(34, 6, { time: 3 }); return B.res(r);
+    // v8.60: Crate Seven is rebuilt. Blue by the start, orange in the bend through the first field, Seven through; blue low in the far arm through the second
+    // field, Seven through and onto the lift (it rides up and is tipped into the hatch); back to the bend, blue on the ledge, stand on the floor button until
+    // both are awake, then through and out. o.take: Seven comes out of the hatch on the way to the door. o.sp: walking speed for the dash (the 60% robot)
+    "Crate Seven": function (B, tc, o) {
+      o = o || {}; const r = {}; B.load('Crate Seven'); B.step(0.5); const w = B.world(), c = w.cubes[0], pl = B.pl(), sp = o.sp || 1;
+      r.a = B.fire(0, 6.75, 1.2, 0.05); r.b = B.fire(1, 27.95, 1.2, 4);
+      B.walk(c.p.x + 1.2, c.p.z - 0.2, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take Seven'); r.held = !!B.held();
+      B.walk(6.75, 2); B.into(6.75, -2, () => pl.p.x > 20); B.count('through to the bend, with Seven'); r.held1 = !!B.held();
+      B.walk(24, 12); r.c = B.fire(0, 5.05, 1.2, 11.35);
+      B.walk(26, 4); B.into(30, 4, () => pl.p.x < 10); B.count('through to the far arm'); r.held2 = !!B.held();
+      B.walk(7.5, 15.25, { look: [5.95, 0.5, 15.25] }); B.aim(5.95, 0.6, 15.25); B.step(0.3); B.use('Seven onto the lift');
+      B.walk(7, 11.35); B.into(3, 11.35, () => pl.p.x > 20); B.count('back to the bend');
+      B.walk(24, 12); r.d = B.fire(0, 0.05, 4, 10.95);
+      B.walk(24.6, 4, { r: 0.1 }); const t0 = B.t; B.step(14, () => B.door() > 0.9); r.wait = +(B.t - t0).toFixed(1); r.door = B.door(); r.hatch = B.P(c); const t1 = B.t;
+      B.face(30, 4); tc.inp.fwd = sp; B.step(4, () => pl.p.x < 10); tc.inp.fwd = 0; B.count('step off, through to the ledge'); r.ledge = B.at();
+      if (o.take) { B.walk(2.4, 15.25, { max: sp, look: c, r: 0.3 }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take Seven out of the hatch'); r.took = !!B.held(); }
+      B.walk(2, 16.5, { max: sp }); r.doorAt = B.door(); B.walk(2, 20.5, { max: sp, time: 4 }); r.dash = +(B.t - t1).toFixed(2); r.cupboard = B.door('lock34');
+      return B.res(r);
     },
     "The Last Word": function (B, tc) {
       const r = {}; B.load('The Last Word'); B.step(0.5); const w = B.world(), c = w.cubes[0], S = w.sentries[0], pl = B.pl();
@@ -333,18 +343,22 @@
       B.walk(37.5, 3); B.walk(44, 3, { time: 5 }); return B.res(r);
     },
     // v8.46: Water Feature [50]. Blue in the basin under the long fall, orange on the high panel, wait for the pond and the crate, then take the same fall
-    "Water Feature": function (B, tc) {
-  const r = {}; B.load('Water Feature'); B.step(0.5); const pl = B.pl(), W = B.world(), pond = W.pools[0], crate = W.cubes[0];
-  B.walk(4.5, 6); r.blue = B.fire(0, 6.35, 0, 2.5);
-  B.walk(12, 8); B.walk(22.3, 6.2); r.orange = B.fire(1, 20.5, 4.8, 2.5);
-  let t = 0; while (t < 40 && !(pond.full && crate.p.x < 23.5 && crate.p.y < -0.2 && Math.hypot(crate.v.x, crate.v.z) < 0.3)) { B.step(0.25); t += 0.25; } r.fillWait = t; r.crate = B.P(crate); r.level = +pond.y.toFixed(2);
-  B.walk(21.3, 12.4); B.aim(crate.p.x, crate.p.y, crate.p.z); B.use('take the crate'); r.held = !!B.held();
-  B.walk(6.2, 8.5); B.walk(6.4, 5.8); B.walk(19.6, 5.8, { time: 14 }); r.top = B.at();
-  B.walk(19.6, 4.4); B.walk(11.8, 4.4); B.walk(10.2, 2.5); r.bowl = B.at();
-  B.face(0, 2.5); tc.inp.fwd = 0.7; B.step(6, () => pl.p.x > 21); tc.inp.fwd = 0; B.count('the fall through both portals');
-  B.step(2.5); r.landed = B.at(); r.held2 = !!B.held();
-  B.walk(29.6, 9.6); B.aim(29.6, 0.7, 11.6); B.step(0.3); B.use('crate on the button'); B.step(1); r.door = B.door('d1'); r.cr2 = B.P(crate);
-  B.walk(32.5, 12.5); B.walk(32.5, 17.5, { time: 6 }); return B.res(r);
+    "Water Feature": function (B, tc) {      // v8.60, version 2: the flame to the strap out of the low panel (shot from the top of the stairs), the long fall into the pond, the crate out on the water, the fall with it, then the pilot light from the deck
+      const r = {}; B.load('Water Feature'); B.step(0.5); const pl = B.pl(), W = B.world(), pond = W.pools[0], crate = W.cubes[0], st = W.straps[0];
+      B.walk(22.9, 5.2); r.blue = B.fire(0, 20.5, 1.75, 2.5);
+      B.walk(12, 8); B.walk(6.2, 8.5); B.walk(6.4, 5.8); B.walk(19.8, 5.8, { time: 14 }); r.top = B.at();
+      r.low = B.fire(1, 27.5, -0.7, 7.25); let t = 0; while (t < 8 && !st.gone) { B.step(0.25); t += 0.25; } r.burnt = st.gone; B.step(1.5); r.dropped = B.P(crate);
+      B.walk(6.4, 5.8, { time: 14 }); B.walk(4.5, 6); r.basin = B.fire(0, 6.35, 0, 2.5);
+      t = 0; while (t < 60 && !(pond.full && crate.p.x < 23.5 && crate.p.y < -0.2 && Math.hypot(crate.v.x, crate.v.z) < 0.3)) { B.step(0.5); t += 0.5; } r.fillWait = t; r.crate = B.P(crate); r.level = +pond.y.toFixed(2);
+      B.walk(21.3, 12.4); B.aim(crate.p.x, crate.p.y, crate.p.z); B.use('take the crate'); r.held = !!B.held();
+      B.walk(22.3, 6.2); r.high = B.fire(1, 20.5, 4.8, 2.5);
+      B.walk(6.2, 8.5); B.walk(6.4, 5.8); B.walk(19.6, 5.8, { time: 14 }); B.walk(19.6, 4.4); B.walk(11.8, 4.4); B.walk(10.2, 2.5);
+      B.face(0, 2.5); tc.inp.fwd = 0.7; B.step(6, () => pl.p.x > 21); tc.inp.fwd = 0; B.count('the fall through both portals');
+      B.step(2.5); r.landed = B.at(); r.held2 = !!B.held();
+      B.walk(29.6, 3.6); B.walk(29.6, 9.6); B.aim(29.6, 0.7, 11.6); B.step(0.3); B.use('crate on the button'); B.step(1); r.doorCrateOnly = B.door('d1');      // (round the pier, not through it)
+      B.walk(29.8, 3.2); B.walk(30, 2.5); r.blue2 = B.fire(0, 20.5, 2.3, 2.5);
+      B.walk(33.4, 3.4); r.deck = B.fire(1, 31.65, 1.8, 5.95); B.step(2); r.pilot = W.burners[1].lit; r.door = B.door('d1');
+      B.walk(33.6, 8.5); B.walk(32.5, 12.5); B.walk(32.5, 17.5, { time: 6 }); return B.res(r);
     },
     // v8.48: Pilot Light [49]. Blue on the burner's panel, orange on the pilot's (it lights), blue on the tank's panel (the boards), blue on K (the strap),
     // down into the ash pit for the crate, orange on the pit floor, out of K over the pit, crate on the button
@@ -368,6 +382,23 @@
 }
   };
   const shortcut = {
+    // v8.60: Crate Seven. Every way round the hatch: you in it; the lift from the floor button once both are awake; running jumps at the ledge; Seven carried
+    // through each field; and a crate dropped into the lift badly, six ways (it must end in the hatch, on the button, every time)
+    "Crate Seven": { what: "you in the hatch; the lift ride from the floor button once both buttons are awake; running jumps at the ledge; Seven carried through each field; six bad drops into the lift", run: function (B, tc) {
+      const r = {}, put = (x, y, z) => { const pl = B.pl(); pl.p.set(x, y + 0.9, z); pl.v.set(0, 0, 0); tc.phys.pc.setTranslation(pl.p); B.step(0.3); };
+      B.load('Crate Seven'); B.step(0.5); let w = B.world(), c = w.cubes[0], pl = B.pl();
+      put(2.6, 2.8, 15.25); B.hold(1, 0, 0.1); B.face(4.3, 15.25); tc.inp.fwd = 1; B.step(1.5); tc.inp.fwd = 0; r.youIn = w.plates[1].pressed || pl.p.x > 3.6;
+      put(4.3, 3.95, 15.25); B.step(0.5); r.youOnRoof = w.plates[1].pressed;
+      tc.setCube(c, 4.2, 3.3, 15.25); B.step(1); put(24.6, 0, 4); B.step(5); r.open = B.door(); const t0 = B.t;
+      B.walk(22, 12, { time: 5 }); B.walk(7, 15.25, { time: 8 }); B.walk(5.95, 15.25, { r: 0.12 }); B.step(8, () => pl.p.y - 0.9 > 4.0); r.liftSecs = +(B.t - t0).toFixed(1); r.liftDoor = B.door();
+      r.jumps = 0; for (const z of [9.6, 11, 12.5, 14]) { put(10, 0, z); B.walk(4.8, z, { jump: true, jumpAt: 0.55, time: 2 }); B.hold(1, 0, 0.6, true); B.step(0.5); if (pl.p.y - 0.9 > 2.5) r.jumps++; }
+      B.load('Crate Seven'); B.step(0.5); w = B.world(); c = w.cubes[0]; pl = B.pl();
+      B.walk(c.p.x + 1.2, c.p.z - 0.2, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.walk(14, 4, { time: 6 }); B.step(1.5); r.field1 = !B.held() && c.p.x < 5;
+      tc.setCube(c, 21, 0.4, 13); put(22.5, 0, 13); B.aim(c.p.x, c.p.y, c.p.z); B.use('take'); B.walk(16, 13, { time: 5 }); B.step(1.5); r.field2 = !B.held() && c.p.x < 5;
+      r.drops = 0; for (const o of [[5.95, 0.6, 15.25], [6.2, 1.2, 15.6], [5.7, 2.0, 14.9], [6.5, 0.5, 15.25], [5.95, 4.4, 15.25], [5.6, 3.4, 15.5]]) { tc.setCube(c, o[0], o[1], o[2]); c.body.setLinvel({ x: o[2] - 15.25, y: 0, z: 5.95 - o[0] }, true); B.step(8); if (w.plates[1].pressed) r.drops++; }
+      r.skipped = !!(r.youIn || r.youOnRoof || r.liftDoor > 0 || r.jumps || !r.field1 || !r.field2 || r.drops < 6);
+      return B.res(r);
+    } },
     // v8.48: Pilot Light. The crate is in the ash pit: try to take it from the rim, all round, with the crate against each wall. `skipped` if it can be
     "Pilot Light": { what: "taking the crate out of the ash pit from the rim, without going down", run: function (B, tc) {
       const r = { tries: 0, got: 0 }; B.load('Pilot Light'); B.step(0.5); const W = B.world(), c = W.cubes[0], pl = B.pl(); W.straps[0].burn = 99; B.step(2.5);
@@ -376,23 +407,27 @@
         for (const [x, z] of spots) { pl.p.set(x, 0.91, z); B.step(0.15); pl.p.set(x, 0.91, z); B.step(0.1); if (pl.p.y < 0.5) continue; B.aim(c.p.x, c.p.y, c.p.z); tc.useAction(); B.step(0.2); r.tries++; if (B.held()) { r.got++; tc.useAction(); B.step(1); } } }
       r.skipped = r.got > 0; return B.res(r);
     } },
-    // v8.46: Water Feature. A running jump from the bank, and one from the top pond step, toward the deck. `skipped` if either gets there
-    "Water Feature": { what: "running jumps across the pond, from the gap in the balustrade and from the top step", run: function (B, tc) {
-      const pl = B.pl(), r = { tries: [] }, tp = (x, y, z) => { pl.p.set(x, y + 0.92, z); pl.v.set(0, 0, 0); B.step(1 / 120); pl.p.set(x, y + 0.92, z); pl.v.set(0, 0, 0); B.step(0.3); };
-      B.load('Water Feature'); B.step(0.5);
-      for (const [sx, sz, jx] of [[20.5, 11.4, 23.4], [20.5, 11.4, 23.75], [20.5, 11.4, 23.9], [20.5, 11.4, 24.0], [24.3, 11.85, 24.6], [24.3, 11.85, 24.88]]) {
-        tp(sx, 0, sz); B.face(40, sz); tc.inp.fwd = 1; let jumped = false;
-        for (let k = 0; k < 360; k++) { if (!jumped && pl.p.x > jx) { tc.inp.jumpQ = true; jumped = true; } B.step(1 / 120); if (jumped && pl.ground && k > 60) break; }
-        tc.inp.fwd = 0; B.step(1.5); r.tries.push(B.at()); if (pl.p.x > 27.9 && pl.p.y > 1.4) r.skipped = true;
-      }
-      r.steps = r.tries.length; return r; } },
-    "Delivery": { what: "Grab the crate through the cube room\u2019s window and back away: it comes out through the window, and the room is done without ever going in.", run: function (B, tc) {
-      const r = {}; B.load('Delivery'); B.step(0.5); const c = B.world().cubes[0], pl = B.pl();
-      B.walk(4.6, 8.4, { r: 0.05 }); r.at = B.at(); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab the crate through the window'); r.held = !!B.held();
-      B.aim(2, 1.9, 8.4); B.step(0.6); r.cWin = B.P(c); tc.inp.fwd = -0.5; B.step(1.5); tc.inp.fwd = 0; r.out = !!B.held() && c.p.x > 4.5; r.cOut = B.P(c); B.walk(7, 4);
-      B.walk(7, 2); r.c = B.fire(1, 20, 1.2, 0.05); r.d = B.fire(0, 7, 1.2, 0.05); B.into(7, -3, () => pl.p.x > 15); B.walk(20, 4); r.held2 = !!B.held();
-      B.walk(20, 6.4); B.aim(20, 0.2, 5); B.step(0.3); B.use('put on the button'); B.step(1);
-      B.walk(23, 5); B.walk(28, 5, { time: 5 }); r.skipped = B.state() === 'done' && B.deaths() === 0; return B.res(r);
+    // v8.60: Water Feature, version 2. Running jumps at the glass all along the bank; the dry pond (nobody stays in it, and nothing is taken out of it, by hand
+    // or through a portal); sight lines (nothing on the near side can hit the deck's panel; the bank floor cannot hit the low panel); water at the pilot light
+    "Water Feature": { what: "running jumps at the pond; into the dry pond after the crate; grabbing it through a portal; shooting the deck's panel from the near side, or the low panel from the bank", run: function (B, tc) {
+      const r = { jumps: [] }, put = (x, y, z) => { const pl = B.pl(); pl.p.set(x, y + 0.9, z); pl.v.set(0, 0, 0); tc.phys.pc.setTranslation(pl.p); B.step(0.3); };
+      B.load('Water Feature'); B.step(0.5); let W = B.world(), c = W.cubes[0], st = W.straps[0], pl = B.pl();
+      for (const z of [7.6, 9.6, 11.4, 12.6]) { put(15, 0, z); B.face(30, z); tc.inp.fwd = 1; B.step(3, () => pl.p.x > 22.9); tc.inp.jumpQ = true; B.step(1.6); tc.inp.fwd = 0; B.step(1.2); r.jumps.push(B.at().join(',')); if (pl.p.x > 27.5 || pl.p.x > 24 && pl.p.y > 0.5) r.over = true; }
+      st.burn = 99; B.step(2); r.crate = B.P(c);
+      pl.p.set(26.6, -1.0, 6.6); pl.v.set(0, 0, 0); tc.phys.pc.setTranslation(pl.p); r.got = 0;
+      for (let k = 0; k < 200; k++) { B.aim(c.p.x, c.p.y, c.p.z); tc.useAction(); B.step(0.02); if (B.held()) r.got++; }
+      r.out = B.at(); for (const [x, y, z] of [[28.3, 0.6, 7.25], [23.4, 0, 7.25]]) { put(x, y, z); B.aim(c.p.x, c.p.y, c.p.z); tc.useAction(); B.step(0.3); if (B.held()) r.got++; }
+      put(19.8, 6, 5.8); B.fire(1, 27.5, -0.7, 7.25); put(22.9, 0, 5.2); B.fire(0, 20.5, 1.75, 2.5); put(21.1, 0, 3.6); B.aim(20.5, 0.9, 2.6); for (let k = 0; k < 10; k++) { tc.useAction(); B.step(0.05); if (B.held()) { r.got++; break; } }
+      r.crateEnd = B.P(c);
+      const V = tc.V3, hit = (from, to, test) => { const d = new V(to[0] - from[0], to[1] - from[1], to[2] - from[2]), L = d.length(); d.normalize(); const res = tc.castRay(new V(...from), d, L + 0.3, false), g = res.segs[res.segs.length - 1]; return !!res.hit && test(g.o.clone().addScaledVector(g.d, g.len)); };
+      const onDeck = q => Math.abs(q.x - 31.7) < 0.06 && q.z > 5.2 && q.z < 6.7 && q.y > 0.65 && q.y < 2.95, onLow = q => Math.abs(q.x - 27.5) < 0.06 && q.z > 6.5 && q.z < 8 && q.y > -1.85 && q.y < 0.45;
+      tc.clearPortals(); r.deckSeen = 0; r.lowFromFloor = 0; r.lowFromTop = 0;
+      for (let x = 0.5; x < 23.6; x += 1.1) for (let z = 0.5; z < 14; z += 1.1) for (const top of [0, 1]) { if (top && !(x > 8 && x < 20.5 && z < 6.6)) continue; const e = [x, top ? 7.6 : 1.6, z];
+        for (const ty of [0.9, 1.8, 2.7]) for (const tz of [5.4, 5.95, 6.5]) if (hit(e, [31.68, ty, tz], onDeck)) r.deckSeen++;
+        for (const ty of [-1.6, -0.7, 0.2]) for (const tz of [6.7, 7.25, 7.8]) if (hit(e, [27.52, ty, tz], onLow)) { if (top) r.lowFromTop++; else r.lowFromFloor++; } }
+      B.load('Water Feature'); B.step(0.5); W = B.world(); put(4.5, 0, 6); B.fire(0, 6.35, 0, 2.5); put(33.4, 0.6, 3.4); B.fire(1, 31.65, 1.8, 5.95); B.step(6); r.pilotInWater = W.burners[1].lit;
+      r.skipped = !!(r.over || r.got || c.p.y > -1 && false || r.deckSeen || r.lowFromFloor || r.pilotInWater || !r.lowFromTop);
+      return B.res(r);
     } },
     "Mirror Test": { ok: true, what: "With the sentry still working, stand at the exit: the door must stay shut until it is finished, then let you out.", run: function (B, tc) {
       const r = {}; B.load('Mirror Test'); B.step(0.5); const pl = B.pl(), S = B.world().sentries[0];
@@ -431,19 +466,16 @@
   r.pilotLit = pilot.lit; r.recovered = !strap.gone && B.state() === 'play' && B.deaths() === 0;      // nothing is lost: the room is as it was
   return B.res(r);
 } },
-    // v8.46: Water Feature. The obvious plan: a portal in the top bowl, at your feet on the roof, under the spout
-    "Water Feature": { what: "a portal in the top bowl: the water dribbles out of the panel onto the paving, and the long fall stops", run: function (B, tc) {
-      const r = {}; B.load('Water Feature'); B.step(0.5); const W = B.world(), pond = W.pools[0], sp = id => W.sprayers.find(s => s.id === id);
-      B.walk(12, 8); B.walk(22.3, 6.2); r.o = B.fire(1, 20.5, 4.8, 2.5);
-      B.walk(6.2, 8.5); B.walk(6.4, 5.8); B.walk(19.6, 5.8, { time: 14 }); B.walk(19.6, 4.4); B.walk(12.5, 4.4); r.b = B.fire(0, 9.8, 6, 2.5);
-      B.step(30); const e = sp('spout').end; r.lands = e && +(e.x - 20.5).toFixed(2); r.where = sp('spout').endKind; r.longFall = sp('fall').on; r.failed = pond.got === 0 && r.where === 'drain';
-      B.walk(19.6, 4.4); B.walk(19.6, 5.8); B.walk(6.4, 5.8, { time: 14 }); B.walk(4.5, 6.5); B.fire(0, 6.35, 0, 2.5); let t = 0; while (t < 40 && !pond.full) { B.step(0.5); t += 0.5; }
-      r.recovered = pond.full; r.died = B.deaths() > 0; return r; } },
-    "Walkway": { what: "Set the walkway to the pier and pick up the crate to take it across. The crate is the light’s meter: the walkway goes out under your nose. Put it back and the light returns.", run: function (B, tc) {
-      const r = {}; B.load('Walkway'); B.step(0.5); const w = B.world(), c = w.cubes[0], lit = () => w.walks[0].segs.length > 1;
-      B.walk(5, 6); B.fire(0, 6, 1.2, 11.95); B.fire(1, 0.05, 1.2, 3); B.step(0.5); r.bridge0 = lit();
-      B.walk(4.4, 7.9); B.aim(c.p.x, c.p.y, c.p.z); B.use('take the crate'); B.step(0.6); r.bridge1 = lit(); r.failed = r.bridge0 && !r.bridge1 && B.state() !== 'done';
-      B.aim(3, 0.3, 9); B.step(0.3); B.use('put it back'); B.step(1.2); r.recovered = lit() && B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
+    // v8.60: Water Feature, version 2. The obvious plan: the burner's panel and the panel you can see, right above it. The flame comes out 4.8 m up and dies over
+    // the bank, 2.2 m short of the strap. Then the other obvious plan, the one version 1 taught: fill the pond. The strap is under water and will not burn; the drain puts it right
+    "Water Feature": { what: "The burner's flame out of the high panel, the one you can see: it dies over the bank, 2.2 m short of the strap. Then fill the pond, as the room used to ask: the strap is under water, and nothing burns there. Open the drain on the bank and the flame gets its turn as the water goes down.", run: function (B, tc) {
+      const r = {}; B.load('Water Feature'); B.step(0.5); const W = B.world(), st = W.straps[0], b = W.burners[0], pond = W.pools[0], c = W.cubes[0];
+      B.walk(22.9, 5.2); B.fire(0, 20.5, 1.75, 2.5); B.fire(1, 20.5, 4.8, 2.5); B.step(4); const g = b.segs[b.segs.length - 1]; r.short = +(st.x - (g.o.x + g.d.x * g.len)).toFixed(2); r.failed1 = !st.gone && r.short > 0.3;
+      B.walk(21.5, 8); B.walk(6.2, 8.5); B.walk(4.5, 6); B.fire(0, 6.35, 0, 2.5); let t = 0; while (t < 50 && !pond.full) { B.step(0.5); t += 0.5; } r.full = pond.full; r.hung = !!c.hung;
+      B.walk(6.2, 8.5); B.walk(21.5, 8); B.walk(22.9, 5.2); B.fire(0, 20.5, 1.75, 2.5); B.walk(21.5, 8); B.walk(6.2, 8.5); B.walk(6.4, 5.8); B.walk(19.8, 5.8, { time: 14 }); B.fire(1, 27.5, -0.7, 7.25); B.step(5); r.failed2 = !st.gone && r.full;
+      r.failed = r.failed1 && r.failed2;
+      B.walk(6.4, 5.8, { time: 14 }); B.walk(12, 8); B.walk(22.6, 9, { time: 8 }); B.aim(23.55, 1.15, 9); B.step(0.2); B.use('open the drain'); t = 0; while (t < 20 && !st.gone) { B.step(0.5); t += 0.5; }
+      r.recovered = r.failed && st.gone && B.state() === 'play' && B.deaths() === 0; r.died = B.deaths() > 0; return B.res(r);
     } },
     "Updraft": { what: "Ride the stream yourself to see where it goes. It pins you against the cell window: the crate fits through, you do not. Move a portal and you drop back to the floor.", run: function (B, tc) {
       const r = {}; B.load('Updraft'); B.step(0.5); const pl = B.pl();
@@ -460,19 +492,17 @@
       r.failed = r.low && !r.tallAfter && !r.blockAfter && B.state() !== 'done';
       B.fire(1, 10.05, 6, 0.8); B.step(5); r.recovered = !!box(20.5).portal && B.state() === 'play'; r.died = B.deaths() > 0; return B.res(r);
     } },
-    "Crate Seven": { what: "Charge both slow buttons, then take the crate lift at the foot of the ledge. It is right there, and it needs no portal. It is also slower than the door: the door is shut before you are up. Drop down and do it again by portal.", run: function (B, tc) {
-      const r = {}; B.load('Crate Seven'); B.step(0.5); const c = B.world().cubes[0], pl = B.pl();
-      B.walk(8, 7); B.fire(1, 25.95, 1.2, 6); B.fire(0, 6.75, 1.2, 11.95);
-      B.walk(4.6, 7.8); B.aim(c.p.x, c.p.y, c.p.z); B.use('grab crate');
-      B.walk(6.75, 10.6); B.walk(6.75, 12.4, { time: 2, until: () => pl.p.x > 20 }); B.count('through'); B.step(0.3);
-      B.walk(21.4, 4.4); B.aim(20, 0.3, 4.4); B.step(0.3); B.use('put on the first slow button'); B.step(0.3);
-      B.walk(18.5, 8.6); B.fire(0, 27.75, 3.95, 11.95);
-      B.walk(20, 7.6, { r: 0.15 }); B.step(3.8); const t0 = B.t;
-      B.walk(24.9, 2.2, { time: 4, r: 0.1, until: () => pl.p.y > 1.3 }); B.count('the crate lift'); B.step(10, () => pl.p.y - 0.9 > 3.0);
-      tc.inp.fwd = 1; B.face(29, 2.2); B.step(0.6); tc.inp.fwd = 0; r.up = B.at(); r.secs = +(B.t - t0).toFixed(1); r.doorWhenUp = B.door();
-      B.walk(28.5, 6); B.walk(34, 6, { time: 3 }); r.failed = B.state() !== 'done';
-      B.walk(24.5, 6); B.step(0.5); B.walk(20, 7.6, { r: 0.15 }); B.step(3.8); B.walk(24.5, 6); B.walk(26.5, 6, { time: 2, until: () => pl.p.y > 3 }); B.step(0.2); B.walk(29, 6); B.walk(34, 6, { time: 3 });
-      r.recovered = B.state() === 'done'; r.died = B.deaths() > 0; return B.res(r);
+    // v8.60: Crate Seven. SaDos says "you will carry it to the buttons", and the floor button is the first one you reach
+    "Crate Seven": { what: "Seven on the first button you come to, the one on the floor of the bend. Walk on through the second field and ride the crate lift up to the ledge. At the top is an empty hatch with a button inside it that you do not fit. The wrong one of you came up. Nothing is lost: drop down and go back for the crate.", run: function (B, tc) {
+      const r = {}; B.load('Crate Seven'); B.step(0.5); const w = B.world(), c = w.cubes[0], pl = B.pl();
+      B.fire(0, 6.75, 1.2, 0.05); B.fire(1, 27.95, 1.2, 4); B.walk(c.p.x + 1.2, c.p.z - 0.2, { look: c }); B.aim(c.p.x, c.p.y, c.p.z); B.use('take Seven');
+      B.walk(6.75, 2); B.into(6.75, -2, () => pl.p.x > 20); B.count('through to the bend'); B.walk(26.2, 4, { look: [24.6, 0, 4] }); B.aim(24.6, 0.2, 4); B.step(0.3); B.use('Seven on the floor button'); B.step(4); r.floor = w.plates[0].active;
+      B.walk(22, 13); B.walk(8, 15.25, { time: 14 }); r.portals = tc.portals.filter(p => p.on).length; B.walk(5.95, 15.25, { r: 0.12 }); const t0 = B.t;
+      B.step(8, () => pl.p.y - 0.9 > 4.0); B.count('the crate lift'); r.ride = +(B.t - t0).toFixed(1);
+      B.face(0, 15.25); tc.inp.fwd = 1; B.step(0.6); tc.inp.fwd = 0; B.step(0.8); B.walk(2.5, 13.5, { time: 4 }); r.ledge = B.at(); r.door = B.door(); r.hatch = w.plates[1].pressed;
+      B.walk(3.2, 15.25, { time: 2 }); B.hold(1, 0, 1.5); r.hatchYou = w.plates[1].pressed;
+      r.failed = r.door === 0 && !r.hatch && !r.hatchYou && pl.p.y > 3;
+      B.walk(2.5, 12, { time: 3 }); B.walk(7, 12.5, { time: 4 }); B.step(1); r.down = B.at(); r.recovered = r.failed && B.state() === 'play' && B.deaths() === 0 && pl.p.y < 1.2; r.died = B.deaths() > 0; return B.res(r);
     } },
     "The Last Word": { what: "Shoot the cell’s panel from the start, and carry the crate through the doorway. The sentry by the cell jams the panel, and the field in the doorway sends the crate back to where it started.", run: function (B, tc) {
       const r = {}; B.load('The Last Word'); B.step(0.5); const c = B.world().cubes[0], pl = B.pl();
@@ -801,7 +831,7 @@
       17: "Borrowed Cover takes ten because its sentry is carried three times. Friendly Fire is three sentries and an order that matters, in seven: the order is its difficulty, not the count (Batch 2, v8.57).",
       20: "Field Trip's nine include one crate carried to two buttons. Two Keys is seven: its difficulty is which panel is safe, not the count (Batch 2, v8.57).",
       21: "Mirror Test is the plan's deliberate exception: two steps, and the whole difficulty is the angle (batchJ-plan.md, sections 3 and 6).",
-      34: "Crate Seven is a timing room: its difficulty is the three-second door and the wrong way up, not the number of steps. The plan listed this fall.",
+
       37: "Retrieval takes one step fewer than Cold Storage, whose count includes two presses of the pump button. The plan lists both rooms at 8.",
       // v8.59 (Batch 3, Batch J step 4): Act 4's falls
       25: "Rebound counts 4, but its two hardest moves are not steps on this page: the bounce on the green paste (the only way up to see into the pen) and the glide-run over the second gap. Its difficulty is seeing the pen and sending the paste ahead of you (Batch 3, v8.59).",
@@ -822,7 +852,7 @@
       31: { order: "Taking the crate first puts the light out. The blue end has to move to the second light before the crate leaves its plate.", second: "The crate is the light's meter and then the door's weight. The walkway to the pier is carried by the first light and then by the second." },
       32: { order: null, second: "The stream carries the crate into the cell, then carries you up to the window to look, then carries you out of the ledge floor." },
       33: { order: "The first board you prime decides which boards can be reached next. The low slab, the nearest, leads nowhere.", second: "The portal under the nozzle feeds the paint and then is your own way across. The block takes one portal over the pocket and another over the ledge." },
-      34: { order: "The way up has to be open before you step off the second slow button: after that there are three seconds.", second: "The panel at the foot of the ledge brings the crate across, and then is your way up." },
+      34: { order: "The same pair of portals moves Seven twice and then has to carry you. Set the way up to the ledge too early and the crate cannot be moved; walk through either field and both portals are gone.", second: "The bend's panel is used three times. The lift is the wrong way up for you and the right way up for the crate." },
       35: { order: "The sentry has to be carried off before the cell's panel will take a portal. The crate has to go in before the light, because the light can only be set from the far side.", second: "The cell's one panel takes the crate in, lets you back out, and then carries the light." },
       36: { order: null, second: "The pump button runs the float both ways. The sentry is the passenger and then the door's weight." },
       37: { order: "The crate has to leave the cell by its own panel before the light is sent to the far bank: the cell's field closes whatever portals you had.", second: "The same landing panel carries both walkways. The back-wall panel is the first walkway and then the crate's way out." },
@@ -848,7 +878,7 @@
       48: { order: null, second: null },
       49: { order: "The pilot before the strap; a portal has to come off the fire to get out of the pit.", second: "The pilot's flame burns the boards and the strap. K carries the flame, then you." },
       50: { order: "The second panel has to be used before the third can be seen.", second: null },
-      51: { order: null, second: "The long fall fills the pond, then carries you over it." },
+      51: { order: "The strap has to burn while the pond is dry: fill it first and the low panel is under water, where nothing burns. And the basin's portal has to come off the water before the pilot light will light.", second: "The burner is used from both sides of the pond. The low panel carries the flame and can carry the water; the long fall fills the pond and then carries you over it." },
       52: { order: "You ride through on the failed side first, to fetch the crate; the passed side only after.", second: "The spinner's portal takes you in on one half and out on the other. The holding room's own panel is your way back out." },
       53: { order: "Each interlock is shuttered until the one before it is lit, and the switch has to be pressed as the spark passes.", second: "The same back-wall panel sends the spark to all three interlocks and the relay." },
       54: { order: "One cube is sent alone while the panel is at the far end, before you cross with the other.", second: "The pillar's portal carries the beam, then the first cube on its own, then you with the second." }
@@ -1139,6 +1169,48 @@
       return inA(pl.p) && B.deaths() === 0 && B.state() === "play";
     }
   };
+  // v8.60 (batch 4): Pilot Light's cold boiler, BOILER 1 (a room within a room). In: free the crate as the room asks, stand it under the hatch, and climb.
+  // PL1.inner: inside, one portal on the inner panel and the other, from the step and down through the hatch, on the pilot light's own panel; the boards burn, the firebox opens
+  const PL1 = {
+    toHatch(B, tc) {
+      B.load('Pilot Light'); B.step(0.5); const pl = B.pl(), W = B.world(), pilot = W.burners[1], crate = W.cubes[0], strap = W.straps[0];
+      const wait = (max, f) => { let t = 0; while (t < max && !f()) { B.step(0.1); t += 0.1; } };
+      B.walk(8, 5.6); B.fire(0, 8, 1.5, 0.1); B.walk(14, 10); B.walk(26.6, 11.5); B.walk(29.6, 7.6); B.fire(1, 27.1, 1.5, 5); wait(4, () => pilot.lit);
+      B.walk(27.5, 9); B.walk(26.6, 12.6); B.walk(21.8, 12.8); B.fire(0, 24, 5.4, 6.9); wait(6, () => strap.gone); B.step(2);
+      B.walk(24.9, 12); B.walk(24.9, 10.4, { time: 3 }); B.step(0.8); B.aim(crate.p.x, crate.p.y, crate.p.z); B.use('take the crate');
+      B.walk(25.1, 10.5, { r: 0.1, time: 2 }); B.fire(1, 23.5, -2.6, 8.9); B.aim(23.6, pl.p.y + 0.7, 9.2); tc.inp.fwd = 0.6; B.step(4, () => pl.p.y > 2.5); tc.inp.fwd = 0; B.step(1.6);
+      B.walk(26.6, 12.4); B.walk(28.4, 8.2); B.walk(31.15, 7.8, { look: [31.15, 0.3, 9.2] }); B.aim(31.15, 0.3, 9.15); B.step(0.4); B.use('the crate under the hatch'); B.step(1.2);
+      B.walk(crate.p.x, crate.p.z - 1.0, { r: 0.1 }); B.face(crate.p.x, crate.p.z + 3); tc.inp.jumpQ = true; tc.inp.fwd = 0.5; B.step(0.75); tc.inp.fwd = 0; B.step(0.5);
+      tc.inp.jumpQ = true; B.step(0.12); tc.inp.fwd = 1; B.step(0.9); tc.inp.fwd = 0; B.step(0.8); B.count('onto the crate, and in through the hatch');
+    },
+    inner(B, tc) {
+      const r = {}; PL1.toHatch(B, tc); const pl = B.pl(), W = B.world(), fb = W.boards.find(b => b.id === 'firebox'), crate = W.cubes[0]; r.in = B.at(); r.shut = !fb.gone;
+      B.step(3); r.stillShut = !fb.gone;                                         // nothing inside opens it
+      B.walk(32.2, 11.6); r.panel = B.fire(0, 33.05, 1.5, 10.0);
+      B.walk(31.3, 11.2); B.walk(31.3, 10.25, { jump: true, jumpAt: 0.05, time: 2 }); B.step(0.5); r.pp = B.fire(1, 27.1, 1.5, 5);
+      let t = 0; while (t < 6 && !fb.gone) { B.step(0.1); t += 0.1; } r.burn = +t.toFixed(1); r.open = fb.gone; r.hp = Math.round(pl.hp);
+      B.walk(31.3, 11.4); B.walk(31.6, 12.0); B.aim(30.65, 2.0, 12.45); B.use('the brass plate'); B.step(0.3);
+      B.walk(33.05, 11.8); B.walk(33.05, 13.4, { time: 3 }); B.walk(31.5, 13.45, { time: 3 }); B.step(0.4); if (tc.state === 'paused') tc.state = 'play';
+      r.finds = tc.store.get('finds', []).filter(f => /Pilot ?Light/.test(f)).length;
+      tc.clearPortals(); B.walk(33.05, 13.3); B.walk(33.05, 11.6, { time: 3 }); B.walk(31.15, 11.2); B.walk(31.15, 10.2, { jump: true, jumpAt: 0.05, time: 2 }); B.step(0.3);
+      tc.inp.jumpQ = true; B.step(0.1); B.face(31.15, 5); tc.inp.fwd = 1; B.step(0.9); tc.inp.fwd = 0; B.step(0.8); r.out = B.at(); r.outOk = pl.p.z < 9.6 && pl.p.y < 1.2;
+      B.aim(crate.p.x, crate.p.y, crate.p.z); B.use('take the crate back'); r.crate = !!B.held();
+      r.ok = r.shut && r.stillShut && r.panel && r.pp && r.open && r.finds === 2 && r.outOk && r.crate && B.deaths() === 0; return B.res(r);
+    },
+    // what must NOT work: the main burner's flame into the inner panel (0.3 m short of the boards); any shot at the inner panel from outside the shell
+    fails(B, tc) {
+      const r = {}; B.load('Pilot Light'); B.step(0.5); const pl = B.pl(), W = B.world(), fb = W.boards.find(b => b.id === 'firebox'), V = tc.V3;
+      const put = (x, y, z) => { pl.p.set(x, y + 0.9, z); pl.v.set(0, 0, 0); tc.phys.pc.setTranslation(pl.p); B.step(0.3); };
+      B.walk(8, 5.6); B.fire(0, 8, 1.5, 0.1); put(32.2, 0, 11.6); r.panel = B.fire(1, 33.05, 1.5, 10.0); put(30.6, 0, 11.6); B.step(5); const b = W.burners[0], g = b.segs[b.segs.length - 1];
+      r.mainTip = g ? +(g.o.z + g.d.z * g.len).toFixed(2) : null; r.mainShort = !fb.gone && fb.burn === 0;
+      tc.clearPortals(); r.seen = 0; r.spots = 0;
+      const onPanel = q => Math.abs(q.z - 10.0) < 0.06 && q.x > 32.3 && q.x < 33.8 && q.y > 0.4 && q.y < 2.6;
+      for (let x = 0.5; x < 34; x += 0.9) for (let z = 0.5; z < 14; z += 0.9) { if (x > 29.5 && z > 9.5) continue; for (const ey of [1.6, 2.66]) { r.spots++;
+        for (const tx of [32.5, 33.05, 33.6]) for (const ty of [0.7, 1.5, 2.3]) { const o = new V(x, ey, z), d = new V(tx - x, ty - ey, 10.02 - z), L = d.length(); d.normalize(); const res = tc.castRay(o, d, L + 0.3, false), sg = res.segs[res.segs.length - 1]; if (res.hit && onPanel(sg.o.clone().addScaledVector(sg.d, sg.len))) r.seen++; } } }
+      r.ok = r.panel && r.mainShort && r.seen === 0; return B.res(r);
+    }
+  };
+  sealedIn["Pilot Light"] = function (B, tc, inA) { PL1.toHatch(B, tc); return inA(B.pl().p) && B.deaths() === 0 && B.state() === "play"; };
   // v8.59 (Batch 3): the three sealed ledges of Act 4. Each steers sideways (strafe, facing along the throw) once it is through the portal
   const strafeIn = (B, tc, inA, sx, max = 6) => { const pl = B.pl(); B.step(max, () => { if (pl.p.x > sx) { pl.yaw = -Math.PI / 2; pl.pitch = 0; tc.inp.right = 1; } return pl.ground && pl.p.x > sx + 2; }); tc.inp.right = 0; B.step(1); return inA(pl.p) && B.deaths() === 0 && B.state() === "play"; };
   sealedIn["Long Jump"] = function (B, tc, inA) {      // the very top of the strip, the long fall, and steer for the wall: over the balcony's rail
@@ -1331,5 +1403,5 @@
     r.recovered = r.failed && pl.p.x < 10 && B.state() === 'play' && B.deaths() === 0; return B.res(r);
   } };
   }
-  root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck };
+  root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck, inner: { "Pilot Light": PL1 } };
 })(typeof window !== "undefined" ? window : globalThis);

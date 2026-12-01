@@ -577,7 +577,7 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
             <li><b>Looking round is free.</b> The first time you find anything hidden, you get 15 seconds and 2 portals back, and the clock stops while you are inside a hidden room. Exploring never costs you a medal.</li>
             <li><b>Light walkways</b> are solid: walk on them. <b>Carrier streams</b> lift whatever steps in and carry it along; walk sideways to step out. Both go through portals.</li>
             <li><b>Pastes</b> drip from nozzles and fall through portals. <b>Green</b> bounces you, <b>pink</b> makes you fast, and white <b>primer</b> makes a dark panel take portals.</li>
-            <li><b>Water</b> goes through portals too, and leaves as fast as it arrived: the further it fell, the further it flies. It fills a pool, and crates float. Pond water is safe: fall in and you are put back on the bank.</li>
+            <li><b>Water</b> goes through portals too, and leaves as fast as it arrived: the further it fell, the further it flies. It fills a pool, and crates float. Pond water is safe: fall in and you are put back on the bank. A drained pond with no steps is the same: you are lifted out, and whatever you were carrying stays down there until the water brings it up.</li>
             <li>A <b>prism crate</b> sends a light beam out of its lens, which points where you were looking when you put it down.</li>
             <li><b>Sparks</b> fly straight and bounce. Send one into a <b>socket</b> to open its door. They sting.</li>
             <li><b>Fire</b> comes from gas burners. A flame is four metres long and goes through portals, but the four metres are shared by the whole path: what it spends before the portal it does not have after it. It burns through straps and boards, and it lights a <b>pilot light</b>, which is then a burner of its own. Water puts fire out, and a flame stops at the surface of a pool. A red <b>drain valve</b> (GRAB) empties a pond.</li>
@@ -709,7 +709,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.59";
+const VERSION = "v8.60";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -2063,7 +2063,7 @@ function level12() {
     line: "Come out of the wall. I had a point to make about that sentry, and I refuse to make it to a doorway." });
   h.signs.push(chSign(35, "THE LAST WORD", 8, 5));
   return Object.assign(h, {
-    num: 35, name: "The Last Word", track: 1, sevenSlot: { pos: [9, 0.95, 0], n: [0, 0, 1] },
+    num: 35, name: "The Last Word", track: 1, sevenSlot: { pos: [8.4, 0.95, 0], n: [0, 0, 1] },
     say: {
       intro: ["This chamber uses everything so far: the cube, the light, the field, and a sentry, who has been waiting.", "I would wish you luck. I would also be lying, and I only do that when I have to."],
       hint: ["The field forgets your portals for you. It is the only thing in this building with a shorter memory than yours."], hint2: ["The cell has one panel and three customers. They cannot all use it at once, and the sentry is in the queue."],
@@ -2660,7 +2660,30 @@ function level59() {
     ...[19, 20.2].flatMap((x, k) => [["cyl", x, 4.6, 6.82, 0.36, 0.04, 0, 0x23282c, Math.PI / 2, Math.PI / 2], ["cyl", x, 4.6, 6.85, 0.3, 0.04, 0, 0xd8d4c4, Math.PI / 2, Math.PI / 2],      // two pressure gauges on the boiler's flank: a dark bezel, a pale dial,
       ["box", x + (k ? 0.07 : -0.09), 4.68, 6.875, 0.03, 0.24, 0.012, 0xb0251c, 0, k ? -0.7 : 0.9], ["cyl", x, 4.6, 6.88, 0.04, 0.02, 0, 0x23282c, Math.PI / 2, Math.PI / 2],      // a red needle (the two do not agree) and its boss,
       ...[-1, 0, 1].map(t => ["box", x + t * 0.2, 4.6 + (t ? 0.12 : 0.23), 6.873, 0.02, 0.07, 0.008, 0x23282c, 0, -t * 0.9])])];      // and three marks round the dial
+  // v8.60 (sealed-rooms-plan.md 6.1): BOILER 1, CONDEMNED. A room within a room, in the corner past the pilot light. A cold steel shell, 4.5 m high, no door:
+  // one inspection hatch in its south side, sill 1.6 m (a jump is 1.06 m; standing on the room's crate you get in). Inside: a step under the hatch (the
+  // way out), a shelf with a brass plate, and at the back the firebox behind a doorway boarded shut. One white panel, on the INSIDE of the hatch's own
+  // wall, faces the boards 2.6 m away: nothing outside can see it (it is on the wall the only opening is in). The other end has to be the pilot light's
+  // own panel, which shows from the step, down through the hatch. The main burner would fall 0.3 m short (2.0 + 0.3 < 2.6); the pilot's 3.4 m reach.
+  // (The plan's way in was a throw through a top hatch. No throw in this room goes anywhere near a place the pilot's panel can be seen from: K and F
+  // only throw you along x = 24. The plan allowed a plainer way in; the firebox problem is as planned.)
+  // Do not: put an opening in any other wall of the shell (it would show the inner panel to the room), or lower the sill
+  B.push(bx(29.6, 0, 9.9, 29.9, 4.2, W, "dark"), bx(29.6, 4.2, 9.6, L, 4.5, W, "dark"),                // west wall, roof
+    bx(29.6, 0, 9.6, 30.6, 4.2, 9.9, "dark"), bx(31.7, 0, 9.6, L, 4.2, 9.9, "dark"), bx(30.6, 0, 9.6, 31.7, 1.6, 9.9, "dark"), bx(30.6, 3.6, 9.6, 31.7, 4.2, 9.9, "dark"),      // south wall, round the hatch (1.1 m wide, 1.6 to 3.6 m: you are 1.8 m tall)
+    bx(30.6, 0, 9.9, 31.7, 0.8, 10.5, "dark"),                                                           // the step inside, under the hatch
+    bx(29.9, 0, 12.6, 32.45, 4.2, 12.9, "dark"), bx(33.65, 0, 12.6, L, 4.2, 12.9, "dark"), bx(32.45, 2.2, 12.6, 33.65, 4.2, 12.9, "dark"),      // the firebox's front, round its doorway
+    bx(30.0, 1.6, 12.3, 31.3, 1.7, 12.6, "dark"));                                                       // the shelf
+  whiteOn(h, bx(32.3, 0.4, 9.9, 33.8, 2.6, 10.0));                                                       // the inner panel: on the inside of the south wall, facing the boards
+  h.boards.push({ id: "firebox", min: [32.45, 0, 12.6], max: [33.65, 2.2, 12.9] });
+  h.lamps.push(Object.assign(lamp(31.6, 3.5, 11.3, .2, 4.5, ...WARM), { bare: true }), Object.assign(lamp(31.2, 1.6, 13.45, .3, 2.6, 1, .45, .2), { bare: true }));
+  (h.denAir = h.denAir || []).push([29.9, 0, 9.9, L, 4.2, W]);
+  h.items = (h.items || []).concat([{ id: "plate1", kind: "pickup", look: "plate", name: "A brass plate: BOILER 1. CONDEMNED.", pos: [30.65, 1.7, 12.45] },
+    { id: "photo1", kind: "page", photo: "opening", title: "Opening day", text: ["Opening day.", "I said look at the camera.", "They did. Not mine.  - O."], pos: [31.3, 0, 13.45] }]);
+  (h.secrets = h.secrets || []).push({ kind: "sealed", what: "sealed room", id: "boiler1", air: { min: [29.9, 0, 9.9], max: [L, 4.2, 12.6] }, inside: [32.2, 0, 11.4], out: [[31.15, 10.9], [31.15, 10.2, "jump"], [31.15, 8.4, "jump"]],
+    open: { c: [31.15, 2.6, 9.6], n: [0, 0, -1], w: 1.1, h: 2.0 }, finds: ["plate1", "photo1"], badge: false, way: "step", whiteIn: "the inner panel is on the inside of the wall the hatch is in: no spot outside can see it (robot: shortcut, Pilot Light)", seen: [[31, 0, 7]], more: [] });
   h.route = [[2, 0, 7], [9, 0, 6], [20, 0, 10.5], [26.5, 0, 12], [29, 0, 6], [31.5, 0, 4.4]];
+  h.signs.push(hint("BOILER 1", [29.599, 3.4, 11.9], [-1, 0, 0], 2.4, 0.64), hint("CONDEMNED", [29.599, 2.75, 11.9], [-1, 0, 0], 1.7, 0.4),
+    scrawl("BOILER 1 WENT COLD BEFORE I DID.", "I KEPT SOMETHING WARM IN IT.  - O.", [27.6, 1.7, W - 0.001], [0, 0, -1], 3.0, 0.8));
   h.signs.push(chSign(49, "PILOT LIGHT", 3.2, 4.4), hint("BOILER 2", [15.999, 4.6, 3.4], [-1, 0, 0], 3.0, 0.8), hint("PILOT", [27.001, 3.2, 5], [1, 0, 0], 1.5, 0.45), hint("ASH PIT", [24.2, 2.6, W - 0.001], [0, 0, -1], 2.0, 0.5),
     scrawl("IT STILL HEATS THE WHOLE BUILDING.", "FOR NOBODY.  - O.", [19.5, 1.9, 6.801], [0, 0, 1], 3.6, 0.9));
   return Object.assign(h, { num: 59, name: "Pilot Light", track: 1, say: {
@@ -2683,6 +2706,17 @@ function level59() {
 // No trap: the dry pond has steps out; the full pond puts you back on the bank; the hole and the roof only drop you on the floor; you can jump out of the trough.
 // No way across but the fall: the bank has a glass balustrade, the deck has a kerb, and the pond is wall to wall (robots: running jumps from the bank and from the top step all end in the pond).
 function level58() {
+  // v8.60 (run order batch 4 = Batch L step L-3): Water Feature, version 2, with fire. What stays: the fountain, the long fall, the basin, the high panel,
+  // the fenced pond, the fall you take yourself, the deck and its button. What is new: the crate hangs by a strap inside the pond, under the full water
+  // line; a burner on the paving under the high panel (1 m from its own panel, so 3 m of flame are left); a panel low in the pond's far wall, 1.75 m
+  // from the strap, which only the top of the stairs and the roof can shoot (the balustrade is glass all the way round now, and the pond has no steps);
+  // a drain valve on the bank; and on the deck a pilot light and a panel that faces away from the pond. The door wants the crate and the pilot light.
+  // ORDER: fill the pond first and the low panel is under water, where nothing burns: open the drain and start again. Nobody stays in the dry pond
+  // (the pool's `pit`): you are put back on the bank without what you were carrying, so the crate only ever comes out on the water.
+  // (The plan had the flame reach the strap out of the high panel. It cannot: that flame is 4.8 m up and dies over the bank, and a strap it could reach
+  // would be above the water, so the order would not matter. That flame falling short is now the first plan that fails.)
+  // Do not: turn the deck's panel to face the pond or the near side (it would be a way across), give the low panel a way to be shot from the bank,
+  // put any flame's way out within reach of the strap above the water line (the high panel's flame dies 2.2 m short of it), or anything the v8.46 note forbids (kerb, balustrade, basin tile, standable things by the pond)
   const L = 36, W = 14, H = 11, h = shell({ cells: [[0, 0, 0, L, H, W]], start: { pos: [2, 0, 9], yaw: -Math.PI / 2 } });
   const B = h.boxes;
   opening(h, [24, -3, 0, 27.5, 0, W]);                                                                   // the pond: 3.5 m across, wall to wall, 3 m deep
@@ -2698,36 +2732,40 @@ function level58() {
   refinish(h, [8.6, 5.9, 1.25, 11, 6, 3.75], "white");                                                   // the top bowl's tile, under the spout
   refinish(h, [5.2, -0.1, 1.35, 7.5, 0, 3.65], "white");                                                   // the basin's tile, under the long fall
   refinish(h, [20.4, 3.6, 1.7, 20.5, 6.0, 3.3], "white");                                                // the panel: high on the end of the block, its middle 4.8 m up, facing the pond
-  B.push(bx(23.6, 0, 13.0, 24, 3.3, 13.1, "dark"), bx(23.6, 0.35, 13.1, 24, 3.3, W, "dark"), bx(24, 3.2, 13.0, 25, 3.3, W, "dark"));      // the notch's jamb, the pier over it (the notch is 0.95 m high: a crate goes through, you do not), and the skimmer's lid
-  h.panes.push({ min: [24, -3, 13.0], max: [24.9, 3.2, 13.1] }, { min: [24.9, -3, 13.0], max: [25, 3.2, W] });      // the skimmer: a glass column in the pond's corner. You can see the crate; nothing reaches it but water
-  for (const [z0, z1] of [[0, 3.6], [3.6, 7.2], [7.2, 10.8], [12, 13.0]]) h.panes.push({ min: [23.8, 0, z0], max: [24, 1.6, z1] });      // the glass balustrade along the bank (too high to jump onto), with a gap at the steps
-  for (let i = 0; i < 20; i++) {                                                                         // the steps out of the dry pond, along its near wall, up to the gap in the balustrade. Open underneath at the top end: the cupboard under the stairs
-    const z0 = 6 + i * 0.3, top = -3 + (i + 1) * 0.15, open = top - 0.25 >= -1.15;
-    B.push(bx(24, open ? top - 0.25 : -3, z0, 25.2, top, z0 + 0.3, "dark")); if (open && i < 16) B.push(bx(25.08, -3, z0, 25.2, top - 0.25, z0 + 0.3, "dark"));      // its side is walled, but for the last four steps: that is the way in
-  }
-  B.push(bx(24, -3, 12, 25.2, 0, 12.12, "dark"));                                                        // and its end is walled, so it cannot be seen from the bank, the deck or the roof
+  B.push(bx(23.6, 0, 13.0, 24, 3.3, 13.1, "dark"), bx(23.6, 0.35, 13.1, 24, 3.3, W, "dark"));      // the notch's jamb and the pier over it (the notch is 0.95 m high: a crate goes through, you do not)
+  for (const [z0, z1] of [[0, 3.6], [3.6, 7.2], [7.2, 10.8], [10.8, 13.0]]) h.panes.push({ min: [23.8, 0, z0], max: [24, 1.6, z1] });      // the glass balustrade along the bank (too high to jump onto). v8.60: no gap: the pond has no steps now
   B.push(bx(12, 0, 9.2, 14.4, 0.45, 9.8, "dark"), bx(16.4, 0, 11.2, 17.6, 0.7, 12.4, "dark"), bx(12.2, 0, 11.6, 13.4, 0.7, 12.8, "dark"));      // a bench and two planters
   h.sprayers = [{ pos: [9.8, 6.52, 2.5], dir: [0, -1, 0], kind: "water", id: "spout" }, { pos: [6.35, 5.98, 2.5], dir: [0, -1, 0], kind: "water", id: "fall", feed: "bowl", pipe: false }];
   h.drains = [{ id: "bowl", min: [6.8, 5.8, 1.2], max: [11, 6.05, 3.8] }, { id: "basin", min: [5.2, -0.2, 1.35], max: [7.5, 0.05, 3.65], grate: [7.1, 0, 3.25, 0.5, 0.5] },
     { id: "pave", min: [22, -0.2, 1.4], max: [23.6, 0.05, 3.6], grate: [22.8, 0, 2.5, 1.4, 2.0] }];
   h.sheets = [{ x0: 6.8, x1: 11, z0: 1.2, z1: 3.8, y: 6.025, flow: [-1, 0], feed: "bowl" }, { x0: 5.2, x1: 7.5, z0: 1.35, z1: 3.65, y: 0.022, feed: "basin" }, { x0: 21.8, x1: 23.6, z0: 13.1, z1: W, y: -0.67, flow: [-1, 0], full: "pond" }];
-  h.pools = [{ id: "pond", x0: 24, x1: 27.5, z0: 0, z1: W, y: -3, fill: { from: -2.98, to: -0.1, drops: 150 }, safe: true, bank: [22, 0, 8, -Math.PI / 2], gather: [24.7, 11.2, 1.2],      // a crate thrown into the full pond drifts to the top of the steps, by the gap in the balustrade
+  h.pools = [{ id: "pond", x0: 24, x1: 27.5, z0: 0, z1: W, y: -3, fill: { from: -2.98, to: -0.1, drops: 150 }, safe: true, bank: [22, 0, 8, -Math.PI / 2], gather: [24.45, 13.4, 1.2], pit: -1.2,      // v8.60: what floats in the full pond drifts to the corner by the notch, and out. pit: nobody stays down in the dry pond
     line: "The pond is full. It has not been full since the staff picnic. There was only the one picnic.", dunk: "Staff are reminded that the pond is ornamental.",
     parts: [{ x0: 24, x1: 24.9, z0: 13.1, z1: W, cur: [-1.6, 0], vol: -3 }], spill: { min: [21.9, -0.75, 13.1], max: [24.92, 0.6, W], push: [-2.2, 0] } }];
-  h.cubes = [[24.45, -2.64, 13.55]]; h.plates = [{ pos: [29.6, 0.6, 11.6], door: "d1" }]; h.doors = [sideDoor(h)]; h.par = [240, 2];
+  h.cubes = [[25.75, -1.65, 7.25]]; h.plates = [{ pos: [29.6, 0.6, 11.6], door: "d1" }]; h.par = [300, 7];
+  h.doors = [Object.assign(sideDoor(h, "d1", 2), { ev: "lit:pilot" })];                                  // the crate on the button, and the pilot light lit
+  h.straps = [{ id: "sling", pos: [25.75, -1.3, 7.25], top: H, cube: 0 }];                               // the crate hangs 1 m over the dry floor, on a strap from the ceiling. (A rail across the pond was tried: the floating crate caught under it.)
+  refinish(h, [27.5, -1.85, 6.5, 27.6, 0.45, 8.0], "white");                                             // the low panel: in the pond's far wall, level with the strap and 1.75 m from it. Seen from the bank through the glass; shot only from above
+  refinish(h, [20.4, 0.6, 1.7, 20.5, 2.9, 3.3], "white");                                                // the burner's panel, on the end of the block under the high one, facing the pond (so the deck can shoot it too, over the glass)
+  B.push(bx(21.95, 0, 2.38, 22.2, 1.62, 2.62, "dark"));                                                  // the burner's stand
+  B.push(bx(31.2, 0.6, 5.0, 31.6, 3.3, 7.0, "dark")); whiteOn(h, bx(31.6, 0.65, 5.2, 31.7, 2.95, 6.7));  // a pier on the deck, and the deck's panel on the side of it that faces AWAY from the pond: nothing on the near side can see it
+  B.push(bx(32.2, 0.6, 5.85, 32.4, 0.94, 6.05, "dark"));                                                  // the pilot light's stand
+  B.push(bx(32.7, 0.6, 5.25, 32.85, 3.0, 6.65, "dark"));                                                 // a scorched plate 1 m in front of it, past the pilot light: the flame that comes out stops there, not in whoever opened the portal (shoot the panel from one side)
+  h.burners = [{ id: "main", pos: [21.5, 1.75, 2.5], dir: [-1, 0, 0] },
+    { id: "pilot", pos: [32.3, 1.62, 5.95], dir: [0, 1, 0], pilot: true, reach: 0.7, line: "That pilot light went out the day the pond was drained. Nobody connected the two. I have, now." }];
+  B.push(bx(23.55, 0, 8.85, 23.8, 1.5, 9.15, "dark")); h.valves = [{ id: "drain", pool: "pond", pos: [23.55, 1.15, 9], n: [-1, 0, 0], time: 10 }];      // the pond's drain valve, on a post on the bank
   h.chutes = [{ min: [5.9, 0, 1.95], max: [6.8, 6.3, 3.05] }];                                           // the fall under the hole: no steering on the way down
-  h.lamps.push(lamp(25.8, -0.7, 7, .45, 7, .7, .9, 1), Object.assign(lamp(7.5, 4.5, 4.2, .4, 6, ...WARM), { bare: true }), Object.assign(lamp(24.6, -1.5, 11, .25, 2.4, ...WARM), { bare: true }));
+  h.lamps.push(lamp(25.8, -0.7, 7, .45, 7, .7, .9, 1), Object.assign(lamp(7.5, 4.5, 4.2, .4, 6, ...WARM), { bare: true }));
   B.push(bx(9.73, 7.0, 2.43, 9.87, H, 2.57, "dark"), bx(16.95, 0.7, 11.75, 17.05, 2.5, 11.85, "dark"), bx(12.75, 0.7, 12.15, 12.85, 2.1, 12.25, "dark"));      // the spout's riser, down from the ceiling, and a dead tree in each planter (all solid: nothing within reach is a ghost)
-  h.items = [{ id: "coins", kind: "pickup", look: "mug", name: "A mug of coins from the fountain. Every one of them was a wish", pos: [24.55, -3, 10.4] }];
-  (h.secrets = h.secrets || []).push({ kind: "corner", what: "under the pond steps", id: "under50", finds: ["coins"], way: "dry", how: "Go down into the pond while it is dry. The steps are open underneath at their top end, on the side away from the bank.", lit: true, cover: null, badge: false, more: [],
-    seen: [[26.6, -3, 11.4]], open: { c: [25.14, -1.9, 11.4], n: [1, 0, 0], w: 1.2, h: 2.2 }, at: [24.55, -3, 10.4], air: { min: [24, -3, 9.9], max: [25.08, -0.25, 12] }, wall: "face" });
-  h.route = [[2, 0, 9], [4.5, 0, 6], [22.3, 0, 6], [21.2, 0, 12.4], [20, 6, 5.8], [8.5, 6, 2.5], [30, 0.6, 2.5], [29.6, 0.6, 10.4]];
+  // v8.60: the mug of fountain coins was under the pond steps, which are gone. It is on the overhang behind the weir box now: up on the roof, round the back of the wall the water runs through
+  corner(h, { id: "weir51", find: { id: "coins", kind: "pickup", look: "mug", name: "A mug of coins from the fountain. Every one of them was a wish" }, perch: [5.3, 6, 2.5], way: "roof", how: "Up on the roof, walk round the weir box to the strip of overhang behind its wall.", seen: [[5.35, 6, 4.2]] });
+  h.route = [[2, 0, 9], [21.5, 0, 6.5], [19.8, 6, 5.8], [4.5, 0, 6], [21.2, 0, 12.4], [8.5, 6, 2.5], [30, 0.6, 2.5], [29.6, 0.6, 10.4], [33.5, 0.6, 3.5], [33.5, 0.6, 6]];
   h.signs.push(chSign(50, "WATER FEATURE", 2.6, 4.4), hint("POND DRAINED FOR CLEANING", [21.6, 2.3, W - 0.001], [0, 0, -1], 3.4, 0.7),
-    scrawl("THEY THREW COINS IN.", "NOBODY ASKED WHAT FOR.  - O.", [7.999, 2.3, 2.5], [-1, 0, 0], 2.5, 0.8));      // behind the long fall. Not a hint to the room: a nudge toward the mug under the pond steps
+    scrawl("THEY THREW COINS IN.", "NOBODY ASKED WHAT FOR.  - O.", [7.999, 2.3, 2.5], [-1, 0, 0], 2.5, 0.8));      // behind the long fall. Not a hint to the room: a nudge toward the mug (v8.60: it is straight above, behind the weir box)
   return Object.assign(h, { num: 58, name: "Water Feature", track: 0, say: {
-    intro: ["This is the staff atrium. The fountain was put in for morale. The morale left. I kept the fountain.", "The pond was drained for cleaning, and nobody came back to fill it. The way on is across it. The door wants a weight, and the weight is in the pond."],
-    hint: ["Water is like paste. It is not clever. It leaves a portal exactly as fast as it arrived, and in this room it has two places to arrive."],
-    hint2: ["The top bowl gives you a dribble. The long fall gives you a river. Send the long fall into the pond and wait for what floats. Then take the same fall yourself."],
+    intro: ["This is the staff atrium. The fountain was put in for morale. The morale left. I kept the fountain.", "The pond was drained for cleaning, and nobody came back to fill it. The way on is across it. The door wants a weight and a flame. The weight is hanging in the pond. The flame is yours to arrange."],
+    hint: ["Water beats fire. It always has. Decide which of them you need first, and do not expect the other to wait politely."],
+    hint2: ["A strap burns while it is dry, and a crate floats once it is not. A pond can be emptied as well as filled. I would look at it from higher up."],
     done: ["You filled the pond. Forty-one years of maintenance requests, and it took a courier. I have closed the ticket."] } });
 }
 function level34() {
@@ -3004,26 +3042,46 @@ function level43() {
     done: ["Three seconds was plenty. I said it would be. I did not say it to you, but I said it."] } });
 }
 function level44() {
-  // v6.4 Crate Seven: the layout is the v5.0 one, with the exit moved up onto a ledge. The crate cannot pass the field, so it crosses by portal. The two
-  // slow buttons want the crate and you; once they sleep you have three seconds, and the door is up a wall. The way up has to be open before you step off
-  const L = 30, W = 12, H = 7, h = hall({ L, W, H, zc: 6, ey: 2.8, ledge: 4 }); darkAll(h);
-  h.fields = [{ min: [15.85, 0, 0], max: [16.15, H, W] }];
-  whiteOn(h, bx(6, 0.05, W - 0.1, 7.5, 2.35, W));                                                   // this side of the field
-  whiteOn(h, bx(25.9, 0.05, 5.25, 26, 2.35, 6.75));                                                 // the foot of the ledge, seen through the field
-  whiteOn(h, bx(27, 2.8, W - 0.1, 28.5, 5.1, W));                                                  // v8.45 (Batch J step 5): up on the ledge, on its side wall (it was beside the door, the way Field Trip ended)
-  h.streams = [{ pos: [24.9, 0.06, 2.2], dir: [0, 1, 0], speed: 1 }];                              // v8.45: a second way up, at the foot of the ledge: a crate lift. It is slower than the door is patient
-  h.cubes = [[4, 0.35, 9, "seven"]];
-  h.plates = [{ pos: [20, 0, 4.4], door: "d1", hold: 3, charge: 3.5 }, { pos: [20, 0, 7.6], door: "d1", hold: 3, charge: 3.5 }]; h.doors = [exitDoor(L, 6, "d1", 2, 2.8)]; h.par = [100, 3];
-  h.boxes.push(bx(13, 0, 10.6, 13.6, 2, 11.2, "dark"));
-  // v8.39 (Batch I-4): the den that was here is cut; the chamber card is under the exit ledge (I3, above CHAMBERS)
-  h.signs.push(chSign(34, "CRATE SEVEN", 4.6, 4), scrawl("SEVEN IS A GOOD ONE.", "TAKE IT WITH YOU.  - O.", [10.5, 1.3, 12], [0, 0, -1], 3, 0.95));
-  for (const sg of h.signs) if (sg.kind === "exit") sg.pos = [sg.pos[0] - 0.02, sg.pos[1], sg.pos[2]];
-  return Object.assign(h, { badge: [14.5, 1, 11.4], num: 34, name: "Crate Seven", track: 1, say: {
+  // v8.60 (run order batch 4, crate-seven-plan.md): Crate Seven rebuilt. "Seven rides. You run." A U-shaped room: you walk in at the west end of the near
+  // arm (z 0 to 8), the room turns at the east end (the bend, x 20 to 28) and comes back along the far arm (z 9 to 17). The exit is beside where you
+  // start, on a ledge at the west end of the far arm, seen through the glass in the wall between the arms. Two slow buttons: one on the floor of the
+  // bend, which anything presses, and one inside a crate-sized hatch on the ledge by the door, which only a crate fits. A reset field across each arm:
+  // Seven goes home if it is carried through either, and you lose your portals. The crate lift at the foot of the ledge carries a crate up and tips it
+  // into the hatch; it carries you up too, slowly, onto the hatch's roof. Do not: put white where the start side can shoot it in the far arm, lower the
+  // hatch's roof below 1 m (a held crate snags) or raise its opening above 1.1 m, or move the floor button out of the bend
+  const L = 28, W = 17, H = 7, h = hall({ L, W, H, zc: 4, exit: { wall: "zW", at: 2, y: 2.8 } }); darkAll(h);
+  const B = h.boxes; h.panes = h.panes || [];
+  B.push(bx(0, 0, 8, 20, H, 9, "dark"));                                                            // the wall between the arms
+  pane(h, [1.5, 1.0, 8, 7.5, 6.2, 9]);                                                              // glass by the way in: the exit, the hatch and the top of the lift, a few metres away
+  B.push(bx(0, 0, 9, 5, 2.8, W, "dark"));                                                           // the exit ledge
+  h.lamps = h.lamps.filter(l => Math.abs(l.z - W / 2) > 0.1); h.fixtures = [];
+  for (const [x, z] of [[4, 4], [13, 4], [24, 4], [24, 13], [13, 13], [4, 13]]) { h.lamps.push(lamp(x, H - .3, z, .55, 10)); h.fixtures.push([x, H, z]); }
+  h.start = { pos: [2, 0, 4], yaw: -Math.PI / 2, pitch: -0.05 }; h.cams = [{ pos: [0, H - 0.9, 6.4], n: [1, 0, 0] }];
+  h.fields = [{ min: [11.85, 0, 0], max: [12.15, H, 8] }, { min: [18.85, 0, 9], max: [19.15, H, W] }];
+  B.push(bx(3.5, 0, 6.3, 4.5, 0.5, 7.3, "dark"));                                                   // Seven's stand
+  h.cubes = [[4, 0.85, 6.8, "seven"]];
+  // the hatch: a steel box on the ledge beside the door. Open to the lift on its east end and, over a sill, to the ledge on its west end. A crate fits. You do not
+  B.push(bx(3.5, 2.8, 14.5, 5, 3.95, 14.65, "dark"), bx(3.5, 2.8, 15.85, 5, 3.95, W, "dark"), bx(3.5, 3.85, 14.65, 5, 3.95, 15.85, "dark"), bx(3.5, 2.8, 14.65, 3.62, 3.08, 15.85, "dark"));
+  h.plates = [{ pos: [24.6, 0, 4], door: "d1", hold: 3, charge: 3.5 }, { pos: [4.3, 2.8, 15.25], door: "d1", hold: 3, charge: 3.5, only: "cube", size: 0.55 }];
+  h.streams = [{ pos: [6.45, 3.3, 15.25], dir: [-1, 0, 0], speed: 1.3, len: 2.05, cargo: true, bare: true, thin: 0.45 },      // the tip: a crate at the top of the lift is carried in over the hatch's button and let go
+    { pos: [5.95, 0.06, 15.25], dir: [0, 1, 0], speed: 1, len: 4.9, pspeed: 1.6, plen: 3.5 }];                 // the crate lift. You ride it at 1 m a second: 4.9 s to the hatch's roof, and the door gives you three
+  h.doors = [sideDoor(h, "d1", 2)]; h.par = [150, 6];
+  whiteOn(h, bx(6, 0.05, 0, 7.5, 2.35, 0.1));                                                       // the start side
+  whiteOn(h, bx(L - 0.1, 0.05, 3.25, L, 2.35, 4.75));                                               // the bend's panel: straight down the near arm, through the first field
+  whiteOn(h, bx(5, 0.05, 10.6, 5.1, 2.35, 12.1));                                                   // low in the far arm, on the ledge's face: from the bend, through the second field
+  whiteOn(h, bx(0, 2.85, 10.2, 0.1, 5.15, 11.7));                                                   // on the ledge, in its end wall: from the bend too. The start sees none of the far arm's white (the glass stops a shot)
+  whiteOn(h, bx(0, 0.05, 0.6, 0.1, 2.35, 2.1));                                                     // spares: behind you at the start,
+  whiteOn(h, bx(22.5, 0.05, W - 0.1, 24, 2.35, W));                                                 // in the bend, across from where you come out,
+  whiteOn(h, bx(9, 0.05, W - 0.1, 10.5, 2.35, W));                                                  // and low in the far arm. None of them is a way up
+  h.signs.push(chSign(34, "CRATE SEVEN", 4.6, 4), scrawl("SEVEN IS A GOOD ONE.", "TAKE IT WITH YOU.  - O.", [9.6, 1.3, 0], [0, 0, 1], 3, 0.95));
+  return Object.assign(h, { num: 34, name: "Crate Seven", track: 1,
+    evs: [{ min: [22.6, 0, 2], max: [26.6, 3, 6], ev: "seven:watch", line: "You are watching a crate ride a lift. I am watching you watch it. One of us should be embarrassed.", when: W => W.cubes.some(c => c.seven && c.strm) || (W.plates[1].pressed && W.plates[1].chg < 3.4) }],
+    say: {
     intro: ["This is crate number seven. Somebody on the staff put tape on it and wrote the number by hand. That is against regulations. So is talking to it. They did both.", "It is equipment. You will carry it to the buttons, and you will not become attached to it. I mention this because of what happened last time."],
-    hint: ["The buttons are slow to wake and quick to sleep. You are the other way round. Plan accordingly."], hint2: ["Open the way up before you step off the second slow button. After that, you will only have three seconds."],
-    done: ["You left crate seven on the button. Correct. It is equipment. It is sitting there now, on its own, in the dark, and that is completely fine."],
+    hint: ["The lift was built for crates. I noticed you tried it anyway."], hint2: ["The buttons do not care which of you is which. The hatch does."],
+    done: ["You left crate seven in the hatch. Correct. It is equipment. It is sitting there now, on its own, in the dark, and that is completely fine."],
     done7: ["You have taken crate seven with you. That is theft of facility property. I have filed the report. Nobody will read it. Keep the crate."],
-    doneAway: ["Crate seven is not on the button. It is not with you either. It is lying about somewhere, being a loose end. I dislike loose ends. Nobody else is here to dislike them, so it falls to me."] } });
+    doneAway: ["Crate seven is not in the hatch. It is not with you either. It is lying about somewhere, being a loose end. I dislike loose ends. Nobody else is here to dislike them, so it falls to me."] } });
 }
 function level45() {
   // v8.26: she argues back harder. The presses run wall to wall (there was a lane round each end) and no longer stop at Three: the way out is a run
@@ -4634,7 +4692,7 @@ const CAM_PLAN = {
   "Walkway": [{ m: "overEntry", look: "start" }],
   "Updraft": "none",
   "Primer": [{ m: "corner", w: "z0", a: 1, look: "start" }],
-  "Crate Seven": [{ m: "lowDoor", look: "start" }],
+  "Crate Seven": [{ m: "lowDoor", w: "z1", a: 2, look: "start" }],      // v8.60: the exit is on a ledge in the side wall now; the camera is still over its door
   "The Last Word": "none",
   "Cold Storage": [{ m: "window", office: 0, look: "start" }],
   "Retrieval": [{ m: "corner", w: "z1", a: 1, look: "start" }],
@@ -4784,7 +4842,7 @@ function secretAudit(only) {
         X.seenFrom = inView;
         if (S.cover) X.probs.push("sealed room: has a cover (" + S.cover + "); rule 2 is no door, no cover, no trigger");
         for (const d of lv.doors || []) if (d.min && hitA(d, 0)) X.probs.push("sealed room: a door (" + d.id + ") opens into it");
-        for (const b of lv.boxes) if (b.portal && hitA(b)) { X.probs.push("sealed room: a white surface inside (rule 6)"); break; }
+        if (!S.whiteIn) for (const b of lv.boxes) if (b.portal && hitA(b)) { X.probs.push("sealed room: a white surface inside (rule 6)"); break; }      // v8.60: whiteIn (a written reason): white that no spot outside can see is allowed (a room within a room needs one panel); a robot proves it
         // the lowest lip: for points 0.45 m outside each wall, the least height (over the floor out there) at which you can see straight in. A jump gets your feet 1.08 m up
         let lip = 99, lipAt = null;
         const sides = [[0, -1], [0, 1], [2, -1], [2, 1]];
@@ -5043,18 +5101,18 @@ const I3 = {
   },
   // 34. Key card 15: in a cupboard under the exit ledge. It opens when both slow buttons are counting down with nothing on them: that is, when you lift Seven off its
   // button and step off your own (what O. tells you to do), and then it stays open
-  "Crate Seven": h => {
-    h.route = [[8, 0, 7], [4.6, 0, 7.8], [6.75, 0, 10.6], [21.4, 0, 4.4], [18.5, 0, 8.6], [20, 0, 7.6], [24.5, 0, 6], [27, 2.8, 6], [29, 2.8, 6]];
-    corner(h, { id: "card15", o: [25, 0.6, 10.9], dir: [1, 0, 0], a: 10.9, y: 0.2, w: 0.9, hh: 0.9, d: 0.6, lit: true, badge: true, by: 0.4, br: 1.3, door: "lock34", way: "seven", seen: [[24, 0, 10.5]] });
+  "Crate Seven": h => {      // v8.60: the room is rebuilt (level44). The cupboard is in the ledge's face by the wall between the arms; the trigger is the same, and is now the moment you take Seven out of the hatch at the door
+    h.route = [[4, 0, 2.5], [5.2, 0, 6.6], [6.75, 0, 1.2], [27, 0, 4], [24, 0, 12], [6, 0, 11.35], [7.2, 0, 15.25], [24.6, 0, 4], [1, 2.8, 10.95], [2, 2.8, 15.5], [2, 2.8, 18.5]];
+    corner(h, { id: "card15", o: [7, 0.6, 9.8], dir: [-1, 0, 0], a: 9.8, y: 0.2, w: 0.9, hh: 0.9, d: 0.6, lit: true, badge: true, by: 0.4, br: 1.3, door: "lock34", way: "seven", seen: [[7, 0, 10]] });
     ajar(h, "z0", 22);
-    h.doors.push({ id: "lock34", min: [26.02, 0.2, 10.4], max: [26.15, 1.1, 11.4], rise: 1.0, need: 1, hide: true, latch: true, when: W => W.plates.slice(0, 2).every(p => p.left > 0 && !p.pressed) });
+    h.doors.push({ id: "lock34", min: [4.85, 0.2, 9.3], max: [4.98, 1.1, 10.3], rise: 1.0, need: 1, hide: true, latch: true, when: W => W.plates.slice(0, 2).every(p => p.left > 0 && !p.pressed) });
   },
   // 35. A receiver nobody lights, on the far wall of the near side. The light reaches it out of the way-in panel: one panel the room never sends it to. The den's panel in the wall opens
   "The Last Word": h => {
     h.route = [[12, 0, 4.9], [15, 0, 4.9], [17, 0, 0.6], [27.6, 0, 0.6], [27.6, 0, 6.5], [26.9, 0, 8], [33, 0, 2.2], [27, 0, 5], [15, 0, 6], [12, 0, 6], [5, 0, 2.43], [4.3, 0, 2.8], [5.75, 0, 1.6], [24.6, 0, 10.75], [11, 0, 6], [16, 0, 6], [21.5, 0, 9.5], [17, 0, 6.9], [34, 0, 6]];
-    denCover(h, { id: "cover35", way: "beam", seen: [[3, 0, 8]] });
+    denCover(h, { id: "cover35", way: "beam", seen: [[3, 0, 8]], when: W => sevenSlotted && sevenHere === W.idx });
     h.receivers.push({ pos: [5.75, 1.15, 12], n: [0, 0, -1], w: 1.0, h: 1.0, door: "cover35" });
-    const r = h.dens[0]; h.sevenSlot = { pos: [r.xa + 1.37, r.sy + 0.95, r.zs + r.out * 2], n: [0, 0, r.out], so: 0.82, sw: 1.15, sh: 0.4 };      // O.'s slot for Crate Seven is in his den now, on the wall beside the doorway (it was out on the room's wall)
+    // v8.60 (crate-seven-plan.md 4.1, 4.2): O.'s slot for Crate Seven is back out on the room's near wall (level12's own sevenSlot), where you step out of the lift, and putting Seven in it opens this den's cover
   },
   // 36. Key card 16: in the back of the pump housing past the field, on the side that faces the channel wall. A light is on in there
   "Cold Storage": h => {
@@ -5772,6 +5830,9 @@ function buildLevel(idx) {
   disposeLevel();
   const lv = LEVEL_FUNCS[idx](); lv.num = ROOM[idx].c + 1;
   if (sevenHere >= 0 && sevenHere !== idx) { sevenHere = -1; sevenSlotted = false; }          // v8.4: Crate Seven only rides one lift
+  if (lv.end && sevenKept()) {                // v8.60 (crate-seven-plan.md 4.4): O. kept it safe. Seven is waiting by the last door, and you can walk out with it
+    lv.sevenBack = true; lv.cubes.push([13.4, 0.35, 6.9, "seven"]); lv.signs.push(scrawl("KEPT IT SAFE.", "LIKE I SAID.  - O.", [13.4, 1.45, 8 - 0.001], [0, 0, -1], 2.3, 0.8));
+  }
   if (sevenHere === idx) {
     const s = lv.start, f = [-Math.sin(s.yaw), -Math.cos(s.yaw)];
     if (!sevenSlotted) lv.cubes.push([s.pos[0] + f[0] * 1.1, s.pos[1] + 0.35, s.pos[2] + f[1] * 1.1, "seven"]);    // its home in this room: just out of the lift
@@ -5958,7 +6019,7 @@ function buildLevel(idx) {
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.07, 32), MAT.plateTop.clone()); top.position.y = 0.105; top.userData.ownMat = 1;
     const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .32, .12) });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.035, 10, 64), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = 0.1; ring.userData.ownMat = 1;
-    g.add(base, top, ring); g.position.set(p.pos[0], p.pos[1], p.pos[2]); levelGroup.add(g);
+    g.add(base, top, ring); g.position.set(p.pos[0], p.pos[1], p.pos[2]); if (p.size) g.scale.set(p.size, 1, p.size); levelGroup.add(g);      // v8.60: size (a small button, as in Crate Seven's hatch: it looks smaller; what presses it is unchanged)
     W.plates.push({ pos: p.pos.slice(), door: p.door, top, group: g, pressed: false, press: 0, ringMat, aim: 0, hold: p.hold || 0, left: 0, active: false, pump: p.pump || null, charge: p.charge || 0, chg: 0, cams: p.cams || 0, camN: 0, only: p.only || null });
     if (p.only) top.material.color.setRGB(p.only === "sentry" ? .78 : 1.7, p.only === "sentry" ? .8 : 1.1, p.only === "sentry" ? .95 : .18);      // v8.16: a scale that only takes one kind of thing (pale: a sentry; amber: a crate)
     if (p.cams) { top.material.color.setRGB(.25, 1.1, 2.2); const ticks = new THREE.Group(); for (let k = 0; k < p.cams; k++) { const a = k / p.cams * Math.PI * 2, t = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.12), MAT.doorRed); t.position.set(Math.cos(a) * 1.12, 0.06, Math.sin(a) * 1.12); ticks.add(t); } g.add(ticks); W.plates[W.plates.length - 1].ticks = ticks.children; }   // a camera scale: one tick round its rim per camera it wants
@@ -7394,6 +7455,7 @@ const tipOnce = k => { const n = store.get(k, 0); if (n >= 3) return false; stor
 // nearest point of the whole body (feet to eyes), and GRAB takes any card or find you are looking at within 2.8 m.
 function bodyReach(pos) { const pl = player, y0 = pl.p.y - HY, y1 = pl.p.y + EYE, dy = pos.y < y0 ? y0 - pos.y : pos.y > y1 ? pos.y - y1 : 0; return Math.hypot(pos.x - pl.p.x, pos.z - pl.p.z, dy); }
 function cardInView(pos, dmax) { const e = new V3(), f = new V3(); eyePos(e); viewDir(f); const v = pos.clone().sub(e), d = v.length(); if (d > dmax || v.dot(f) / d < 0.9) return false; const r = castRay(e, v.normalize(), d, false); return !(r.hit && r.hit.dist < d - 0.35); }
+const inPit = c => !!world && world.pools.some(a => a.pit != null && c.p.y < a.pit && poolPart(a, c.p.x, c.p.z));
 function useAction() {
   if (Lift.on) return;
   if (state !== "play" || !world) return;
@@ -7412,7 +7474,7 @@ function useAction() {
     tmpA.copy(c.p).sub(eye); const dist = tmpA.length(); if (dist > (c.kind === "sentry" ? 3.0 : 3.6)) continue;
     const dp = tmpA.dot(f) / dist; if (dp < (c.kind === "sentry" ? 0.78 : 0.84) || dist < 0.01) continue;
     const ray = castRay(eye, tmpA.clone().normalize(), dist, false); if (ray.hit && ray.hit.dist < dist - 0.5) continue;
-    if (c.raft || c.hung) continue;      // v8.47: a crate hanging on a strap cannot be taken
+    if (c.raft || c.hung || inPit(c)) continue;      // v8.47: a crate hanging on a strap cannot be taken (v8.60: nor one lying down in a dry pond with no way out: it comes out on the water)
     if (c.kind === "sentry" && c.state === "on" && c.seen > 0 && !(c.wake > 0)) { watched = true; continue; }   // not while it is looking at you
     if (c.bolt && c.state === "on") { bolted = true; continue; }                                                // bolted to the floor: think of something else
     if (dp > bs) { bs = dp; best = c; }
@@ -7425,7 +7487,7 @@ function useAction() {
       for (let k = 1; k < ray.segs.length && !best; k++) {
         const g = ray.segs[k], lim = Math.min(g.len, 4.2 - along);
         for (const c of props()) {
-          if (c.held || c.raft || c.hung || (c.bolt && c.state === "on") || (c.kind === "sentry" && c.state === "on" && c.seen > 0 && !(c.wake > 0))) continue;
+          if (c.held || c.raft || c.hung || inPit(c) || (c.bolt && c.state === "on") || (c.kind === "sentry" && c.state === "on" && c.seen > 0 && !(c.wake > 0))) continue;
           tmpA.copy(c.p).sub(g.o); const t = tmpA.dot(g.d); if (t < -0.3 || t > lim + 0.5) continue;
           const perp = tmpA.addScaledVector(g.d, -t).length(); if (perp > (c.kind === "sentry" ? 0.7 : 0.6)) continue;
           if (!best || t < bs) { best = c; bs = t; }
@@ -7449,7 +7511,7 @@ function useAction() {
     best.seen = 0; best.burst = 0; if (best.state === "on" && Math.random() < 0.35) sentryQuip(best, "grab", true);
     if (!sadosPick("grabSentry", false, true)) chatter("sadosCarry");
   } else if (best.kind === "camera") { if (tipOnce("tCam")) toast("Holding a camera. A camera scale weighs these."); sadosPick("grabCam", false, true); }
-  else if (best.seven) { toast("Holding Crate Seven."); if (!run.said.seven) { run.said.seven = 1; say("sevenGrab"); } }
+  else if (best.seven) { toast("Holding Crate Seven."); if (!run.said.seven) { run.said.seven = 1; if (world.lv.sevenBack) { sadosShutUp(); for (const l of LINES.sevenBack) say(null, l); } else say("sevenGrab"); } }
   else { if (best.prism ? tipOnce("tPrism") : tipOnce("tCube")) toast(best.prism ? "Holding the prism crate. Its lens points where you look." : "Holding the cube. Press grab again to put it down."); if (!sadosPick("grabCube", false, true)) chatter("sadosGrab"); }
 }
 function dropCube(quiet) {
@@ -7626,11 +7688,11 @@ function waterStep(dt) {
   Q.acc += dt; let n = 0; while (Q.acc >= 1 / 60 && n < 4) { Q.acc -= 1 / 60; n++; waterSub(1 / 60, false); } if (Q.acc > 0.1) Q.acc = 0;
   waterDraw(dt);
 }
-function poolOut(a) {                                  // a safe pool: you are put back on the bank (the no-trap rule), with whatever you were carrying
-  const pl = player, b = a.bank; sndAt(pl.p); sfx.splash(); flash("g");
+function poolOut(a, dry) {                                  // a safe pool: you are put back on the bank (the no-trap rule), with whatever you were carrying
+  const pl = player, b = a.bank; sndAt(pl.p); if (!dry) sfx.splash(); flash("g");
   pl.p.set(b[0], b[1] + HY + 0.03, b[2]); pl.v.set(0, 0, 0); pl.flyT = 0; pl.ground = false; if (b[3] != null) { pl.yaw = b[3]; pl.pitch = -0.05; }
   if (holding) { const t = holdTarget().target; setCubeState(holding, t, holding.q); holding.pv.copy(t); holding.snag = 0; }
-  run.dunked = (run.dunked || 0) + 1; toast("Out of the water, back on the bank");
+  run.dunked = (run.dunked || 0) + 1; toast(dry ? "Out of the pond, back on the bank" : "Out of the water, back on the bank");
   if (a.dunk && !a.dunkSaid) { a.dunkSaid = true; say(null, a.dunk); }
 }
 /* =====================================================================================
@@ -7861,10 +7923,10 @@ function v5Build(W, lv) {
     W.walks.push({ o, dir, when: d.when, parts, segs: [], sig: "" });
   }
   for (const d of (lv.streams || [])) {
-    const o = new V3(...d.pos), dir = new V3(...d.dir).normalize(), parts = [], tex = fieldTex(); tex.repeat.set(4, 1); v5Housing(o, dir, V5.glow, 0.9);
+    const o = new V3(...d.pos), dir = new V3(...d.dir).normalize(), parts = [], tex = fieldTex(); tex.repeat.set(4, 1); if (!d.bare) v5Housing(o, dir, V5.glow, 0.9);
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, color: new THREE.Color(.3, 1.5, 1.25) });
     for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(V5.tube, mat); if (i === 0) { m.userData.ownMat = 1; m.userData.ownMap = 1; } m.visible = false; m.frustumCulled = false; m.renderOrder = 5; levelGroup.add(m); parts.push(m); }
-    W.streams.push({ o, dir, speed: d.speed || 3, rev: !!d.rev, when: d.when, parts, segs: [], mat, tex });
+    W.streams.push({ o, dir, speed: d.speed || 3, rev: !!d.rev, when: d.when, parts, segs: [], mat, tex, len: d.len || 0, cargo: !!d.cargo, pspeed: d.pspeed || 0, plen: d.plen || 0, thin: d.thin || 1 });      // v8.60: len (the stream stops there, short of any wall), cargo (it carries things, never you), pspeed (its speed for things), plen (how far it carries things: they are let go there), thin (drawn narrower: 0.45 fits a crate-sized duct)
   }
   for (const d of (lv.sprayers || [])) {
     const o = new V3(...d.pos), dir = new V3(...d.dir).normalize();
@@ -7933,16 +7995,17 @@ function v5Paths() {
   }
   for (const s of W.streams) {
     const res = (!s.when || s.when(W)) ? castRay(s.o, s.dir, 80, false, true) : null; s.segs = res ? res.segs.filter(g => g.len > 0.05).slice(0, 4) : [];
-    s.parts.forEach((m, i) => { const g = s.segs[i]; m.visible = !!g; if (g) { m.position.copy(g.o).addScaledVector(g.d, g.len / 2); m.lookAt(tmpA.copy(m.position).add(g.d)); m.scale.set(1, 1, g.len); } });
+    if (s.len) { let left = s.len; for (const g of s.segs) { g.len = Math.min(g.len, Math.max(0, left)); left -= g.len; } s.segs = s.segs.filter(g => g.len > 0.05); }
+    s.parts.forEach((m, i) => { const g = s.segs[i]; m.visible = !!g; if (g) { m.position.copy(g.o).addScaledVector(g.d, g.len / 2); m.lookAt(tmpA.copy(m.position).add(g.d)); m.scale.set(s.thin, s.thin, g.len); } });
   }
 }
 const _sv = new V3(), _sa = new V3();
-function v5InStream(p, rad) {
-  for (const s of world.streams) for (const g of s.segs) {
-    const t = _sv.copy(p).sub(g.o).dot(g.d); if (t < -0.25 || t > g.len + 0.25) continue;
+function v5InStream(p, rad, me) {
+  for (const s of world.streams) { if (me && s.cargo) continue; for (const g of s.segs) {
+    const t = _sv.copy(p).sub(g.o).dot(g.d); if (t < -0.25 || t > (!me && s.plen ? Math.min(g.len, s.plen) : g.len) + 0.25) continue;
     _sa.copy(g.o).addScaledVector(g.d, clamp(t, 0, g.len)); const r = _sa.distanceTo(p);
     if (r < rad) return { s, g, r };
-  }
+  } }
   return null;
 }
 function v5Under(kind) {
@@ -7997,12 +8060,12 @@ function v5Doors(W) {
 function v5Step(dt) {
   if (world.signCovers.length) signsStep(dt);      // v8.59: a loose sign on its way down
   const W = world, pl = player, alive = state === "play";
-  if (W.zones5) for (const z of W.zones5) if (!W.ev[z.ev] && alive && (!z.empty || !holding) && inBox(z, pl.p.x, pl.p.y, pl.p.z)) { W.ev[z.ev] = true; if (z.line) say(null, z.line); }
+  if (W.zones5) for (const z of W.zones5) if (!W.ev[z.ev] && alive && (!z.empty || !holding) && (!z.when || z.when(W)) && inBox(z, pl.p.x, pl.p.y, pl.p.z)) { W.ev[z.ev] = true; if (z.line) say(null, z.line); }
   if (W.walks.length || W.streams.length) { if (W.t - W.pathT > 1 / 40 || W.pathT > W.t) { W.pathT = W.t; v5Paths(); } }
   // carrier streams: no gravity inside, everything drifts along the axis
   pl.inStream = false;
   if (W.streams.length) {
-    const hit = alive ? v5InStream(pl.p, 0.95) : null;
+    const hit = alive ? v5InStream(pl.p, 0.95, true) : null;
     if (hit) {
       pl.inStream = true; const g = hit.g, sp = hit.s.speed * (hit.s.rev ? -1 : 1), t = clamp(_sv.copy(pl.p).sub(g.o).dot(g.d), 0, g.len);
       const sy = Math.sin(pl.yaw), cy = Math.cos(pl.yaw);
@@ -8014,7 +8077,7 @@ function v5Step(dt) {
       if (c.held || !c.body) { c.strm = false; continue; }
       const h2 = v5InStream(c.p, 0.9);
       if (h2) {
-        const g = h2.g, sp = h2.s.speed * (h2.s.rev ? -1 : 1), t = clamp(_sv.copy(c.p).sub(g.o).dot(g.d), 0, g.len), v = c.body.linvel(), k = 1 - Math.exp(-5 * dt);
+        const g = h2.g, sp = (h2.s.pspeed || h2.s.speed) * (h2.s.rev ? -1 : 1), t = clamp(_sv.copy(c.p).sub(g.o).dot(g.d), 0, g.len), v = c.body.linvel(), k = 1 - Math.exp(-5 * dt);
         tmpA.copy(g.o).addScaledVector(g.d, t).sub(c.p).multiplyScalar(2.5).addScaledVector(g.d, sp);
         c.body.setGravityScale(0, true); c.gs = 0; c.strm = true; c.body.setLinvel({ x: v.x + (tmpA.x - v.x) * k, y: v.y + (tmpA.y - v.y) * k, z: v.z + (tmpA.z - v.z) * k }, true);
       } else if (c.strm) { c.strm = false; c.body.setGravityScale(1, true); c.gs = 1; c.body.wakeUp(); }
@@ -8121,11 +8184,12 @@ function v5Seven() {                           // you walked out of the room sti
 // v8.4: Crate Seven rides the lift. Carried crates are normally dropped at the end of a room; this one is not. sevenHere is the room it came down to
 // (it is put back there on a restart of that room), sevenSlotted once it has gone into O.'s slot in that room, which takes 30 s off the chamber clock
 let sevenHere = -1, sevenSlotted = false, sevenSaid = false, sevenBonusCh = -1;
+const sevenKept = () => store.get("camAwards", []).includes("safe7");      // v8.60: it went into O.'s slot, on this save (the Safe Keeping award)
 function sevenStatus() {           // only rooms that have a done7 line care whether you took it
   const sev = world && world.lv.say.done7 && world.cubes.find(c => c.seven);
   if (!sev) return { took7: false, away7: false };
-  const onPlate = world.plates.some(p => Math.hypot(sev.p.x - p.pos[0], sev.p.z - p.pos[2]) < 0.8 && sev.p.y - p.pos[1] < 1.2);
-  const took7 = !!(holding && holding.seven) || sev.p.distanceTo(player.p) < 4;     // in your hands, or set down beside you at the door (v8.1)
+  const onPlate = world.plates.some(p => Math.hypot(sev.p.x - p.pos[0], sev.p.z - p.pos[2]) < 0.8 && sev.p.y - p.pos[1] < 1.2 && sev.p.y > p.pos[1]);
+  const took7 = !!(holding && holding.seven) || (!onPlate && sev.p.distanceTo(player.p) < 4);     // (v8.60: a crate in the hatch by the door was left, however near the door it is)     // in your hands, or set down beside you at the door (v8.1)
   return { took7, away7: !took7 && !onPlate };
 }
 function sevenToHands() {          // straight into your hands when you arrive (the ride car showed you holding it)
@@ -8197,7 +8261,9 @@ function physicsStep(dt) {
   if (alive) {
     for (const a of W.acid) if (pl.p.x > a.x0 && pl.p.x < a.x1 && pl.p.z > a.z0 && pl.p.z < a.z1 && pl.p.y - HY < a.y + 0.12) { die("acid"); break; }
     for (const a of W.pools) {
-      if (a.safe) { if ((!a.fill || a.y > a.fill.from + 0.3) && pl.p.y - HY < a.y - 0.3 && poolPart(a, pl.p.x, pl.p.z)) { poolOut(a); break; } continue; }      // v8.46: water you can fall into
+      if (a.safe) { if ((!a.fill || a.y > a.fill.from + 0.3) && pl.p.y - HY < a.y - 0.3 && poolPart(a, pl.p.x, pl.p.z)) { poolOut(a); break; }
+        if (a.pit != null && pl.ground && pl.p.y - HY < a.pit && poolPart(a, pl.p.x, pl.p.z)) { if (holding) dropCube(); poolOut(a, true); break; }      // v8.60: a dry pond with no way out of it: you are lifted out, and what you were carrying stays down there
+        continue; }      // v8.46: water you can fall into
       if (pl.p.x > a.x0 && pl.p.x < a.x1 && pl.p.z > a.z0 && pl.p.z < a.z1 && pl.p.y - HY < a.y + 0.12) { die("cold"); break; }
     }
     if (pl.p.y < -30) die("void");
@@ -8342,6 +8408,7 @@ function completeLevel() {
   const S7 = sevenStatus();
   if (ROOM[levelIdx].part < ROOM[levelIdx].parts - 1 && !window.__tcSolo) { nextPart(S7); return; }
   const took7 = S7.took7, away7 = S7.away7; if (took7) v5Seven();
+  { const c7 = world.lv.sevenBack && world.cubes.find(c => c.seven); world.sevenOut = !!(c7 && ((holding && holding.seven) || c7.p.distanceTo(player.p) < 4)); if (world.sevenOut) store.set("sevenOut", 1); }      // v8.60: you walked out of the last door with Crate Seven
   state = "done"; sfx.complete(); if (holding) dropCube();
   const CH = ROOM[levelIdx].c, lastCh = CH + 1 >= CHAMBERS.length;
   store.set("progress5", Math.min(Math.max(store.get("progress5", 0), CH + 1), CHAMBERS.length - 1)); store.set("room", lastCh ? FIRST[CH] : FIRST[CH + 1]);
@@ -8367,6 +8434,7 @@ function completeLevel() {
     if (run.refunds) C.push(chip("aw", "Explorer's refund &middot; " + run.refunds * 15 + " s", "Time and portals given back for finding hidden things: " + run.refunds * 15 + " s and " + run.refunds * 2 + " portals"));
     if (world.lv.hatch) C.push(Parcel.done ? chip("aw", "Parcel signed for", "You handed the parcel over") : chip("", "Parcel not delivered", "The parcel is still in your bag"));
     if (world.lv.lint && LintRoom.taken) C.push(chip("aw", "Lint found", "Lint rides out with you"));
+    if (world.sevenOut) C.push(chip("aw", "Crate Seven, delivered", "You walked out with Crate Seven. A MaybeMail courier finally leaves with a parcel"));
     if (sevenBonusCh === CH) C.push(chip("aw", "Crate Seven returned &middot; 0:30 off", "Crate Seven went into O.'s slot"));
     const el = $("dFinds"); el.innerHTML = C.join(""); el.hidden = !C.length; el.previousElementSibling.hidden = !C.length; }
   sevenBonusCh = -1;
@@ -8920,6 +8988,7 @@ const LINES = {
   cutOff: ["Oh, do go on. Pick things up. I was only talking.", "Fine. Interrupt me. It is only my facility.", "I was in the middle of a sen\u2014 never mind.", "Rude. Noted. Filed under rude.", "Do not mind me. I only run the building.", "Oh. Something shiny. Of course. Carry on."],
   pickCard: ["A key card. Yes. Pocket it. Everyone does.", "Another key card. Somebody is missing one of those.", "A card. It opens something I would rather it did not."],
   pickTape: ["A tape. Of course it is a tape.", "Another tape. I do not remember being asked to approve any of these.", "A tape. Somebody has been recording in my building."],
+  pickPhoto: ["A photograph. I am not in it. I was there.", "Another photograph. He took a great many. I did not sit for any of them."],
   pickPage: ["A page. Handwriting. I did not read it. I have read it.", "Another page. Somebody has been writing about me again.", "A page. Do not believe a word of it."],
   pickSticker: ["A sticker. Not on the gun. I will know.", "Another sticker. Everything in here ends up covered in them.", "A sticker. The glue is the most dangerous thing in it."],
   pickClock: ["A punch clock. Your time, subtracted. You are welcome.", "Thirty seconds off. Do not thank the clock."],
@@ -8962,6 +9031,7 @@ const LINES = {
   sparked: ["That was the spark. It goes in straight lines. You were on one."],
   sevenGrab: ["You have picked up crate seven. Do not talk to it. It will not answer, and then you will only feel worse."],
   sevenLost: ["Crate seven has been recycled. That one comes back. They do not all come back."],
+  sevenBack: ["That crate was reported stolen. I wrote the report myself. It appears somebody has been keeping it safe.", "Take it. I am tired of the paperwork."],
   sevenRide: ["Wait. Is that crate seven? In the lift? Nothing rides the lift but you. Crates stay in their rooms. That is the entire point of rooms.", "I am not going to make a fuss. I am going to make a note. The note is mostly exclamation marks."],
   sevenSlot: ["What was that. Where did it go. There is no slot on that wall. I have the drawings. There has never been a slot on that wall.", "Somebody built it. Somebody labelled it in tape, in the same hand as the seven. Somebody has been in my walls.", "That is a bonus. I have taken thirty seconds off your time. I did not decide to. My hands did it. I do not have hands."],
   caught: ["There you are. Back on the track, please.", "Found you. That area is for staff only. There are no staff. Back you go.", "I can see you again. That is better. For one of us.", "Wandering again. I do not pay you to wander. I do not pay you at all.", "Back to the start of the section. The cameras are there for your safety. Mostly mine."],
@@ -9291,7 +9361,7 @@ click("bPause", pause);
 click("bFull", toggleFull); click("oFull", toggleFull);
 click("oReset", () => showOv("ovReset"));
 click("bResetNo", () => { syncOpts(); showOv("ovOptions"); });
-click("bResetYes", () => { for (const k of ["progress5", "finished5", "room", "best", "badges", "saidBadge", "tipDone", "saidFirst", "taught", "seenOpening", "story", "parcel", "lint", "lintFound", "stickersOn", "stkIntro", "finds", "keys", "power", "bopen", "stickers", "sticker", "saidFind", "clocks", "log_pages", "log_tapes", "ventSkip", "saidSafe", "bonusNew"]) { try { localStorage.removeItem(SPFX + k); } catch (e) {} } GunSticker.apply(); Bonus.dot(); optsFrom = "ovTitle"; goTitle(); toast("Progress reset"); });
+click("bResetYes", () => { for (const k of ["progress5", "finished5", "room", "best", "badges", "saidBadge", "tipDone", "saidFirst", "taught", "seenOpening", "story", "parcel", "lint", "sevenOut", "lintFound", "stickersOn", "stkIntro", "finds", "keys", "power", "bopen", "stickers", "sticker", "saidFind", "clocks", "log_pages", "log_tapes", "ventSkip", "saidSafe", "bonusNew"]) { try { localStorage.removeItem(SPFX + k); } catch (e) {} } GunSticker.apply(); Bonus.dot(); optsFrom = "ovTitle"; goTitle(); toast("Progress reset"); });
 if (store.get("progress5", null) === null) store.set("progress5", Math.min(Math.floor(store.get("progress4", 0) / 2), CHAMBERS.length - 1));     // v4.3 groups rooms into chambers: keep roughly how far you had got
 function syncOpts() {
   const on = (id, v) => { const b = $(id); b.textContent = v ? "On" : "Off"; b.classList.toggle("on", !!v); };
@@ -10069,6 +10139,7 @@ const Cut = (() => {
   ];
   const SIGPTS = []; for (let k = 0; k < 60; k++) SIGPTS.push([80 + k * (210 / 59), 885 + Math.sin(k * .8) * 12 + Math.sin(k * .31 + 1.2) * 8]);
   const E = { s0: 1.6, s1: 4.6, t0: 5.2, t1: 6.6, sign: 24.6, l0: 5.3, l1: 6.7, ride: 8.3, lsay: 27.4 };      // l0..l1: Lint writes his name under yours; ride: he comes along
+  const SEVEN_AT = [2.76, 1.41, -4.6], SEVEN_VAN = [1.2, 0.35, 6.25];      // v8.60: Crate Seven on the reception desk (past the sheet from Lint's side), and by the van's back doors
   const LINT_AT = [2.3, 1.05, -5.07];            // where he stands on the reception desk, beside the sheet
   const CRAYON = [[[0, 0, .04, 1, .62, .96]], [[.3, .02, .32, 1]], [[0, 1, .03, 0, .6, 1, .64, .02]], [[0, .04, .72, 0], [.36, .02, .34, 1]]];      // L I N T, a wobbly hand
   const tipW = (px, py) => [2.45 + .2335 - py / 1086 * .467, -5.4 - .165 + px / 768 * .33];
@@ -10414,9 +10485,58 @@ const Cut = (() => {
       const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true; const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 120;
       const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; src.connect(hp); hp.connect(lp); lp.connect(g); src.start(); return { stop: () => src.stop(), lp }; });
   }
+  /* v8.60: FILM SOUND (film-redo-plan.md, step 5), for the new opening and closing films. Nothing here is a recording: it is all made on the spot.
+     - rain: the far wash (rainLoop, as before, quieter) and, new, the PATTER on the canopy: a four-second loop of single drops on sheet metal
+       (patterLoop), loud under the canopy by the door, faint out by the lamp, dull through the glass once the door is shut. The user found
+       the rain too loud (v8.51): the two together stay under the old level.
+     - room tone (toneLoop): the lobby's tube lights and air (a 120 Hz buzz and a breath of noise), next to nothing, so the lobby is not dead air.
+     - the lift (cableLoop): the car's rumble under the motor's hum, which now starts low and winds up; a relay clack at each floor (fx.floor),
+       the car settling (fx.settle), a struck bell (fx.bell), and doors with a motor and a clunk (fx.doors).
+     - footsteps per surface (fx.foot(kind)): "wet" tarmac, "lino", "metal" (the lift car), "tile" (the corridor), "grit" (the lobby years on),
+       each with the jacket's rustle a moment after (fx.cloth).
+     - the pen (fx.scratch): the nib touches down, then short strokes that are never twice the same, up-strokes higher than down-strokes.
+     Not heard by anyone yet: levels were set against the old ones with a meter (see the build notes). */
+  let patBuf = null, patS = null, toneS = null, cabS = null, penT = -9, penUp = 0, footN = 0;
+  const tk = (t, v, f = 3500) => noise(t, 0.014, v, f, f * 0.55, 0.9, "highpass");      // (the sound engine's `tick`: inside Cut that name is the film's own clock)
+  function patterLoop() {
+    return loop(g => {
+      if (!patBuf) { const sr = actx.sampleRate, n = Math.floor(sr * 4); patBuf = actx.createBuffer(2, n, sr);
+        for (let ch = 0; ch < 2; ch++) { const d = patBuf.getChannelData(ch);
+          for (let k = 0; k < 190; k++) { const t0 = Math.floor(Math.random() * n), f = 1300 + Math.pow(Math.random(), 2) * 4600, a = 0.1 + Math.pow(Math.random(), 3) * 0.55, len = Math.floor(sr * (0.01 + Math.random() * 0.03)), w = 2 * Math.PI * f / sr;
+            for (let i = 0; i < len; i++) d[(t0 + i) % n] += a * Math.sin(w * i) * Math.exp(-5 * i / len) * Math.min(1, i / 6) + (i < 10 ? a * 0.5 * (Math.random() * 2 - 1) * (1 - i / 10) : 0); } } }
+      const s = actx.createBufferSource(); s.buffer = patBuf; s.loop = true; const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9000; s.connect(lp); lp.connect(g); s.start(0, Math.random() * 3); return { stop: () => s.stop(), lp }; });
+  }
+  function toneLoop() {
+    return loop(g => { noise(actx.currentTime, 0.01, 0.0001, 800, 800);
+      const a = actx.createOscillator(), b = actx.createOscillator(), bg = actx.createGain(), s = actx.createBufferSource(), bp = actx.createBiquadFilter(), ng = actx.createGain();
+      a.type = "sine"; a.frequency.value = 120; b.type = "triangle"; b.frequency.value = 240.6; bg.gain.value = 0.22; s.buffer = noiseBuf; s.loop = true; bp.type = "bandpass"; bp.frequency.value = 260; bp.Q.value = 0.5; ng.gain.value = 0.9;
+      a.connect(g); b.connect(bg); bg.connect(g); s.connect(bp); bp.connect(ng); ng.connect(g); a.start(); b.start(); s.start(0, Math.random() * 0.5); return { stop: () => { a.stop(); b.stop(); s.stop(); } }; });
+  }
+  function cableLoop() {
+    return loop(g => { noise(actx.currentTime, 0.01, 0.0001, 800, 800);
+      const s = actx.createBufferSource(), bp = actx.createBiquadFilter(), tg = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain();
+      s.buffer = noiseBuf; s.loop = true; bp.type = "bandpass"; bp.frequency.value = 150; bp.Q.value = 1.1; tg.gain.value = 0.7; lfo.type = "sine"; lfo.frequency.value = 6.3; lg.gain.value = 0.3;
+      s.connect(bp); bp.connect(tg); tg.connect(g); lfo.connect(lg); lg.connect(tg.gain); s.start(0, Math.random() * 0.5); lfo.start(); return { stop: () => { s.stop(); lfo.stop(); }, bp }; });
+  }
   const vol = (o, v, tc) => { if (o && actx) o.g.gain.setTargetAtTime(Math.max(0.0001, v), actx.currentTime, tc || 0.3); };
   function stopLoops() { for (const o of loops) { try { o.g.gain.setTargetAtTime(0.0001, actx.currentTime, 0.08); const s = o; setTimeout(() => { try { s.stop(); s.g.disconnect(); } catch (e) {} }, 500); } catch (e) {} } loops = []; }
   const fx = {
+    cloth: (tt, v = 1) => noise(tt, 0.15, 0.011 * v, 2400 * rp(0.2), 1300, 1.1, "bandpass", 0.04),
+    foot: kind => { if (!audio()) return; const tt = actx.currentTime, a = ((footN ^= 1) ? 1 : 0.86) * (kind === "metal" ? 0.45 : 0.62), r = rp(0.08);      // (levels set by meter against the old single step)
+      if (kind === "wet") { thump(tt, 95 * r, 0.05 * a, 0.09); noise(tt, 0.07, 0.05 * a, 1300 * r, 420, 1.1, "lowpass"); noise(tt + 0.015, 0.13, 0.03 * a, 4600 * r, 2000, 1.3, "highpass"); if (Math.random() < 0.5) tk(tt + 0.09 + Math.random() * 0.06, 0.012, 5200); }
+      else if (kind === "metal") { thump(tt, 132 * r, 0.07 * a, 0.16); noise(tt, 0.05, 0.03 * a, 900 * r, 500, 2.2); ring(tt, 410 * r, 0.006 * a, 0.3, 0.6); }
+      else if (kind === "tile") { noise(tt, 0.03, 0.06 * a, 2600 * r, 1500, 1.4); thump(tt + 0.004, 110 * r, 0.04 * a, 0.07); noise(tt + 0.04, 0.2, 0.007 * a, 1200, 700, 0.8); }
+      else if (kind === "grit") { thump(tt, 100 * r, 0.04 * a, 0.08); noise(tt, 0.11, 0.035 * a, 3100 * r, 1700, 0.9, "bandpass", 0.008); if (Math.random() < 0.4) noise(tt + 0.05, 0.07, 0.014, 5200, 3600, 2); }
+      else { thump(tt, 105 * r, 0.045 * a, 0.08); noise(tt, 0.06, 0.035 * a, 700 * r, 260, 1.1, "lowpass"); if (Math.random() < 0.3) osc("sine", 1750 * r, 2250 * r, tt + 0.03, 0.045, 0.004); }      // lino: a soft heel, and now and then a wet sole's squeak
+      fx.cloth(tt + 0.07, kind === "wet" ? 1.2 : 0.8); },
+    scratch: () => { if (!audio()) return; const tt = actx.currentTime;
+      if (tt - penT > 0.7) { tk(tt, 0.02, 2600); thump(tt, 210, 0.012, 0.04); }                       // the nib touches the paper
+      penT = tt; penUp ^= 1; const f = (penUp ? 4300 : 3100) * rp(0.18), d = 0.05 + Math.random() * 0.07;
+      noise(tt + 0.01, d, 0.042, f, f * 0.72, 3.2, "bandpass", 0.012); noise(tt + 0.01, d + 0.02, 0.014, 620, 480, 0.8, "bandpass", 0.015); },
+    floor: () => { if (!audio()) return; const tt = actx.currentTime; tk(tt, 0.03, 1700); thump(tt + 0.006, 190, 0.02, 0.05); noise(tt + 0.02, 0.12, 0.012, 420, 180, 1, "lowpass"); },      // a relay, and the car passing a landing
+    settle: () => { if (!audio()) return; const tt = actx.currentTime; thump(tt, 70, 0.1, 0.3); noise(tt, 0.22, 0.033, 320, 80, 1, "lowpass"); ring(tt + 0.03, 260, 0.006, 0.5, 0.5); },
+    bell: () => { if (!audio()) return; const tt = actx.currentTime; ring(tt, 1568, 0.07, 1.6, 0.8, [1, 2.76, 5.4]); ring(tt + 0.3, 1175, 0.07, 1.9, 0.8, [1, 2.76, 5.4]); tk(tt, 0.02, 3000); tk(tt + 0.3, 0.02, 2600); },
+    doors: () => { if (!audio()) return; const tt = actx.currentTime; whirr(tt, 60, 92, 1.25, 0.018); noise(tt, 1.25, 0.05, 420, 250, 1.2, "lowpass", 0.08); for (let k = 0; k < 5; k++) tk(tt + 0.12 + k * 0.23 * rp(0.1), 0.01, 2100); thump(tt + 1.27, 78, 0.15, 0.2); noise(tt + 1.27, 0.16, 0.14, 380, 80, 1, "lowpass"); ring(tt + 1.28, 330, 0.006, 0.4, 0.5); },
     step: wet => { if (!audio()) return; const tt = actx.currentTime; noise(tt, 0.08, wet ? 0.07 : 0.05, wet ? 1500 : 800, wet ? 500 : 260, 1.2, "lowpass"); if (wet) noise(tt + 0.02, 0.12, 0.03, 4200, 1800, 1.5); },
     creak: () => { if (!audio()) return; const tt = actx.currentTime; osc("sawtooth", 210, 120, tt, 1.0, 0.018); noise(tt, 1.1, 0.04, 1500, 700, 7); noise(tt + 1.0, 0.2, 0.12, 500, 90, 1, "lowpass"); },
     slide: () => { if (!audio()) return; const tt = actx.currentTime; noise(tt, 1.3, 0.07, 420, 240, 1.2, "lowpass"); osc("sine", 150, 96, tt, 1.2, 0.03); noise(tt + 1.28, 0.18, 0.2, 380, 70, 1, "lowpass"); osc("sine", 80, 42, tt + 1.28, 0.2, 0.16); },
@@ -10449,7 +10569,7 @@ const Cut = (() => {
   function hush() { gen++; queue = []; talking = false; lintSays = false; clearTimeout(vTimer); subEl.classList.remove("on"); if (vsrc) { try { vsrc.onended = null; vsrc.stop(); } catch (e) {} vsrc = null; } }
 
   /* ---------- running it ---------- */
-  let rainS = null, humS = null;
+  let rainS = null, humS = null, sevenOn = false;
   function setNight() {                 // the opening's wet night: everything the closing film changes goes back
     const d = S.day; d.g.visible = false; d.sun.intensity = 0; d.shade.material.opacity = 0;
     S.rain.visible = true; for (const m of S.puddles) m.visible = true; for (const m of S.nightOnly) m.visible = true;
@@ -10479,6 +10599,7 @@ const Cut = (() => {
     if (nfOn) nfShow(false);
     if (mode === "end") setDay(); else setNight();
     if (NF && !/[?&]oldfilm\b/.test(location.search)) { try { if (mode === "end") nfStartEnd(); else nfStart(); } catch (e) { nfFail(e); } }      // v8.49: the new opening; v8.50: the new closing film
+    sevenOn = mode === "end" && !!store.get("sevenOut", 0); if (NF && NF.c7) for (const c of NF.c7) c.group.visible = false;      // v8.60: Crate Seven, if you walked out of the last door with it
     lintOn = mode === "end" && !!store.get("lintFound", 0); lintSays = false; S.lint.g.visible = lintOn; if (lintOn && actx && opts.voice) loadVoice(CUT_LINT_LINE);
     scenePass.scene = S.sc; camera.fov = 58; camera.updateProjectionMatrix(); cam.roll = 0;
     prBefore = QUAL.pr; QUAL.pr = Math.min(window.devicePixelRatio || 1, 2); resize();     // films get the full-resolution picture; the game's own setting comes back after
@@ -10486,6 +10607,7 @@ const Cut = (() => {
     if (actx) {
       if (opts.music) musicBus.gain.setTargetAtTime(0.14, actx.currentTime, 0.4); setVoiceRoom(mode === "end" ? 10 : 14); preloadVoice(lineSet);
       if (mode === "end") { windS = windLoop(); vol(windS, 0.012, 0.6); rainS = humS = null; } else { rainS = rainLoop(); vol(rainS, NF ? 0.07 : 0.2, 0.6); humS = null; windS = null; }
+      patS = toneS = cabS = null; penT = -9; if (NF && nfOn) { if (mode !== "end") { patS = patterLoop(); vol(patS, 0.08, 0.6); vol(rainS, 0.055, 0.6); } toneS = toneLoop(); vol(toneS, 0, 0.1); }      // v8.60: the canopy's patter, and the lobby's room tone
     }
     const k = pathAt(0, [], mode === "end" ? KEYS_E : KEYS); lastP.set(k[0], k[1], k[2]);
   }
@@ -10791,7 +10913,7 @@ const Cut = (() => {
     cp.w = 0; cp.ph = 0; cp.lg = null; cp.lh = cp.rh = null; cp.lpalm = cp.rpalm = null; cp.strap = true; cp.lean = 0; cp.hy = cp.hp = 0; cp.time = time; cp.yaw = 0; cp.noHead = cp.noBody = false;
     const hx = (Math.sin(time * 0.9) * 0.5 + Math.sin(time * 2.3) * 0.2) * 0.005, hy = (Math.sin(time * 0.8 + 1) * 0.5 + Math.sin(time * 2.1) * 0.2) * 0.004;
     const f2 = clamp((t - ET.t0) / (ET.t1 - ET.t0), 0, 1), f3 = lintOn ? clamp((t - ET.l0) / (ET.l1 - ET.l0), 0, 1) : 0, fs = f2 + f3, fAll = lintOn ? 2 : 1;
-    if (t < tLobby + 0.5 && (nfSig < 0 || Math.abs(fs - nfSig) > 0.03 || (fs >= fAll && nfSig < fAll))) { nfSig = fs; drawSigOut(f2, f3); if (f2 > 0 && f2 < 1) fx.pen(); }
+    if (t < tLobby + 0.5 && (nfSig < 0 || Math.abs(fs - nfSig) > 0.03 || (fs >= fAll && nfSig < fAll))) { nfSig = fs; drawSigOut(f2, f3); if (f2 > 0 && f2 < 1) fx.scratch(); }
     if (t < tLobby) {                              // 1: signing out
       show = true; cp.x = DESK[0]; cp.z = DESK[1]; cp.yaw = -PI / 2; cp.lean = 0.3; cp.hp = -0.5; cp.strap = false; cp.noHead = cp.noBody = true;
       const a = tipW(596, 902), b = tipW(696, 902); let tx, tz, lift = 0;
@@ -10799,7 +10921,7 @@ const Cut = (() => {
       else if (f2 < 1) { const q = tipW(596 + f2 * 100, 902 + Math.sin(f2 * 30) * 5); tx = q[0]; tz = q[1]; }
       else { tx = b[0]; tz = b[1]; lift = 0.03 * ss((t - ET.t1) / 0.5); }
       nfPen(tx, tz, lift, cp);
-      const u = ss(t / tLobby), wide = lintOn ? 1 : 0; lookAtCam(mix(2.1, 2.13, u) + hx * 0.4 - 0.04 * wide, mix(1.58, 1.54, u) + hy * 0.4 + 0.05 * wide, mix(-5.36, -5.35, u) + 0.07 * wide, 2.37, 1.066, -5.36 + 0.13 * wide); fov = lintOn ? 50 : 40; blur = 0.6; expo = 0.34;
+      const u = ss(t / tLobby), wide = lintOn || sevenOn ? 1 : 0; lookAtCam(mix(2.1, 2.13, u) + hx * 0.4 - 0.04 * wide, mix(1.58, 1.54, u) + hy * 0.4 + 0.05 * wide, mix(-5.36, -5.35, u) + 0.07 * wide, 2.37, 1.066, -5.36 + 0.13 * wide); fov = wide ? 50 : 40; blur = 0.6; expo = 0.34;
       focus = Math.hypot(cam.pos.x - tx, cam.pos.y - 1.07, cam.pos.z - tz) * 0.9;
     } else if (t < tDoor) {                        // 2: the lobby by day: round from the desk to the door, the sun lying in through the dirty glass
       const q = t - tLobby; pathAt(q, P2, KEYS_O); walk = ss((q - 1.4) / 0.6) * (1 - ss((q - 6.4) / 0.6)); ph = q * 5.2;
@@ -10819,8 +10941,14 @@ const Cut = (() => {
       if (t > tSign) { const z = t - tSign; sign = z < .12 ? 0 : z < .22 ? 1 : z < .4 ? 0 : z < .5 ? 1 : z < .66 ? 0 : 1; if (sign !== (sigOn ? 1 : 0)) { sigOn = !!sign; fx.flick(); } } else sigOn = false;
     }
     C.root.visible = show; if (show) poseCourier(C, cp);
+    if (sevenOn) {                                 // v8.60 (crate-seven-plan.md 4.4): Crate Seven left with you. On the desk by the sheet while you sign out; outside, on the tarmac by the van's back doors
+      if (!NF.c7) { NF.c7 = [0, 1].map(k => { const c = makeCube(); v5Dress({ seven: true }, c); c.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); (k ? X.world : s.sc).add(c.group); return c; });
+        NF.c7[0].group.position.set(SEVEN_AT[0], SEVEN_AT[1], SEVEN_AT[2]); NF.c7[0].group.rotation.y = -0.22; NF.c7[1].group.position.set(SEVEN_VAN[0], SEVEN_VAN[1], SEVEN_VAN[2]); NF.c7[1].group.rotation.y = -1.05; }
+      NF.c7[0].group.visible = inside; NF.c7[1].group.visible = !inside;
+    }
     X.leaf[1].rotation.y = -1.42 * dk; if (t >= tLobby) { s.pen.position.set(2.56, 1.062, -5.2); s.pen.rotation.set(PI / 2, 0, -0.5); }
-    if (walk > 0.5) { const n = Math.floor(ph / PI); if (n !== nfStepN) { nfStepN = n; fx.step(false); } }
+    if (walk > 0.5) { const n = Math.floor(ph / PI); if (n !== nfStepN) { nfStepN = n; fx.foot("grit"); } }      // v8.60: years of dust and dead leaves on the lino
+    if (toneS) vol(toneS, 0, 0.3);
     if (lintOn) {                                  // Lint: on the desk while you sign (he signs too), then along for the walk to the door, at the corner of your eye
       const Lp = s.lint, g = Lp.g, m = lintSays ? Math.abs(Math.sin(time * 11)) * (0.55 + 0.45 * Math.sin(time * 3.7 + 1)) : 0; g.visible = inside;
       if (t < tLobby) { const hop = Math.sin(clamp((t - (tLobby - 0.6)) / 0.6, 0, 1) * PI) * 0.1, wr = f3 > 0 && f3 < 1;
@@ -10900,13 +11028,13 @@ const Cut = (() => {
       if (nfCue < 4 && q >= 1.0) { nfCue = 4; fx.thud(); }
       pathAt(q, P2, KEYS_L); const mv = ss((q - 1.5) / 0.5) * (1 - ss((q - 6.5) / 0.5)), ph = q * 5.4;
       cam.pos.set(P2[0] + Math.cos(ph) * 0.005 * mv + hx, P2[1] + Math.sin(ph * 2) * 0.008 * mv + hy, P2[2]); cam.yaw = P2[3]; cam.pitch = P2[4]; cam.roll = Math.cos(ph) * 0.0012 * mv;
-      if (mv > 0.5) { const n = Math.floor(ph / PI); if (n !== nfStepN) { nfStepN = n; fx.step(false); } }
+      if (mv > 0.5) { const n = Math.floor(ph / PI); if (n !== nfStepN) { nfStepN = n; fx.foot("lino"); } }
       fov = 52; focus = mix(5.5, 0.75, ss((q - 5.6) / 1.4)); blur = mix(0.6, 1.0, ss((q - 5.6) / 1.4)); expo = 1.5;
       see = cW.set(0, 1.5, 1.2); turn = 1; led = 1;
     } else if (t < NT.lift) {                      // 4: signing in, from where the writer's own head is: the sheet, the pen, the hand
       const q = t - NT.sheet; show = true; inside = 1; wet = false; cp.x = DESK[0]; cp.z = DESK[1]; cp.yaw = -PI / 2; cp.lean = 0.3; cp.hp = -0.5; cp.strap = false; cp.noHead = cp.noBody = true;
       const f1 = clamp((q - 0.9) / 2.3, 0, 1), f2 = clamp((q - 3.5) / 1.0, 0, 1), fs = f1 + f2;
-      if (Math.abs(fs - nfSig) > 0.03 || (fs >= 2 && nfSig < 2)) { nfSig = fs; drawSigIn(f1, f2); if (fs > 0 && fs < 2 && (f1 < 1 || f2 > 0)) fx.pen(); }
+      if (Math.abs(fs - nfSig) > 0.03 || (fs >= 2 && nfSig < 2)) { nfSig = fs; drawSigIn(f1, f2); if (fs > 0 && fs < 2 && (f1 < 1 || f2 > 0)) fx.scratch(); }
       if (f2 >= 1 && !NF.tin) { NF.tin = 1; store.set("timeIn", clockStr()); }      // the closing film finds this time on the sheet
       const m = Math.min(SIGPTS.length - 1, Math.floor((SIGPTS.length - 1) * f1)), p0 = tipW(SIGPTS[0][0], SIGPTS[0][1]), pe = tipW(SIGPTS[SIGPTS.length - 1][0], SIGPTS[SIGPTS.length - 1][1]), t0 = tipW(452, 902);
       let tx, tz, lift = 0;
@@ -10923,7 +11051,7 @@ const Cut = (() => {
       const ride = t > NT.swap + 0.5 && t < NT.ding - 0.4;
       if (walking) { walkStep(dt); const sp = Math.hypot(wvx, wvz), walk = clamp(sp / 1.6, 0, 1); stepPh += dt * (1.4 + sp) * 2.2 * (walk > 0.1 ? 1 : 0);
         cam.pos.set(wx + Math.cos(stepPh) * 0.005 * walk, 1.62 + Math.sin(stepPh * 2) * 0.008 * walk, wz); cam.yaw = wyaw; cam.pitch = wpitch; cam.roll = Math.cos(stepPh) * 0.0012 * walk;
-        if (walk > 0.35 && Math.floor(stepPh / PI) !== lastStep) { lastStep = Math.floor(stepPh / PI); fx.step(false); }
+        if (walk > 0.35 && Math.floor(stepPh / PI) !== lastStep) { lastStep = Math.floor(stepPh / PI); fx.foot(wz < 1.2 ? "metal" : "tile"); }      // v8.60: out of the car (metal) and along the corridor (tile)
         focus = 9; blur = 0.35;
       } else {
         const z = mix(-13.7, -13.95, ss((t - NT.lift) / 8)) + (endT >= 0 ? Math.pow(Math.max(0, t - endT), 1.6) * 2.2 : 0), pit = 0.03 + 0.1 * ss((t - NT.close - 1) / 4) * (1 - ss((t - (NT.ding - 0.6)) / 1.6));
@@ -10932,11 +11060,14 @@ const Cut = (() => {
       }
       mirror = t < NT.swap || t > NT.open;
       const cl = t < NT.open ? 1 - ss((t - NT.close) / 1.4) : ss((t - NT.open) / 1.4); s.ldoor[0].position.x = -0.4 - 0.8 * cl; s.ldoor[1].position.x = 0.4 + 0.8 * cl;
-      if (nfCue < 5 && t >= NT.close) { nfCue = 5; fx.slide(); }
-      if (nfCue < 6 && t >= NT.swap) { nfCue = 6; if (rainS) vol(rainS, 0, 0.05); humS = humLoop(); vol(humS, 0.1, 0.5); if (actx) setVoiceRoom(34); }
-      if (t >= NT.swap && t < NT.ding) { const f = clamp(Math.floor((t - NT.swap - 0.4) / ((NT.ding - NT.swap - 0.8) / 9)) + 1, 0, 9); if (f !== floorNo) { floorNo = f; s.setFloor(f, f < 9); if (f > 0) fx.tick(); } if (t > NT.ding - 1.2 && humS) { vol(humS, 0, 0.3); try { humS.a.frequency.setTargetAtTime(36, actx.currentTime, 0.4); humS.b.frequency.setTargetAtTime(72, actx.currentTime, 0.4); } catch (e) {} } }
-      if (nfCue < 7 && t >= NT.ding) { nfCue = 7; s.setFloor(9, false); floorNo = 9; fx.ding(); }
-      if (nfCue < 8 && t >= NT.open) { nfCue = 8; fx.slide(); }
+      if (nfCue < 5 && t >= NT.close) { nfCue = 5; fx.doors(); }
+      if (nfCue < 6 && t >= NT.swap) { nfCue = 6; if (rainS) vol(rainS, 0, 0.05); if (patS) vol(patS, 0, 0.05); if (toneS) vol(toneS, 0, 0.2); humS = humLoop(); vol(humS, 0.085, 0.5); cabS = cableLoop(); vol(cabS, 0.4, 0.9);
+        if (humS && actx) { try { humS.a.frequency.setValueAtTime(34, actx.currentTime); humS.b.frequency.setValueAtTime(68, actx.currentTime); humS.a.frequency.setTargetAtTime(52, actx.currentTime, 0.7); humS.b.frequency.setTargetAtTime(104, actx.currentTime, 0.7); } catch (e) {} }      // v8.60: the motor winds up, and the car rumbles
+        if (actx) setVoiceRoom(34); }
+      if (t >= NT.swap && t < NT.ding) { const f = clamp(Math.floor((t - NT.swap - 0.4) / ((NT.ding - NT.swap - 0.8) / 9)) + 1, 0, 9); if (f !== floorNo) { floorNo = f; s.setFloor(f, f < 9); if (f > 0) fx.floor(); } if (t > NT.ding - 1.2 && humS) { vol(humS, 0, 0.3); if (cabS) vol(cabS, 0, 0.35); try { humS.a.frequency.setTargetAtTime(36, actx.currentTime, 0.4); humS.b.frequency.setTargetAtTime(72, actx.currentTime, 0.4); } catch (e) {} } }
+      if (nfCue === 6 && t >= NT.ding - 0.3) { nfCue = 6.5; fx.settle(); }
+      if (nfCue < 7 && t >= NT.ding) { nfCue = 7; s.setFloor(9, false); floorNo = 9; fx.bell(); }
+      if (nfCue < 8 && t >= NT.open) { nfCue = 8; fx.doors(); if (toneS) vol(toneS, 0.004, 1.5); }
       s.liftL.intensity = 3.6 * (ride && Math.sin(time * 7.3) * Math.sin(time * 2.9) > 0.88 ? 0.7 : 1);
       if (!up) {
         for (let i = 0; i < s.bankL.length; i++) {
@@ -10950,7 +11081,7 @@ const Cut = (() => {
       if (cue < 3 && t >= NT.swap + 0.6) { cue = 3; speak(2); }
     }
     // the courier, and the sound of their feet
-    C.root.visible = show; if (show) { poseCourier(C, cp); if (steps) { const n = Math.floor(cp.ph / PI); if (n !== nfStepN) { nfStepN = n; fx.step(wet); } } }
+    C.root.visible = show; if (show) { poseCourier(C, cp); if (steps) { const n = Math.floor(cp.ph / PI); if (n !== nfStepN) { nfStepN = n; fx.foot(wet ? "wet" : "lino"); } } }
     X.leaf[1].rotation.y = t >= NT.door && t < NT.sheet ? -1.42 * dk : 0;
     if (t < NT.sheet) { s.pen.position.set(2.5, 1.062, -5.13); s.pen.rotation.set(PI / 2, 0, 0.5); }
     // lights, air and sound
@@ -10960,7 +11091,10 @@ const Cut = (() => {
       const dp = NF.dp; for (let i = 0; i < NF.ND; i++) { const o = i * 3; dp[o] += Math.sin(time * .3 + i) * dt * .02; dp[o + 1] += (Math.sin(time * .5 + i * 1.7) * .02 - .004) * dt * 3; if (dp[o + 1] < .3) dp[o + 1] = 2.95; } NF.dust.geometry.attributes.position.needsUpdate = true;
       s.hemi.color.set(inside > 0.5 ? 0x5a6a8c : 0x202b40); s.hemi.groundColor.set(inside > 0.5 ? 0x101216 : 0x0a0806); s.hemi.intensity = mix(0.3, 0.16, inside);
       s.sc.fog.density = mix(0.027, 0.006, inside); s.sc.fog.color.set(0x05070b); s.sc.background.set(0x020306); expo = atDesk ? 0.5 : expo * mix(1.0, 1.12, inside);
-      if (rainS) { const closed = t >= NT.lobby + 1.0 ? 1 : 0; vol(rainS, t > NT.close ? 0.002 + 0.01 * (1 - ss((t - NT.close) / 1.4)) : mix(0.07, closed ? 0.012 : 0.035, inside), 0.15); try { rainS.lp.frequency.setTargetAtTime(mix(7500, closed ? 900 : 2600, inside), actx.currentTime, 0.12); } catch (e) {} }
+      if (rainS) { const closed = t >= NT.lobby + 1.0 ? 1 : 0; vol(rainS, t > NT.close ? 0.002 + 0.01 * (1 - ss((t - NT.close) / 1.4)) : mix(patS ? 0.055 : 0.07, closed ? 0.012 : 0.035, inside), 0.15); try { rainS.lp.frequency.setTargetAtTime(mix(7500, closed ? 900 : 2600, inside), actx.currentTime, 0.12); } catch (e) {} }
+      // v8.60: the wash (above) drops a little to make room for the patter; the two together are under v8.52's level
+      if (patS && t < NT.swap) { const closed = t >= NT.lobby + 1.0 ? 1 : 0, door = t >= NT.cam ? 1 : 0; vol(patS, t > NT.close ? 0.006 : mix(door ? 0.2 : 0.08, closed ? 0.02 : 0.09, inside), 0.2); try { patS.lp.frequency.setTargetAtTime(mix(9000, closed ? 650 : 3200, inside), actx.currentTime, 0.12); } catch (e) {} }      // v8.60: under the canopy the drops are close; through the shut door they are a mutter
+      if (toneS && t < NT.swap) vol(toneS, inside > 0.5 && t >= NT.lobby + 1.0 ? 0.004 : 0, 0.5);
       if (cue < 1 && t >= NT.say) { cue = 1; speak(0); }      // over the long look at the sign, before the camera turns
       if (cue < 2 && t >= NT.lobby + 1.6) { cue = 2; speak(1); }
     } else { s.sc.fog.density = 0.011; s.sc.fog.color.set(0x030405); s.sc.background.set(0x020304); s.hemi.color.set(0x5a6a8c); s.hemi.groundColor.set(0x101216); s.hemi.intensity = 0.03 + 0.2 * ss((t - NT.lights) / 4); expo = mix(1.08, 0.86, ss((t - NT.lights) / 3)); }
@@ -10978,7 +11112,8 @@ const Cut = (() => {
   }
   $("cutSkip").addEventListener("click", e => { e.stopPropagation(); skip(); });
   addEventListener("keydown", e => { if (state !== "cut" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === "escape" || k === "enter" || k === " ") { e.preventDefault(); skip(); } });
-  return { prep, play, playEnding: then => play(then, "end"), tick, skip, get t() { return t; }, set t(v) { t = v; }, get S() { return S; }, get lint() { return lintOn; }, E, NT, ET, get nf() { return nfOn; }, get NF() { return NF; },
+  return { get snd() { return { fx, rainLoop, patterLoop, toneLoop, cableLoop, humLoop, vol, stopLoops, get now() { return { rainS, patS, toneS, cabS, humS }; } }; },      // v8.60: for the sound robots (level meters)
+    prep, play, playEnding: then => play(then, "end"), tick, skip, get t() { return t; }, set t(v) { t = v; }, get S() { return S; }, get lint() { return lintOn; }, E, NT, ET, get nf() { return nfOn; }, get NF() { return NF; },
     get walking() { return walking; }, get walk() { return { x: wx, z: wz, yaw: wyaw, pitch: wpitch, door: endT >= 0 }; }, setWalk(x, z, yaw, pitch) { wx = x; wz = z; if (yaw != null) wyaw = yaw; if (pitch != null) wpitch = pitch; wvx = wvz = 0; } };
 })();
 
@@ -11637,7 +11772,7 @@ function itemScan(l, c) {                    // called once per room at boot, fr
 function itemName(it) {
   if (it.kind === "card") return "Key card: " + (it.label || it.key);
   if (it.kind === "tape") return "Tape: " + (it.title || "untitled");
-  if (it.kind === "page") return "Page: " + (it.title || "untitled");
+  if (it.kind === "page") return (it.photo ? "Photograph: " : "Page: ") + (it.title || "untitled");
   if (it.kind === "clock") return "Punch clock";
   if (it.kind === "sticker") { const s = STICKERS.find(s => s.id === it.sticker); return "Sticker: " + (s ? s.name : it.sticker); }
   return it.name || "Something";
@@ -11868,6 +12003,11 @@ const Items = (() => {
         const ar = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.012, 3), std({ color: 0xe9e1c9, roughness: .5 })); ar.position.set(0, y, 0.017); ar.rotation.z = up > 0 ? 0 : Math.PI; g.add(ar);
       }
       for (let i = 0; i < 3; i++) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.05, 5), std({ color: [0xc8262c, 0x2f7fc0, 0xe8c21e][i], roughness: .6 })); w.position.set(-0.02 + i * 0.02, -0.1, -0.006 + i * 0.002); w.rotation.z = (i - 1) * 0.35; g.add(w); }
+    } else if (it.look === "plate") {               // v8.60: a brass maker's plate, off a boiler
+      const br = std({ color: 0xb8923e, roughness: .34, metalness: .9 });
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.11, 0.008), br));
+      for (const [x, y] of [[-0.085, 0.04], [0.085, 0.04], [-0.085, -0.04], [0.085, -0.04]]) { const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 10), std({ color: 0x3a3226, roughness: .6, metalness: .6 })); sc.rotation.x = Math.PI / 2; sc.position.set(x, y, 0.005); g.add(sc); }
+      for (const [w, y] of [[0.13, 0.018], [0.15, -0.018]]) { const ln = new THREE.Mesh(new THREE.BoxGeometry(w, 0.014, 0.002), std({ color: 0x4a3a18, roughness: .7, metalness: .5 })); ln.position.set(0, y, 0.005); g.add(ln); }
     } else if (it.look === "mirror") {              // v8.25: a pocket mirror, cracked down the middle (Hall Of Mirrors)
       const cs = std({ color: 0xc9a24a, roughness: .3, metalness: .9 });
       const back = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.012, 32), cs); back.rotation.x = Math.PI / 2; g.add(back);
@@ -12096,7 +12236,7 @@ const Items = (() => {
   function pickLine(it) {
     const kind = it.kind, first = !(store.get("saidFind", {})[kind]);
     if (first) { firstLine(kind); return; }
-    const pool = kind === "card" ? "pickCard" : kind === "tape" ? "pickTape" : kind === "page" ? "pickPage" : kind === "sticker" ? "pickSticker" : kind === "clock" ? "pickClock"
+    const pool = kind === "card" ? "pickCard" : kind === "tape" ? "pickTape" : kind === "page" ? (it.photo ? "pickPhoto" : "pickPage") : kind === "sticker" ? "pickSticker" : kind === "clock" ? "pickClock"
       : ({ spool: "pickSpool", lens: "pickLens", hat: "pickHat", button: "pickButton", mirror: "pickMirror", thread: "pickTrace", fluff: "pickTrace", eye: "pickTrace", clip: "pickTrace" }[it.look] || "pickItem");
     sadosPick(pool, true);
   }
@@ -12109,7 +12249,7 @@ const Items = (() => {
       else toast("Gun sticker: " + GunSticker.nameOf(it.sticker) + " · put it on in Bonuses", 3200);
     }
     else if (it.kind === "tape") { toast("Tape: " + (it.title || "untitled")); Log.save("tapes", e.gid, { title: it.title || "Tape", lines: it.lines || [] }); Log.open("tapes", e.gid, "play"); }       // v8.18: a found reel plays straight away, as a Hold Music segment
-    else if (it.kind === "page") { toast("Page: " + (it.title || "a page")); Log.save("pages", e.gid, { title: it.title || "Page", text: it.text || [] }); Log.open("pages", e.gid, "play"); }
+    else if (it.kind === "page") { toast((it.photo ? "Photograph: " : "Page: ") + (it.title || "a page")); Log.save("pages", e.gid, Object.assign({ title: (it.photo ? "Photograph: " : "") + (it.title || "Page"), text: it.text || [] }, it.photo ? { photo: it.photo } : {})); Log.open("pages", e.gid, "play"); }      // v8.60: a page with `photo` is one of O.'s instant photographs: kept with his pages, shown as the picture with his line under it
     else if (it.kind === "clock") { run.time = Math.max(0, run.time - 30); toast("BONUS: Punch clock · 30 s off the chamber clock"); setTimeout(() => sfx.badge(), 400); add("clocks", e.gid); }
     else toast("Found: " + (it.name || "something"));
     pickLine(it);
@@ -12317,6 +12457,86 @@ const LintRoom = (() => {
 /* v8.12 the reading pop-ups: O.'s pages and the Tapes (both keep what was found in `log_pages` / `log_tapes`, so Options can open them later),
    and the monitor (a top-down picture of another room drawn from its level data: floor and walls only, nothing that shows a route). */
 const reelOf = title => { const n = +((/reel (\d)/.exec(title || "") || [])[1] || 0); return n && window.HoldShowArt && HoldShowArt.TAPES && HoldShowArt.TAPES[n] ? n : 0; };
+/* v8.60 O.'s PHOTOGRAPHS (sealed-rooms-plan.md, section 7). Shutter Science was a camera company; O. kept two instant photographs, one in each inner room.
+   They are painted in code, like the paintings: paintPhoto(which, lines) returns a canvas of the whole print, picture and white border, with O.'s line
+   written on the border in his hand. Nothing in them is drawn with an outline; everything is soft shapes, then a blur, a faded cast, grain and a flash.
+   "opening": the staff on opening day. Nobody is looking at the camera. Everyone is looking at something above it.
+   "lobby":   the lift lobby at 8:38, empty, every coat still on its hook. (Placed in batch 5, in Paperweight's reel store.) */
+const PHOTO_CACHE = {};
+function paintPhoto(which, lines) {
+  const key = which + "|" + (lines || []).join("|"); if (PHOTO_CACHE[key]) return PHOTO_CACHE[key];
+  const CW = 720, CH = 860, PX = 44, PY = 44, PW = 632, PH = 632, card = document.createElement("canvas"); card.width = CW; card.height = CH; const cg = card.getContext("2d");
+  let sd = which === "lobby" ? 838 : 1973; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd & 0xffffff) / 0x1000000; }, R = (a, b) => a + (b - a) * rnd();
+  const pic = document.createElement("canvas"); pic.width = PW; pic.height = PH; const g = pic.getContext("2d");
+  const grad = (x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([t, c]) => q.addColorStop(t, c)); return q; };
+  const blob = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 7); g.fill(); };
+  const soft = (x, y, r, c0, c1) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c0); q.addColorStop(1, c1); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  const rr = (x, y, w, h, r, col) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  if (which === "lobby") {
+    g.fillStyle = grad(0, 0, 0, PH, [[0, "#5d6f66"], [0.62, "#75877b"], [0.63, "#3f4a45"], [1, "#59625b"]]); g.fillRect(0, 0, PW, PH);                 // the green wall, the skirting line, the lino
+    g.fillStyle = grad(0, 396, 0, PH, [[0, "#6f7468"], [1, "#9a9c8c"]]); g.beginPath(); g.moveTo(0, 398); g.lineTo(PW, 398); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    for (let i = -6; i < 14; i++) { g.fillStyle = "rgba(40,46,42,.16)"; g.beginPath(); g.moveTo(316 + i * 22, 398); g.lineTo(316 + i * 22 + 2, 398); g.lineTo(316 + (i * 22 + 2) * 4.2, PH); g.lineTo(316 + i * 22 * 4.2, PH); g.fill(); }      // tile joints, running to the lift
+    rr(352, 96, 208, 304, 3, "#2f3534"); g.fillStyle = grad(360, 0, 552, 0, [[0, "#8d969a"], [0.46, "#c2c9cb"], [0.5, "#565d60"], [0.54, "#b9c0c2"], [1, "#858e92"]]); g.fillRect(362, 106, 188, 294);      // the lift: frame, two steel leaves
+    soft(456, 250, 150, "rgba(255,255,255,.16)", "rgba(255,255,255,0)");
+    rr(430, 62, 52, 22, 3, "#161a1a"); g.fillStyle = "#f0a23a"; g.fillRect(440, 70, 9, 6); g.fillRect(453, 70, 9, 6); g.fillRect(466, 70, 6, 6);      // the floor display
+    rr(578, 226, 20, 34, 3, "#2a2f2f"); soft(588, 236, 14, "rgba(255,180,70,.95)", "rgba(255,160,50,0)");                                       // the call button, still lit
+    blob(292, 82, 40, 40, "#22272a"); blob(292, 82, 34, 34, "#e8e4d6");                                                                          // the clock: 8:38
+    g.save(); g.translate(292, 82); g.fillStyle = "#1c2022"; g.rotate((8 + 38 / 60) / 12 * Math.PI * 2); g.fillRect(-2.5, -19, 5, 21); g.restore();
+    g.save(); g.translate(292, 82); g.fillStyle = "#1c2022"; g.rotate(38 / 60 * Math.PI * 2); g.fillRect(-1.6, -28, 3.2, 31); g.restore();
+    g.fillStyle = "#4d4638"; g.fillRect(18, 150, 268, 9);                                                                                       // the coat rail, and every coat still on it
+    const coats = [["#7a5a3a", 46, 150], ["#39485c", 82, 142], ["#8a2f2a", 118, 158], ["#c9c2ae", 152, 146], ["#3d4a3c", 190, 152], ["#5b5560", 226, 140], ["#b58a3e", 260, 150]];
+    for (const [c, x, len] of coats) { blob(x, 156, 5, 5, "#2a2620"); g.fillStyle = c; g.beginPath(); g.moveTo(x - 4, 160); g.bezierCurveTo(x - 24, 172, x - 22 - R(0, 5), 160 + len * 0.7, x - 17, 160 + len); g.lineTo(x + 16, 160 + len + R(-4, 4)); g.bezierCurveTo(x + 23, 160 + len * 0.6, x + 22, 174, x + 4, 160); g.fill();
+      g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.moveTo(x, 164); g.lineTo(x + 3, 160 + len); g.lineTo(x + 16, 160 + len); g.bezierCurveTo(x + 22, 160 + len * 0.6, x + 20, 176, x + 4, 162); g.fill();
+      g.fillStyle = "rgba(255,255,255,.1)"; g.beginPath(); g.ellipse(x - 9, 190 + len * 0.2, 5, len * 0.3, 0.1, 0, 7); g.fill(); }
+    g.fillStyle = "rgba(20,24,22,.3)"; g.beginPath(); g.ellipse(150, 404, 140, 9, 0, 0, 7); g.fill();
+    rr(24, 352, 250, 14, 3, "#5a4a36"); g.fillStyle = "#3c3226"; g.fillRect(40, 366, 8, 34); g.fillRect(250, 366, 8, 34);                       // the bench under them
+    blob(96, 348, 13, 5, "#d9d2bc"); g.fillStyle = "#b9b29c"; g.fillRect(84, 340, 24, 8);                                                        // a mug, left on it
+    g.fillStyle = "rgba(255,255,255,.07)"; g.beginPath(); g.moveTo(362, 400); g.lineTo(550, 400); g.lineTo(640, PH); g.lineTo(250, PH); g.fill();      // the lift's shine on the floor
+  } else {
+    g.fillStyle = grad(0, 0, 0, PH, [[0, "#70867a"], [0.7, "#8b9d8e"], [1, "#6c776c"]]); g.fillRect(0, 0, PW, PH);                                  // the lobby wall
+    rr(150, 34, 332, 86, 4, "#c9cdcd"); g.fillStyle = "#e8873a"; g.fillRect(150, 104, 332, 6); g.fillStyle = "#3d74b8"; g.fillRect(150, 112, 332, 6);      // the company's silver panel, with its two stripes (soft: no lettering survives the print)
+    g.save(); g.translate(196, 70); for (let k = 0; k < 6; k++) { g.rotate(Math.PI / 3); g.fillStyle = "#2c3237"; g.beginPath(); g.moveTo(5, -6); g.lineTo(26, -13); g.lineTo(21, 5); g.fill(); } g.fillStyle = "#e8873a"; g.fillRect(-6, -6, 12, 12); g.restore();
+    g.fillStyle = "rgba(44,50,55,.82)"; g.fillRect(238, 56, 196, 13); g.fillStyle = "rgba(44,50,55,.5)"; g.fillRect(238, 78, 128, 7);
+    for (let i = 0; i < 9; i++) { const x = 60 + i * 64, c = ["#d9534a", "#e8c84a", "#4a8fd9", "#e8e4d6"][i % 4]; g.fillStyle = c; g.beginPath(); g.moveTo(x - 30, 132 + Math.sin(i) * 4); g.lineTo(x + 34, 132 + Math.sin(i + 1) * 4); g.lineTo(x + 2, 164); g.fill(); }      // bunting
+    const row = (n, y, sc, x0, x1, shade) => { for (let i = 0; i < n; i++) {
+      const x = x0 + (x1 - x0) * (n === 1 ? 0.5 : i / (n - 1)) + R(-8, 8), yy = y + R(-10, 10), coat = [["#e9e6dc", "#bdb9ae"], ["#e4e1d6", "#b5b1a6"], ["#7d8791", "#59626b"], ["#e9e6dc", "#bdb9ae"], ["#c9853a", "#9a6226"], ["#4f5a66", "#38414b"]][Math.floor(R(0, 6))];
+      const skin = ["#d9b08c", "#c99a76", "#e3c1a2", "#a8795a", "#d2a684"][Math.floor(R(0, 5))], hair = ["#2b2420", "#5a4630", "#8a7a66", "#1c1a1a", "#b8a078", "#6e3a22"][Math.floor(R(0, 6))], w = 62 * sc, lean = R(-0.05, 0.05);
+      g.save(); g.translate(x, yy); g.rotate(lean);
+      g.fillStyle = grad(-w, 0, w, 0, [[0, coat[1]], [0.35, coat[0]], [1, coat[1]]]); g.beginPath(); g.moveTo(-w * 0.5, 44 * sc); g.bezierCurveTo(-w * 1.05, 52 * sc, -w * 1.1, 150 * sc, -w * 1.0, 330 * sc); g.lineTo(w * 1.0, 330 * sc); g.bezierCurveTo(w * 1.1, 150 * sc, w * 1.05, 52 * sc, w * 0.5, 44 * sc); g.fill();      // shoulders and coat
+      g.fillStyle = "rgba(0,0,0,.14)"; g.beginPath(); g.moveTo(-3 * sc, 60 * sc); g.lineTo(3 * sc, 60 * sc); g.lineTo(5 * sc, 330 * sc); g.lineTo(-5 * sc, 330 * sc); g.fill();
+      g.fillStyle = skin; g.beginPath(); g.moveTo(-13 * sc, 24 * sc); g.lineTo(13 * sc, 24 * sc); g.lineTo(17 * sc, 56 * sc); g.lineTo(-17 * sc, 56 * sc); g.fill();                       // a neck, long, because the chin is up
+      g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(0, 30 * sc, 15 * sc, 9 * sc, 0, 0, 7); g.fill();                                                                             // the shadow under the lifted jaw
+      g.save(); g.translate(0, -6 * sc); g.rotate(R(-0.08, 0.08));
+      blob(0, -2 * sc, 27 * sc, 31 * sc, hair); blob(0, 6 * sc, 24 * sc, 28 * sc, skin);                                                                                                   // the head, tipped back: more chin than brow
+      g.fillStyle = "rgba(255,244,226,.3)"; g.beginPath(); g.ellipse(-4 * sc, 14 * sc, 13 * sc, 12 * sc, 0, 0, 7); g.fill();
+      blob(0, -17 * sc, 25 * sc, 15 * sc, hair);
+      for (const s of [-1, 1]) { blob(s * 9.5 * sc, -5 * sc, 5.2 * sc, 3.4 * sc, "rgba(255,255,255,.86)"); blob(s * 9.5 * sc, -7.6 * sc, 2.4 * sc, 2.4 * sc, "#17191b"); }                   // the eyes: turned up, to something over the lens
+      g.fillStyle = "rgba(90,40,30,.5)"; g.beginPath(); g.ellipse(0, 19 * sc, 6.5 * sc, 2.2 * sc, 0, 0, 7); g.fill(); g.fillStyle = "rgba(0,0,0,.13)"; g.beginPath(); g.ellipse(0, 8 * sc, 3 * sc, 5 * sc, 0, 0, 7); g.fill();
+      g.restore(); g.restore();
+      if (shade) { g.fillStyle = "rgba(60,72,66," + shade + ")"; g.fillRect(x - w * 1.3, yy - 60 * sc, w * 2.6, 420 * sc); }
+    } };
+    row(5, 236, 0.78, 96, 540, 0.2); row(4, 306, 1.0, 120, 520, 0.06); row(3, 400, 1.3, 150, 480, 0);
+    g.fillStyle = grad(0, 566, 0, 590, [[0, "#f0a04a"], [0.5, "#e8873a"], [1, "#b8601f"]]); g.beginPath(); g.moveTo(0, 572); g.bezierCurveTo(200, 556, 430, 590, PW, 566); g.lineTo(PW, 586); g.bezierCurveTo(430, 610, 200, 576, 0, 592); g.fill();      // the ribbon, not yet cut
+  }
+  // the print: soften, fade, flash, grain
+  { const t = document.createElement("canvas"); t.width = PW / 2; t.height = PH / 2; const tg = t.getContext("2d"); tg.imageSmoothingQuality = "high"; tg.drawImage(pic, 0, 0, PW / 2, PH / 2);
+    g.globalAlpha = 0.55; g.drawImage(t, 0, 0, PW, PH); g.globalAlpha = 1; }
+  soft(PW * 0.5, PH * (which === "lobby" ? 0.5 : 0.56), PW * 0.62, "rgba(255,250,236,.3)", "rgba(255,250,236,0)");
+  g.globalCompositeOperation = "multiply"; { const q = g.createRadialGradient(PW / 2, PH / 2, PW * 0.3, PW / 2, PH / 2, PW * 0.78); q.addColorStop(0, "#ffffff"); q.addColorStop(1, "#6f6252"); g.fillStyle = q; g.fillRect(0, 0, PW, PH); }
+  g.fillStyle = "#f3e2c2"; g.fillRect(0, 0, PW, PH); g.globalCompositeOperation = "screen"; g.fillStyle = "#2a1f2e"; g.fillRect(0, 0, PW, PH);                 // yellowed, and the blacks gone milky
+  g.globalCompositeOperation = "lighter"; { const q = g.createLinearGradient(PW, 0, PW - 190, 150); q.addColorStop(0, "rgba(255,150,70,.5)"); q.addColorStop(1, "rgba(255,150,70,0)"); g.fillStyle = q; g.fillRect(PW - 260, 0, 260, 230); }      // a light leak in one corner
+  g.globalCompositeOperation = "source-over";
+  { const im = g.getImageData(0, 0, PW, PH), d = im.data; for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 26; d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.8; } g.putImageData(im, 0, 0); }
+  // the card
+  cg.fillStyle = "#efeadc"; cg.fillRect(0, 0, CW, CH);
+  { const q = cg.createLinearGradient(0, 0, CW, CH); q.addColorStop(0, "rgba(255,255,255,.5)"); q.addColorStop(1, "rgba(190,176,150,.28)"); cg.fillStyle = q; cg.fillRect(0, 0, CW, CH); }
+  cg.fillStyle = "#15171a"; cg.fillRect(PX - 3, PY - 3, PW + 6, PH + 6); cg.drawImage(pic, PX, PY);
+  { const q = cg.createLinearGradient(PX, PY, PX, PY + 14); q.addColorStop(0, "rgba(0,0,0,.4)"); q.addColorStop(1, "rgba(0,0,0,0)"); cg.fillStyle = q; cg.fillRect(PX, PY, PW, 14); }
+  cg.fillStyle = "rgba(120,96,60,.1)"; cg.beginPath(); cg.ellipse(CW - 96, CH - 70, 44, 30, -0.5, 0, 7); cg.fill();                              // a thumb, once
+  (lines || []).forEach((t, i) => handWrite(cg, t, PX + 10, PY + PH + 50 + i * 44, 26, { color: "#1d2a4a", pen: .12, seed: 60 + i * 7, mess: .7 }));      // three short lines at most: his capitals are wide
+  return PHOTO_CACHE[key] = card;
+}
+
 const Log = (() => {
   let mode = "pages", from = "ovOptions", fromPlay = false, list = false;
   const get = k => store.get("log_" + k, {});
@@ -12339,8 +12559,9 @@ const Log = (() => {
       if (n) { const fp = fromPlay, fr = from; showTape(n, () => { if (direct && fp) { fromPlay = false; resume(); } else open("tapes", null, fp ? "play" : fr); }); return true; }
     }
     const el = $("logPage"); el.innerHTML = "";
-    const h = document.createElement("h3"); h.textContent = (mode === "pages" ? "PAGE · " : "TAPE · ") + d.title; el.appendChild(h);
-    if (mode === "pages") el.appendChild(handPage(d.text, el));                 // v8.19: O.'s pages are in his handwriting, drawn letter by letter (no typeface)
+    const h = document.createElement("h3"); h.textContent = (mode === "pages" ? (d.photo ? "" : "PAGE · ") : "TAPE · ") + d.title; el.appendChild(h);
+    if (mode === "pages" && d.photo) { const c = paintPhoto(d.photo, d.text); c.style.cssText = "display:block;margin:6px auto 0;width:min(100%,36vh,330px);height:auto;border-radius:3px;box-shadow:0 8px 26px rgba(0,0,0,.55);transform:rotate(-1.2deg)"; c.setAttribute("aria-label", "A photograph. " + d.text.join(" ")); el.appendChild(c); }
+    else if (mode === "pages") el.appendChild(handPage(d.text, el));                 // v8.19: O.'s pages are in his handwriting, drawn letter by letter (no typeface)
     else { const body = document.createElement("div"); body.textContent = d.lines.join("\n\n"); el.appendChild(body); }
     el.hidden = false; $("logList").hidden = true; list = !direct; $("logNote").textContent = mode === "pages" ? "" : "Playing on the TV speaker when you go back, as subtitles until it is recorded.";
     if (mode === "tapes") Items.playTape({ title: d.title, lines: d.lines });
