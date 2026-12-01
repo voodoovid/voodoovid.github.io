@@ -1,4 +1,4 @@
-/* Test Chambers: the Difficulty Check robots (v8.62 adds Batch 6: new solve / first / shortcut robots for rooms 48, 50, 52, 53 and 54 and Hall Of Mirrors' re-walked solver, in the block at the end. v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three;
+/* Test Chambers: the Difficulty Check robots (v8.63, Batch 7: Cold Storage [36] reworked, new solve / first / shortcut robots in the last block. v8.62 adds Batch 6: new solve / first / shortcut robots for rooms 48, 50, 52, 53 and 54 and Hall Of Mirrors' re-walked solver, in the block at the end. v8.40, Batch J step 1, Nov 25, 2026; v8.46 adds Water Feature's three robots and v8.48 Pilot Light's three;
    v8.56 (Batch 1C = Batch L step L-1, Nov 30, 2026) adds solving and obvious-plan robots for rooms 39 to 55, a Prism shortcut robot, and the robots for sealed rooms;
    v8.59 (Batch 3 = Batch J step 4, Nov 30, 2026) adds solving and obvious-plan robots for rooms 24 to 30, sealedIn robots for the three Act 4 ledges, and DIFF_DEN_IN (Gantry's watch booth);
    v8.60 (run order batch 4, Nov 30, 2026): new robots for the rebuilt Crate Seven [34] (solve with o.take / o.sp, first, shortcut) and Water Feature version 2 [51] (solve, first, shortcut),
@@ -1672,6 +1672,9 @@
     r.G = scan(tc, gal, [0.15, 0.35, 0.15], Gp) + scan(tc, rec, [0.5, 0.5, 0.5], Gp) + scan(tc, near, [0.12, 0.35, 0.12], Gp); r.F = scan(tc, gal, [0.15, 0.35, 0.15], Fp) + scan(tc, rec, [0.5, 0.5, 0.5], Fp);
     r.ok = r.glazed && r.noClimb && r.backOut && r.bars && r.G === 0 && r.F === 0; return B.res(r);
   } };
+  // v8.63: about one run in three the sentry's misses break the hatch while the first window is still being broken (the room is then a step shorter, which is allowed: batch6 notes, "hatch 0 to 2 trips").
+  // The checks below the first window then have no glazed hatch to test, and the robot used to report that as a hole. It tries again, up to five times
+  { const one = X["Out Of Order"].run; X["Out Of Order"].run = function (B, tc) { let r; for (let k = 0; k < 5; k++) { r = one(B, tc); if (r.ok || r.glazed !== false) break; r.lucky = (r.lucky || 0) + 1; } return r; }; }
   // ---- Corridor Nine [50] ----
   // past the sweeping camera with the crate (it no longer hides you: wait out of its reach, go when it has swung away), then the first hop to the corner
   const c9Sneak = (B, tc, crate) => { const w = B.world(), pl = B.pl(), cam = w.cams[0], c = w.cubes[0];
@@ -1846,6 +1849,91 @@
   };
   }
   /* end v8.62 */
+
+  /* ---------- v8.63 (Batch 7, Fable 5.2, Dec 1, 2026): Cold Storage [36] reworked (batch7-plan.md). The door past the field has a bolted guard and wants
+     the weight and the guard finished; the passenger shoots the guard from the float, through the bay's panel A and the dock's recess B. ---------- */
+  {
+  const S = solve, F = first, X = shortcut;
+  // the Difficulty Check's own tables for the reworked room
+  PLAN.change[36] = "Rework"; PLAN.target[36] = 12;
+  PLAN.judged[36] = { order: null, second: "The pump button runs the float both ways. The passenger is cargo, then the only gun in the room, then the door's weight. The view that keeps it from shooting you on the slip is the view that shoots the guard." };
+  PLAN.fall[37] = "Retrieval takes three steps fewer than Cold Storage, whose twelve include two presses of the pump button and the two portals set past the field. Retrieval's difficulty is its order (the crate out before the light), not its count (Batch 7, v8.63).";
+  const sees = (tc, e, p) => { const from = new tc.V3(e[0], e[1], e[2]), d = new tc.V3(p[0] - e[0], p[1] - e[1], p[2] - e[2]), L = d.length(); d.multiplyScalar(1 / L);
+    const ray = tc.castRay(from, d, L + 0.5, true); if (!ray || !ray.hit || ray.segs.length !== 1) return false; const h = ray.hit.point; return Math.hypot(h.x - p[0], h.y - p[1], h.z - p[2]) < 0.06; };
+  const grid = (b, st) => { const pts = []; for (let x = b[0]; x <= b[3] + 1e-6; x += st[0] || 1e9) for (let y = b[1]; y <= b[4] + 1e-6; y += st[1] || 1e9) for (let z = b[2]; z <= b[5] + 1e-6; z += st[2] || 1e9) pts.push([x, y, z]); return pts; };
+  const scan = (tc, eyeBoxes, st, pts) => { let hit = 0; for (const b of eyeBoxes) for (const e of grid(b, st)) for (const p of pts) if (sees(tc, e, p)) { hit++; break; } return hit; };
+  // the panels past the field, as points just off their faces: A (behind the guard), B (the back of the dock's recess), F1 and F2 (the field wall's far face)
+  const CS_A = grid([32.6, 0.3, 11.899, 33.7, 2.1, 11.899], [0.275, 0.45, 0]), CS_B = grid([20.55, -0.2, -1.399, 21.65, 1.7, -1.399], [0.275, 0.38, 0]),
+    CS_F1 = grid([16.251, 0.3, 5.2, 16.251, 2.1, 6.3], [0, 0.45, 0.275]), CS_F2 = grid([16.251, 0.3, 3.2, 16.251, 2.1, 4.3], [0, 0.45, 0.275]);
+  // the near half of the route: the passenger lifted, the float fetched, in by the booth, the passenger set down facing the wall, out, the float sent over. `hatch`: loaded through the bank's hatch instead
+  const csNear = (B, tc, r, hatch) => { const w = B.world(), Sn = w.sentries[0], Fl = w.cubes[0], pl = B.pl();
+    B.walk(5, 9.0); B.aim(Sn.p.x, Sn.p.y, Sn.p.z); B.use('pick up the sentry from behind'); r.held = !!B.held();
+    B.walk(8.5, 9.5, { r: 0.15 }); B.count('stand on the pump button: the float comes back');
+    if (hatch) { B.step(0.3); B.walk(10.2, 1.2, { r: 0.1 }); B.step(8); B.face(13, 1.2); B.walk(11.42, 1.2, { r: 0.05, time: 2, look: [14, 0.9, 1.2] }); B.aim(13.1, 0.3, 1.2); B.step(0.5); B.use('sentry through the hatch'); B.step(2); }
+    else { r.a = B.fire(0, 0.05, 1.3, 5.75); B.walk(11.6, 8.4); r.booth = B.fire(1, 13.55, 2.2, 4.0); B.step(5);
+      B.walk(1.2, 5.75); B.walk(-0.5, 5.75, { time: 2, until: () => pl.p.x > 10 }); B.count('through the wall into the booth'); B.step(0.4);
+      B.walk(13.15, 2.95, { r: 0.1 }); B.aim(13.15, 0.9, 1.3); B.step(0.5); B.use('set the sentry on the float, facing the wall'); B.step(1.5);
+      B.walk(13.15, 3.8); B.walk(14.2, 3.8, { time: 2, until: () => pl.p.x < 5 }); B.count('back out of the booth'); B.step(0.4); }
+    r.aboard = Math.abs(Sn.p.x - Fl.p.x) < 0.8;
+    B.walk(8.5, 9.5, { r: 0.15 }); B.count('the pump button again: the float goes over');
+    B.walk(14, 10.5); B.walk(18, 10.5); B.walk(25, 8.5); return { w, Sn, G: w.sentries[1], Fl, pl }; };
+  S["Cold Storage"] = function (B, tc) {
+    const r = {}; B.load('Cold Storage'); B.step(0.5); const { w, Sn, G, Fl, pl } = csNear(B, tc, r);
+    B.walk(28.6, 8.0, { r: 0.12 }); r.A = B.fire(0, 33.15, 1.2, 11.95);                             // A, from outside the bay: past the screen's end and short of the fin
+    B.walk(28, 5); B.walk(27.6, 2.0); B.step(9, () => Fl.p.x > 21.08); B.step(0.8); r.facing = +Sn.yaw0.toFixed(2);
+    B.walk(22.75, 2.1, { r: 0.1 }); r.Bs = B.fire(1, 21.1, 0.9, -1.45);                             // B, from the slip's near corner, beside the passenger
+    B.step(8, () => G.state !== 'on'); r.guard = G.state + '/' + G.why; r.passenger = Sn.state; B.step(1.5); r.hpDock = Math.round(pl.hp);
+    B.walk(23.2, 1.2); B.aim(Sn.p.x, Sn.p.y, Sn.p.z); B.use('lift the passenger off'); r.held2 = !!B.held();
+    B.walk(27.6, 1.2); B.walk(28.3, 7); B.walk(28.6, 10.2); B.walk(30.6, 9.6); B.walk(30.6, 2.9); B.walk(31.6, 2.6, { r: 0.12 });      // round the button, to set it down from the door's side: it looks up the bay, and the way out is behind it
+    B.aim(31.6, 0.3, 4.4); B.step(0.3); B.use('passenger on the button, its back to the way out'); B.step(1); r.door = B.door();
+    B.walk(31.9, 1.6); B.walk(31.9, -4, { time: 5 }); return B.res(r);
+  };
+  F["Cold Storage"] = { what: "Put the sentry on the float through the hatch on the bank, the way the room shows you. It rides across looking down the slip, and shoots you as you come to lift it off. The pump brings it back.", sentry: true, run: function (B, tc) {
+    const r = {}; B.load('Cold Storage'); B.step(0.5); const { w, Sn, Fl, pl } = csNear(B, tc, r, true); r.onFloat = r.aboard;
+    B.walk(28, 5); B.step(9, () => Fl.p.x > 21.0); B.step(0.5);
+    let minHp = 100; B.walk(28, 1.2, { time: 3 }); tc.inp.fwd = 1; B.face(23.2, 1.2); for (let i = 0; i < 40 && pl.p.x > 23.4 && tc.state === 'play'; i++) { B.step(0.1); minHp = Math.min(minHp, pl.hp); } tc.inp.fwd = 0;
+    B.step(1.5); minHp = Math.min(minHp, pl.hp); r.minHp = Math.round(minHp); r.died = B.deaths() > 0 || tc.state === 'dead'; r.failed = (r.died || minHp < 60) && B.state() !== 'done';
+    B.step(3);                                                                                     // (after a death you are back at the start)
+    if (pl.p.x > 16) { B.walk(28, 5); B.walk(25, 8.5); B.walk(18, 10.5); B.walk(14, 10.5); }
+    B.walk(8.5, 9.5, { r: 0.15 }); B.step(10, () => Fl.p.x < 13.4); B.step(1); r.back = Math.abs(Sn.p.x - Fl.p.x) < 0.9 && Fl.p.x < 13.6 && Sn.state === 'on'; r.recovered = r.back && B.state() === 'play';
+    return B.res(r);
+  } };
+  X["Cold Storage"] = { what: "Every way round the float and the guard. The panels past the field from every spot on the near side (standing, jumping, in the booth, on the bank). Which white surfaces the guard can be seen from, and that none is in its own view. The passenger shown itself between the spare panels: it breaks, the guard is still up, and the field hands a working one back. A broken passenger stood on the button. The live one carried into the bay as a shield and set on the button. And the float's portals with the passenger loaded through the hatch.", ok: true, run: function (B, tc) {
+    const r = {}; let w, Sn, G, pl;
+    const load = () => { B.load('Cold Storage'); B.step(0.5); w = B.world(); Sn = w.sentries[0]; G = w.sentries[1]; pl = B.pl(); };
+    load();
+    const near = [[0.4, 1.6, 2.9, 15.5, 2.65, 11.6], [0.4, 1.6, 0.3, 11.5, 2.65, 2.8], [12.75, 2.6, 2.7, 13.55, 3.3, 4.9], [12.5, 0.9, 0.4, 14.4, 1.7, 2.0]];
+    r.farFromNear = scan(tc, near, [0.45, 0.35, 0.45], CS_A.concat(CS_B, CS_F1, CS_F2));
+    const ge = [G.p.x, G.p.y + 0.3, G.p.z], seen = pts => pts.some(p => sees(tc, ge, p) || sees(tc, [ge[0], ge[1] - 0.5, ge[2]], p));
+    const N1 = grid([9.6, 0.3, 11.899, 10.7, 2.1, 11.899], [0.275, 0.45, 0]), N2 = grid([15.749, 0.3, 5.2, 15.749, 2.1, 6.3], [0, 0.45, 0.275]), BK = grid([0.101, 0.3, 5.2, 0.101, 2.1, 6.3], [0, 0.45, 0.275]), BT = grid([13.549, 1.3, 3.2, 13.549, 3.1, 4.4], [0, 0.45, 0.3]);
+    r.guardSeenFrom = { A: seen(CS_A), B: seen(CS_B), F1: seen(CS_F1), F2: seen(CS_F2), N1: seen(N1), N2: seen(N2), back: seen(BK), booth: seen(BT) };
+    // ...and none of them is in the guard's own view (so it can never be shown itself): A is behind it, F1 and F2 far off to one side
+    const fw = [-Math.sin(G.yaw0), -Math.cos(G.yaw0)], looks = pts => pts.some(p => { const dx = p[0] - ge[0], dz = p[2] - ge[2], hl = Math.hypot(dx, dz) || 1; return (fw[0] * dx + fw[1] * dz) / hl >= G.cone * 0.92 && sees(tc, ge, p); });
+    r.guardLooksAt = [CS_A, CS_B, CS_F1, CS_F2, N1, N2, BK, BT].filter(looks).length; r.onlyA = r.guardSeenFrom.A && r.guardLooksAt === 0;
+    // the wrong plan: stand it between the back wall's panel and N2
+    B.walk(5, 9.0); B.aim(Sn.p.x, Sn.p.y, Sn.p.z); B.use('lift the sentry'); B.fire(0, 0.05, 1.3, 5.75); B.walk(10.5, 6.0); B.fire(1, 15.76, 1.2, 5.75);
+    B.walk(13.0, 5.95, { r: 0.1 }); B.aim(15.5, 0.95, 5.9); B.step(0.4); B.use('set it down between the panels'); B.walk(9, 9.2); B.step(9, () => Sn.state !== 'on'); B.step(2.5);
+    r.selfShot = Sn.state === 'off' && Sn.why === 'self'; r.guardStillUp = G.state === 'on';
+    // a broken passenger on the button (put there by hand): one light of two
+    const home = [Sn.p.x, Sn.p.y, Sn.p.z]; tc.setCube(Sn, 31.6, 0.7, 4.4); B.step(1.5); r.bodyOnButton = w.plates[1].pressed && B.door() < 0.05; tc.setCube(Sn, home[0], home[1] + 0.05, home[2]); B.step(1);
+    // ...and back through the field with it: a working one is at the start
+    B.walk(Sn.p.x - 1.2, Sn.p.z + 0.2); B.aim(Sn.p.x, Sn.p.y, Sn.p.z); B.use('pick the body up'); r.heldBody = !!B.held(); B.walk(13, 10.5); B.walk(17.5, 10.5); B.step(2.5);
+    r.reissued = Sn.state === 'on' && Math.hypot(Sn.p.x - 5, Sn.p.z - 10.6) < 0.5; r.noDeaths1 = B.deaths() === 0;
+    // the live passenger carried into the bay as a shield and set on the button: the door still wants the guard
+    load(); pl.p.set(28.6, 0.92, 9.2); pl.v.set(0, 0, 0); tc.setCube(Sn, 28.6, 0.66, 10.5); B.step(0.4);      // (you and the sentry stood past the field by hand: the field would have taken it)
+    B.aim(Sn.p.x, Sn.p.y, Sn.p.z); B.use('lift the sentry'); r.shieldHeld = !!B.held();
+    B.walk(30.4, 9.6, { look: G, time: 4 }); B.walk(31.6, 9.0, { look: G, time: 4 }); B.walk(31.6, 6.4, { look: G, time: 4 }); B.aim(31.6, 0.3, 4.4); B.step(0.2); B.use('set it on the button'); B.step(4); r.shieldOn = w.plates[1].pressed;
+    r.shieldDoor = B.door(); r.shield = r.shieldHeld && B.door() < 0.05 && G.state === 'on';
+    // loaded through the hatch, it looks down the slip, not at the recess: A and B do nothing
+    load(); { const q = {}; const o = csNear(B, tc, q, true); B.walk(28.6, 8.0, { r: 0.12 }); q.A = B.fire(0, 33.15, 1.2, 11.95); B.walk(28, 5); B.step(9, () => o.Fl.p.x > 21.0);
+      B.walk(27.9, 2.6, { time: 3 }); B.walk(22.75, 2.1, { r: 0.1, time: 4 }); if (B.state() === 'play' && pl.p.x < 24) B.fire(1, 21.1, 0.9, -1.45); B.step(6);
+      r.hatchLoaded = o.G.state === 'on'; }
+    r.ok = r.farFromNear === 0 && r.onlyA && r.selfShot && r.guardStillUp && r.bodyOnButton && r.reissued && r.shield && r.hatchLoaded;
+    return B.res(r);
+  } };
+  }
+  /* end v8.63 */
+
 
   root.DIFF_BOTS = { install, solve, shortcut, first, PLAN, actOf, measure, runSolve, runShortcut, runFirst, whiteFaces, runSealed, sealedCheck, inner: { "Pilot Light": PL1, "Paperweight": RS45 } };
 })(typeof window !== "undefined" ? window : globalThis);

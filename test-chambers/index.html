@@ -713,7 +713,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.62";
+const VERSION = "v8.63";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -2510,7 +2510,7 @@ function level30() {
   // coolant channel is the way round, and it waits at the far end until the pump is run. A sentry wakes facing the way you faced, and at the far
   // dock the only way to it is up a walled slip, straight into its eyes: set on the float from the bank, it arrives looking down the slip. The booth
   // over the channel (a portal gets you in) looks across it instead, so from there the sentry rides facing the wall, and can be lifted off
-  const L = 34, W = 12, H = 7, h = hall({ L, W, H, zc: 6, pits: [[12, 22]], cool: true }); darkAll(h);
+  const L = 34, W = 12, H = 7, h = hall({ L, W, H, zc: 6, pits: [[12, 22]], cool: true, exit: { wall: "z0", at: 31.9 } }); darkAll(h);      // v8.63: the way out is in the bay's side wall, not the far end
   const B = h.boxes, n0 = B.length;
   B.push(bx(12, -4, 2.6, 22, 0, W));                                                               // the pool is only a channel along one wall
   h.pools[0].z1 = 2.4; h.pools[0].x0 = 12.3; h.pools[0].cur = [-1.3, 0]; h.pools[0].pump = "p1";                         // the first run of the pump brings the float back to this end
@@ -2526,16 +2526,40 @@ function level30() {
   B.push(bx(15.85, 0, 2.6, 16.15, H, 9.2, "dark"), bx(15.85, 0, 11.8, 16.15, H, W, "dark"), bx(15.85, 3.2, 9.2, 16.15, H, 11.8, "dark"));      // v8.45 (Batch J step 5): the field was a curtain across the whole room; it is a doorway in a wall now,
   h.fields = [{ min: [15.85, 0, 9.2], max: [16.15, 3.2, 11.8] }];                                  // off to one side, so the far button and the way out cannot be seen from the start. Still the way round on foot, which no object survives
   h.cubes = [{ pos: [21.1, -0.6, 1.2] }];
-  h.sentries = [{ pos: [5, 0, 10.6], yaw: Math.PI, range: 9, cone: 35, dmg: 14, acc: 0.85, still: true }];
-  h.plates = [{ pos: [8.5, 0, 9.5], door: "x", hold: 12, pump: "p1" }, { pos: [29, 0, 9.5], door: "d1" }]; h.doors = [exitDoor(L, 6)]; h.par = [240, 2];
+  // v8.63 (Batch 7): "Choose it a view. Then give the view something to look at." The door past the field has a guard of its own, bolted in the corner of a bay
+  // behind a screen, and wants two things: the weight on the button and the guard finished. The passenger is the only gun in the room. Loaded from the booth it
+  // rides facing the wall, and at the far dock that wall has a recess with a white back (B): after the field, blue on the bay's panel A (the only white the guard
+  // can be seen from, shot from outside the bay through its opening) and orange on B, and the passenger, still aboard, sees the guard and shoots it. So a
+  // passenger shown itself on the near side (the spare panels N1 and N2 make that easy) is the wrong plan, not a short cut: `reissue` puts a working one back
+  // at the start when a broken one goes through the field or into the coolant, in this room only.
+  // B is at the back of a recess 1.5 m deep and 1.5 m wide: from the near side every line along the channel is too shallow to reach its back (they hit its dark
+  // cheeks), and from the slip's near corner (about 22.6, 2.2) it is in plain sight. Its foot is 0.43 m under the floor, the height of the float's deck, so the
+  // passenger and the guard are level through the pair.
+  { const R = { min: [20.35, -0.43, -1.5], max: [21.85, 1.95, 0] }; carveBoxes(B, R); h.air.push([...R.min, ...R.max]); for (const b of B) if (b.max[2] <= 0 && b.mat !== "dark") darken(b); }
+  whiteOn(h, bx(20.35, -0.38, -1.5, 21.85, 1.9, -1.4));                                            // B: the wall the passenger stares at
+  B.push(bx(29.6, 0, 0, 29.9, H, 8.4, "dark"));                                                    // the screen: the bay behind it holds the button, the way out and the guard
+  whiteOn(h, bx(32.4, 0.05, 11.9, 33.9, 2.3, 12));                                                 // A: the one white surface the guard can be seen from. It is BEHIND the guard, so the guard never sees the passenger back
+  B.push(bx(30.7, 0, 10.6, 31, H, 12, "dark"));                                                    // a fin: through the field's doorway every line to A is cut here. A is shot from about (28.6, 8), outside the bay
+  whiteOn(h, bx(9.4, 0.05, 11.9, 10.9, 2.3, 12));                                                  // N1 and N2: spare panels on the near side. N2 looks straight back at the back wall's panel:
+  whiteOn(h, bx(15.75, 0.05, 5, 15.85, 2.3, 6.5));                                                 // a sentry stood between them meets the back of its own head, and a broken sentry shoots nobody
+  whiteOn(h, bx(16.15, 0.05, 5, 16.25, 2.3, 6.5));                                                 // F1 and F2: spares past the field, on the far face of its wall: no line from the near side reaches a face that looks away from it
+  whiteOn(h, bx(16.15, 0.05, 3, 16.25, 2.3, 4.5));                                                 // (the screen's near face shows through the field's doorway from 220 spots: nothing white goes there). Neither is in the guard's view
+  h.panes = h.panes || []; pane(h, [15.85, 1.0, 6.9, 16.15, 2.6, 8.7]);                            // a window in the field's wall: from the near side (about x 10, z 7.4) you can see the guard, past the fin, before you decide what to do with yours
+  h.sentries = [{ pos: [5, 0, 10.6], yaw: Math.PI, range: 9, cone: 35, dmg: 14, acc: 0.85, still: true, jam: 0, reissue: true },
+    { pos: [33.15, 0, 10.9], yaw: 0, range: 9.5, cone: 40, dmg: 22, acc: 0.9, still: true, bolt: true, jam: 0 }];      // the guard: bolted with its back to A, looking down the bay at the button and the door
+  h.plates = [{ pos: [8.5, 0, 9.5], door: "x", hold: 12, pump: "p1" }, { pos: [31.6, 0, 4.4], door: "d1" }]; h.doors = [Object.assign(sideDoor(h, "d1", 2), { sentry: 1, latch: true })]; h.par = [240, 5];
+  h.lamps.push(lamp(31.9, H - .3, 4, .5, 7), lamp(21.1, 1.6, -0.7, .3, 2.5));
   office(h, 2.5, 8.5, 4.3, 6.2, 0);
   h.lamps.push(lamp(13.15, 3.1, 3.8, .4, 4), lamp(24.5, H - .3, 1.2, .45, 6));
   // v8.39 (Batch I-4): the den that was here is cut; the chamber card is behind the pump housing past the field (I3, above CHAMBERS)
   h.signs.push({ kind: "chamber", a: "TEST CHAMBER 36", b: "COLD STORAGE", pos: [5.5, 3.1, 0.001], n: [0, 0, 1], w: 4.4, h: 1.0 },
     scrawl("THE EXIT SIGN IS HONEST.", "THE EXIT IS NOT.  - O.", [24, 1.2, 12 - 0.001], [0, 0, -1], 3.2, 0.95));
   return Object.assign(h, { badge: [26.3, 1, 0.6], num: 36, name: "Cold Storage", track: 2, say: {
-    intro: ["That channel is coolant. It keeps me at a comfortable temperature, and you at a fatal one. Things float in it. You are not one of the things.", "The amber plate runs the pump. Step on it again and the pump runs the other way. The door over there wants a weight, and the field recycles anything you carry. I do enjoy it when the rules agree with each other."],
-    hint: ["Your passenger will spend the whole voyage looking at whatever you were looking at when you said goodbye. Choose it a view."], hint2: ["The hatch is not the only way onto the float. The booth faces somewhere much more restful."],
+    intro: ["That channel is coolant. It keeps me at a comfortable temperature, and you at a fatal one. Things float in it. You are not one of the things.", "The amber plate runs the pump. Step on it again and the pump runs the other way. The door over there wants a weight, and it has a guard that has not been relieved since the staff left. The field recycles anything you carry. I do enjoy it when the rules agree with each other."],
+    hint: ["Your passenger will spend the whole voyage looking at whatever you were looking at when you said goodbye. Choose it a view."], hint2: ["The booth faces somewhere restful. Restful is not the same as empty. A wall can be given something to look at, once you are over there to arrange it."],
+    selfShot: ["It has stood itself down. That was the only thing in this room the guard would have listened to. Stock is replaced when stock is returned, and the field takes returns."],
+    reissue: ["Returned, recycled, reissued. It remembers nothing. I envy it that."],
+    guardDown: ["Relieved of duty. By a colleague, on a boat. It is not how I would have chosen to go."],
     done: ["You sent a sentry on a cruise. It is the only holiday anyone here has had in a very long time. Including me. Especially me."] } });
 }
 /* ---------- after the final exam: the way out is "being serviced". A moving panel, an office window that breaks, and what is behind it ---------- */
@@ -5291,7 +5315,7 @@ const I3 = {
   },
   // 36. Key card 16: in the back of the pump housing past the field, on the side that faces the channel wall. A light is on in there
   "Cold Storage": h => {
-    h.route = [[5, 0, 9], [8.5, 0, 9.5], [11.6, 0, 8.4], [1.2, 0, 5.75], [13.15, 1, 2.95], [13.15, 1, 3.8], [14, 0, 10.5], [18, 0, 10.5], [25, 0, 8.5], [28, 0, 5], [28, 0, 1.2], [23.2, 0, 1.2], [27.6, 0, 1.2], [28, 0, 8.2], [31, 0, 6]];
+    h.route = [[5, 0, 9], [8.5, 0, 9.5], [11.6, 0, 8.4], [1.2, 0, 5.75], [13.15, 1, 2.95], [13.15, 1, 3.8], [14, 0, 10.5], [18, 0, 10.5], [25, 0, 8.5], [28.6, 0, 8], [28, 0, 5], [27.6, 0, 2], [22.75, 0, 2.1], [23.2, 0, 1.2], [27.6, 0, 1.2], [28.6, 0, 10.2], [31.6, 0, 10.2], [31.6, 0, 6.3], [31.9, 0, 2]];      // v8.63: the reworked route
     h.boxes.push(bx(17.5, 0, 3.4, 20.5, 1.9, 4.9, "dark"), bx(18.1, 1.9, 3.7, 19.1, 2.5, 4.6, "dark"), bx(19.6, 1.9, 3.9, 20.2, 2.2, 4.5, "dark"));
     (h.loose = h.loose || []).push(["box", 18.6, 2.7, 3.0, 0.16, 0.16, 1.4, 0x6b7279], ["box", 18.6, 3.4, 2.68, 0.16, 1.5, 0.16, 0x6b7279], ["box", 19.9, 2.3, 3.2, 0.12, 0.12, 1.3, 0x7d6a4a]);      // pipes over to the channel wall (not solid, out of reach)
     ajar(h, "z1", 30.5);
@@ -5425,6 +5449,10 @@ if (KT_TEST) CHAMBERS.splice(0, CHAMBERS.length, ["Kit Test", levelKitA, levelKi
 if (FT_TEST) CHAMBERS.splice(0, CHAMBERS.length, ["Fire Test", levelFireTest]);        // v8.47: ?firetest plays the fire engine's test room
 if (WT_TEST) CHAMBERS.splice(0, CHAMBERS.length, ["Water Test", levelWaterTest]);      // v8.46: ?watertest plays the water engine's test room
 if (EX_TEST) CHAMBERS.splice(0, CHAMBERS.length, ["Exit Test", levelExitA, levelExitB, levelExitC]);      // v8.40 (Batch J step 1): ?exittest plays the three side-exit test rooms      // v8.5: ?itemtest plays only the Item Test room
+// v8.63 (Batch 7): every room's par, set from its own solving robot once all the rooms had stopped moving (batch7-plan.md, section 4). Portals: the robot's shots plus one.
+// Seconds: four times the robot's time plus 30, rounded up to ten, and never under the par the room had (so no medal got harder on time). A chamber's par is the sum of its
+// rooms', and Challenge mode allows a room's portals plus two. Before this, Chamber 20's portal par (16) was under the 17 its two robots need. A room's own `par` is no longer read.
+const PARS = { "Doorway": [70, 1], "One Way": [50, 2], "Line Of Sight": [70, 3], "Delivery": [150, 5], "Drop Box": [150, 3], "Freefall": [80, 3], "Lift": [90, 3], "Special Delivery": [90, 3], "Redirect": [110, 6], "Sentry Duty": [100, 4], "Heavy Lifting": [120, 2], "Air Mail": [100, 3], "Reset": [80, 3], "Scales": [100, 4], "Upside": [110, 3], "Borrowed Cover": [150, 5], "Friendly Fire": [120, 5], "Skylight": [150, 6], "Field Trip": [150, 3], "Two Keys": [110, 3], "Mirror Test": [70, 3], "Dead Drop": [110, 3], "Gantry": [170, 4], "Long Jump": [120, 6], "Rebound": [90, 3], "Second Wind": [100, 5], "Press": [90, 3], "Short Notice": [110, 4], "Moving Target": [150, 3], "Terminal Velocity": [130, 6], "Walkway": [170, 6], "Updraft": [150, 4], "Primer": [170, 7], "Crate Seven": [150, 5], "The Last Word": [220, 5], "Cold Storage": [240, 5], "Retrieval": [200, 7], "Gauntlet": [260, 4], "Second Opinion": [150, 5], "Prism": [200, 4], "Hot Seat": [200, 6], "Heavy Hat": [170, 6], "Lift Off": [180, 3], "Live Wire": [200, 6], "Paperweight": [170, 4], "Hall Of Mirrors": [270, 9], "Final Exam": [300, 10], "Out Of Order": [150, 6], "Pilot Light": [180, 6], "Corridor Nine": [200, 6], "Water Feature": [360, 7], "Sorting Hall": [240, 6], "The Argument": [300, 11], "The Last Order": [300, 7], "The Way Out": [80, 1] };
 const LEVEL_FUNCS = [], ROOM = [], FIRST = [];
 CHAMBERS.forEach(([name, ...fns], c) => { FIRST.push(LEVEL_FUNCS.length); fns.forEach((f, k) => { ROOM.push({ c, part: k, parts: fns.length }); LEVEL_FUNCS.push(camWrap(denWrap(f, LEVEL_FUNCS.length), LEVEL_FUNCS.length)); }); });      // v8.14: denWrap dresses the dens of rooms 1 to 30; v8.35: camWrap puts in CAM_PLAN
 const ROOM_NAMES = LEVEL_FUNCS.map(f => f().name), CH_NAMES = CHAMBERS.map(c => c[0]);
@@ -6007,7 +6035,7 @@ function camMountParts(root, d, reach) {
 }
 function buildLevel(idx) {
   disposeLevel();
-  const lv = LEVEL_FUNCS[idx](); lv.num = ROOM[idx].c + 1;
+  const lv = LEVEL_FUNCS[idx](); lv.num = ROOM[idx].c + 1; if (PARS[lv.name]) lv.par = PARS[lv.name];      // v8.63: pars come from the one table
   if (sevenHere >= 0 && sevenHere !== idx) { sevenHere = -1; sevenSlotted = false; }          // v8.4: Crate Seven only rides one lift
   if (lv.end && sevenKept()) {                // v8.60 (crate-seven-plan.md 4.4): O. kept it safe. Seven is waiting by the last door, and you can walk out with it
     lv.sevenBack = true; lv.cubes.push([13.4, 0.35, 6.9, "seven"]); lv.signs.push(scrawl("KEPT IT SAFE.", "LIKE I SAID.  - O.", [13.4, 1.45, 8 - 0.001], [0, 0, -1], 2.3, 0.8));
@@ -7228,7 +7256,12 @@ function respawnCube(c, why) {
   if (c.kind === "sentry" && why === "crush") { destroyProp(c, "crush"); return; }
   sfx.fizzle(); if (holding === c) dropCube(true);
   c.held = false; c.lostT = 0;
-  if (c.kind === "sentry") { setCubeState(c, new V3(...c.spawn), c.spawnQ); c.seen = 0; c.burst = 0; c.spray = 0; if (c.state === "on") c.wake = 1.5; return; }   // back where it stood; a broken one stays broken
+  if (c.kind === "sentry") { setCubeState(c, new V3(...c.spawn), c.spawnQ); c.seen = 0; c.burst = 0; c.spray = 0;
+    if (c.reissue && c.state !== "on") {         // v8.63 (Cold Storage): returned stock is replaced. A broken sentry sent home by the field or the coolant comes back working, so showing it itself costs a walk, never the room
+      c.state = "on"; c.why = null; c.hp = 2; c.eye.material = c.eyeMat; for (const m of (c.lights || [])) m.material = c.eyeMat; c.yaw = c.yaw0 = bodyYaw(c); c.vyPrev = undefined;
+      const L = world.lv.say && world.lv.say.reissue; if (L && !run.said.reissue) { run.said.reissue = 1; say("reissue", L[0]); }
+    }
+    if (c.state === "on") c.wake = 1.5; return; }   // back where it stood; a broken one stays broken (unless it is `reissue` stock)
   setCubeState(c, cubeHome(c), c.spawnQ || new QT());
   if (c.seven) { if (!run.said.sevenLost) { run.said.sevenLost = 1; say("sevenLost"); } }
   else if (!run.said.cube) { run.said.cube = 1; say("sadosCube"); }
@@ -8614,7 +8647,7 @@ function nextPart(S7) {
   setTimeout(() => Lift.ride(go, "Part " + (R.part + 2) + " of " + R.parts + " · " + ROOM_NAMES[i], i), 330);
 }
 // ratings: each room has a par (seconds, portals); a chamber's par is the sum. Gold beats both, silver one, bronze is finishing
-const roomPar = i => LEVEL_FUNCS[i]().par || [80, 4];
+const roomPar = i => PARS[ROOM_NAMES[i]] || LEVEL_FUNCS[i]().par || [80, 4];
 // v8.54 (todo 13): a timed plate's countdown names what it is timing. Cold Storage's amber plate runs the pump (the float), not a door,
 // so "Door closes in" was wrong there. A plate whose door id is not a real door in the room says what it does, or just "Timer".
 function timerLabel(p) { if (!p) return "Timer "; if (p.pump) return "Pump runs for ";
@@ -9952,7 +9985,7 @@ function makeSentry(d) {
   shadow.userData.ownMat = 1; shadow.frustumCulled = false; shadow.renderOrder = 2; levelGroup.add(shadow);
   return { kind: "sentry", group: g, inner: inn, base: new V3(...d.pos), p, v: new V3(), q, pv: p.clone(), spawn: [p.x, p.y, p.z], spawnQ: q.clone(), h: S_H, held: false, far: false,
     yaw0: d.yaw, yaw: d.yaw, eye, eyeMat, lights, mats: [mm.armor, mm.carbon, mm.steel], flaps, laser, jam, jamRing, jamFlash: 0, shadow, state: "on", wake: 0, hp: 2, seen: 0, cd: 0, burst: 0, open: 0, spray: 0, pingT: 0, sweep: Math.random() * 6,
-    dmg: d.dmg || 9, acc: d.acc, range: d.range || 40, cone: Math.cos((d.cone || 52) * Math.PI / 180), turn: d.turn || 1.15, bolt: !!d.bolt, still: !!d.still, rest: !!d.rest };
+    dmg: d.dmg || 9, acc: d.acc, range: d.range || 40, cone: Math.cos((d.cone || 52) * Math.PI / 180), turn: d.turn || 1.15, bolt: !!d.bolt, still: !!d.still, rest: !!d.rest, reissue: !!d.reissue };
 }
 const _se = new V3(), _sp = new V3(), _sf = new V3(), _su = new V3(), _sd = new V3(), _pc = new V3(), _ph = new V3();
 function sentryUp(s, out) { return out.set(0, 1, 0).applyQuaternion(s.q); }
@@ -9986,6 +10019,9 @@ function sightVia(s, eye, o, want) {
 function tipSentry(s, why, dir) {
   if (s.state === "off") return; s.state = "off"; s.why = why; s.eye.material = SENT.eyeOff; for (const m of (s.lights || [])) m.material = SENT.eyeOff; s.laser.visible = false; s.jamRing.visible = false; s.wake = 0;
   sndAt(s.p); sfx.sentryOff(); run.sentriesOff = (run.sentriesOff || 0) + 1;
+  { const sy = world.lv.say || {};               // v8.63 (Cold Storage): the room's own lines for the passenger broken with the guard still up, and for the guard going down
+    if (s.reissue && sy.selfShot && !run.said.selfShot && world.sentries.some(o => o.bolt && o.state === "on")) { run.said.selfShot = 1; setTimeout(() => say("selfShot", sy.selfShot[0]), 2600); }
+    else if (s.bolt && sy.guardDown && !run.said.guardDown) { run.said.guardDown = 1; setTimeout(() => say("guardDown", sy.guardDown[0]), 2600); } }
   for (let i = 0; i < 4; i++) fxSpark(tmpA.copy(s.p).setY(s.p.y + 0.25));
   s.spray = 5 + Math.floor(Math.random() * 6); s.sprayT = 0.05 + Math.random() * 0.1;   // a few wild shots on the way down
   if (s.body) { s.lock = false; s.body.setEnabledRotations(true, true, true, true); if (s.bolt) s.body.setEnabledTranslations(true, true, true, true); }
