@@ -713,7 +713,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.64";
+const VERSION = "v8.65";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -5291,7 +5291,10 @@ const I3 = {
     corner(h, { id: "card13", perch: [5.1, 13.0, 3.4], badge: true, by: 0.3, br: 1.3, way: "ride", seen: [[8, 0, 6]], tell: { min: [3.9, 12.6, 0.38], max: [6.3, 13.6, 4.8] } });
   },
   // ---- the seven dens that stay. Each doorway now has a plain panel over it, the same as the wall round it, that the room's own device opens for good
-  "Air Mail": h => denCover(h, { id: "cover12", way: "pad", seen: [[3, 0, 6]], ev: { min: [23.1, 3.2, 8.7], max: [24.6, 5.5, 10.2] } }),      // stand at the back of the ledge: only the crate's pad gets you up there
+  "Air Mail": h => {      // v8.65: anywhere on the ledge opens it (it was one 1.5 m corner the pad never lands you in), and a return pad on the far floor wakes once it is open, so you can get back across to it
+    denCover(h, { id: "cover12", way: "pad", seen: [[3, 0, 6]], ev: { min: [23.05, 3.2, 8.65], max: [30, 6, 12] } });
+    h.pads.push({ pos: [20.6, 0, 9.6], from: [20.6, 0.92, 9.6], to: [6.2, 0.92, 9.6], T: 1.2, tint: [.4, 1.6, 2.6], when: w => w.doors.some(d => d.id === "cover12" && d.lat) });
+  },
   "Upside": h => denCover(h, { id: "cover15", way: "gravity", seen: [[13, 0, 8]], grav: 0 }),                                                    // a loose panel high on the wall: it falls in the first time gravity flips
   "Skylight": h => {
     obsWindow(h, { w: "z0", a: 24, y: 6.6, props: ["chair", "mug"] });                                                                                                                    // a receiver nobody lights: on the end of the plate's pocket, square to the shelf panel
@@ -6314,7 +6317,7 @@ function buildLevel(idx) {
     const arrow = new THREE.Mesh(new THREE.ShapeGeometry(sh), ringMat); arrow.rotation.x = -Math.PI / 2; arrow.position.y = 0.105;
     arrow.rotation.z = Math.atan2(-(d.to[0] - d.pos[0]), -(d.to[2] - d.pos[2]));   // points where the pad throws
     g.add(base, ring, arrow); levelGroup.add(g);
-    W.pads.push({ pos: d.pos.slice(), to: d.to, from: d.from, T: d.T, ringMat, tint, cool: 0, flash: 0 });
+    W.pads.push({ pos: d.pos.slice(), to: d.to, from: d.from, T: d.T, ringMat, tint, cool: 0, flash: 0, when: d.when || null, awake: !d.when || !!d.when(W) });      // v8.65: `when` = the pad sleeps (dim, throws nothing) until it is true
   }
   // gravity panels: step on the pad and "down" flips for every loose object in its zone (not for you)
   for (const d of (lv.gravs || [])) {
@@ -6654,6 +6657,7 @@ function padsStep(dt) {
   const pl = player;
   for (const pd of world.pads) {
     pd.cool = Math.max(0, pd.cool - dt); pd.flash = Math.max(0, pd.flash - dt * 3);
+    if (!pd.awake) { if (pd.when(world)) { pd.awake = true; pd.flash = 1; sndAt(pd.pos); sfx.button(true); } else continue; }
     const on = (p, h) => Math.abs(p.x - pd.pos[0]) < 0.9 && Math.abs(p.z - pd.pos[2]) < 0.9 && p.y - h < pd.pos[1] + 0.3 && p.y - h > pd.pos[1] - 0.2;
     if (pd.cool > 0) continue;
     const throwFrom = p => new V3(...launchTo([p.x, p.y, p.z], [pd.to[0], pd.to[1] - pd.from[1] + p.y, pd.to[2]], pd.T));   // same landing spot from anywhere on the pad
@@ -10425,7 +10429,7 @@ function frame(ts) {
     if (fy !== null) { lm.visible = true; lm.position.set(c.p.x, fy + 0.02, c.p.z); lm.rotation.z += dt * 1.5; }
     lm.material.color.copy(plateUnder(c.p) ? LAND_ON : LAND_OFF);
   }
-  for (const pd of world.pads) pd.ringMat.color.setRGB(pd.tint[0] + pd.flash * 2, pd.tint[1] + pd.flash * 2, pd.tint[2] + pd.flash);
+  for (const pd of world.pads) { const k = pd.awake ? 1 : 0.12; pd.ringMat.color.setRGB(pd.tint[0] * k + pd.flash * 2, pd.tint[1] * k + pd.flash * 2, pd.tint[2] * k + pd.flash); }
   for (const pl of world.plates) {
     pl.press += ((pl.pressed ? 1 : 0) - pl.press) * Math.min(1, dt * 14); pl.top.position.y = 0.07 - pl.press * 0.05;
     let over = false; for (const c of props()) if ((c.held || c.v.y < -0.5) && plateUnder(c.p) === pl) over = true;
