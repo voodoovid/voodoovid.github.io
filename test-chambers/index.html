@@ -713,7 +713,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.63";
+const VERSION = "v8.64";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -752,11 +752,36 @@ function rayBox(o, d, b, tmax) {
   if (ax < 0) return null;
   return { t: t0, axis: ax, sign: sg };
 }
+// v8.64 (stutter fix): the same test as rayBox over every box, inlined with no allocation, a quick reject for boxes outside the
+// segment's bounds, and the box that blocked the last segment tried first. Same answer as before, many times faster (the light bake
+// calls it for every corner and lamp, and was most of the freeze while a lift built the next room)
+let _sbLast = null;
+function segHit(a, d0, d1, d2, b, tmax) {
+  let t0 = 0, t1 = tmax, ax = -1;
+  const mn = b.min, mx = b.max;
+  for (let i = 0; i < 3; i++) {
+    const di = i === 0 ? d0 : i === 1 ? d1 : d2, oi = a[i];
+    if (Math.abs(di) < 1e-9) { if (oi < mn[i] || oi > mx[i]) return false; continue; }
+    let ta = (mn[i] - oi) / di, tb = (mx[i] - oi) / di;
+    if (ta > tb) { const t = ta; ta = tb; tb = t; }
+    if (ta > t0) { t0 = ta; ax = i; }
+    if (tb < t1) t1 = tb;
+    if (t0 > t1) return false;
+  }
+  return ax >= 0;
+}
 function segBlocked(a, b, boxes) {
-  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const len = Math.hypot(d[0], d[1], d[2]); if (len < 1e-6) return false;
-  d[0] /= len; d[1] /= len; d[2] /= len;
-  for (let i = 0; i < boxes.length; i++) { const h = rayBox(a, d, boxes[i], len - 0.05); if (h) return true; }
+  let d0 = b[0] - a[0], d1 = b[1] - a[1], d2 = b[2] - a[2];
+  const len = Math.hypot(d0, d1, d2); if (len < 1e-6) return false;
+  d0 /= len; d1 /= len; d2 /= len;
+  const tmax = len - 0.05;
+  if (_sbLast && boxes.includes(_sbLast) && segHit(a, d0, d1, d2, _sbLast, tmax)) return true;
+  const lx = Math.min(a[0], b[0]) - 1e-4, hx = Math.max(a[0], b[0]) + 1e-4, ly = Math.min(a[1], b[1]) - 1e-4, hy = Math.max(a[1], b[1]) + 1e-4, lz = Math.min(a[2], b[2]) - 1e-4, hz = Math.max(a[2], b[2]) + 1e-4;
+  for (let i = 0; i < boxes.length; i++) {
+    const bb = boxes[i], mn = bb.min, mx = bb.max;
+    if (mx[0] < lx || mn[0] > hx || mx[1] < ly || mn[1] > hy || mx[2] < lz || mn[2] > hz) continue;
+    if (segHit(a, d0, d1, d2, bb, tmax)) { _sbLast = bb; return true; }
+  }
   return false;
 }
 
@@ -1453,7 +1478,8 @@ function bakeFaces(list, occ, lamps, air, out, uvOrigin) {
     }
   }
   if (!uvOrigin) edgeTrims(faces, occ, lamps, out);
-  // pass 2: light and lay the panels
+  // pass 2: light and lay the panels. v8.64: a corner shared by neighbouring cells is lit once (it was worked out up to four times)
+  const shadeMemo = new Map();
   for (const f of faces) {
     const { b, a, s, plane } = f, [t1, t2] = AX[a];
     const up = a === 1 && s > 0, key = b.look ? (up && (b.look === "wwash" || b.look === "conc" || b.look === "clean") ? b.look + "F" : b.look) : b.mat === "white" && up ? "floor" : b.mat;     // white floors get their own glossier finish (v8.16: `look` re-dresses a box without changing what it is)
@@ -1464,7 +1490,8 @@ function bakeFaces(list, occ, lamps, air, out, uvOrigin) {
       const base = G.p.length / 3, nn = [0, 0, 0]; nn[a] = s;
       for (const [u, v] of corners) {
         const p = [0, 0, 0]; p[a] = plane; p[t1] = u; p[t2] = v;
-        const col = shadeVertex(p, nn, a, occ, lamps);
+        const mk = a + "" + s + "|" + p[0] + "|" + p[1] + "|" + p[2];
+        let col = shadeMemo.get(mk); if (!col) { col = shadeVertex(p, nn, a, occ, lamps); shadeMemo.set(mk, col); }
         G.p.push(p[0], p[1], p[2]); G.n.push(nn[0], nn[1], nn[2]); G.c.push(col[0], col[1], col[2]);
         if (f.fit) G.uv.push((p[t1] - f.fit[0]) / (f.fit[1] * 2), (p[t2] - f.fit[2]) / (f.fit[3] * 2));       // (a texture tile is 2 x 2 panels)
         else { const o = uvOrigin || [0, 0, 0]; G.uv.push((p[t1] - o[t1]) / TILE, (p[t2] - o[t2]) / TILE); }
@@ -6149,7 +6176,7 @@ function buildLevel(idx) {
       const slab = new THREE.Mesh(new THREE.BoxGeometry(wx - 0.02, hgt - 0.02, w - 0.04), d.hide ? DOOR.side : [DOOR.side, DOOR.side, DOOR.side, DOOR.side, DOOR.face, DOOR.face]);
       slab.position.set(xc, d.min[1] + hgt / 2, zc); slab.frustumCulled = false; g.add(slab);
       if (d.hide && d.plain) { g.remove(slab); const o = {}; bakeFaces([{ min: d.min.slice(), max: d.max.slice(), mat: "dark", portal: false, look: d.look }], lv.boxes, lv.lamps, null, o, d.min); for (const k in o) { const m = new THREE.Mesh(geoFrom(o[k]), MAT[k]); m.frustumCulled = false; g.add(m); } }      // v8.39: a den's cover is drawn as one more wall panel, not as a door slab
-      if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: 0 /* v8.54: covers shut again on every visit (bopen is only a record now) */ }); continue; }      // v8.38: a plain panel in the wall (a den's cover): no frame, no lights
+      if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: d.keep && store.get("bopen", []).includes(lv.name + ":" + d.id) ? 1 : 0 /* v8.64 (user, Dec 2): once opened, a cover stays open on every later visit and restart (v8.54 shut them again) */ }); continue; }      // v8.38: a plain panel in the wall (a den's cover): no frame, no lights
       const fr = new THREE.Group(); levelGroup.add(fr); const zf0 = zr - d.zf * 0.08, zf1 = zf0 + n * 0.1;
       const piece = (x0, y0, x1, y1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.1), DOOR.frame); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (zf0 + zf1) / 2); m.frustumCulled = false; fr.add(m); };
       piece(d.min[0] - 0.2, d.min[1], d.min[0] + 0.02, d.max[1] + 0.3); piece(d.max[0] - 0.02, d.min[1], d.max[0] + 0.2, d.max[1] + 0.3); piece(d.min[0] - 0.2, d.max[1] - 0.02, d.max[0] + 0.2, d.max[1] + 0.3);
@@ -6160,7 +6187,7 @@ function buildLevel(idx) {
     }
     const slab = new THREE.Mesh(new THREE.BoxGeometry(th - 0.06, hgt - 0.02, w - 0.06), d.hide ? DOOR.side : [DOOR.side, DOOR.face, DOOR.side, DOOR.side, DOOR.side, DOOR.side]);
     slab.position.set(d.min[0] + 0.04 + (th - 0.06) / 2, d.min[1] + hgt / 2, zc); slab.frustumCulled = false; g.add(slab);
-    if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: 0 /* v8.54: covers shut again on every visit (bopen is only a record now) */ }); continue; }      // v8.38: a plain cover
+    if (d.hide) { W.doors.push({ need: d.need || 1, id: d.id, auto: false, box, min0: d.min.slice(), max0: d.max.slice(), rise: d.rise, t: 0, group: g, lights: [], light: null, open: false, ev: d.ev, grav: d.grav, latch: !!d.latch, sentry: d.sentry, presses: d.presses, near: d.near, relay: d.relay, when: d.when, keep: d.keep ? lv.name + ":" + d.id : null, lat: d.keep && store.get("bopen", []).includes(lv.name + ":" + d.id) ? 1 : 0 /* v8.64 (user, Dec 2): once opened, a cover stays open on every later visit and restart (v8.54 shut them again) */ }); continue; }      // v8.38: a plain cover
     const fr = new THREE.Group(); levelGroup.add(fr);           // the frame: two jambs and a header, standing proud of the wall
     const piece = (x0, y0, z0, x1, y1, z1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), DOOR.frame); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.frustumCulled = false; fr.add(m); };
     let face = d.min[0];          // the wall face beside the opening (a thin dark skin may stand in front of the wall)
@@ -6239,6 +6266,7 @@ function buildLevel(idx) {
     const A = raft ? makeRaft() : makeCube(), Bg = raft ? { group: new THREE.Group(), mats: [] } : makeCube(); Bg.group.visible = false;
     const sh = new THREE.Mesh(SHADOW_GEO, new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false, opacity: .6, polygonOffset: true, polygonOffsetFactor: -2 })); sh.visible = false; sh.frustumCulled = false; sh.renderOrder = 2;
     scene.add(A.group, Bg.group, sh);
+    for (const m of A.mats) m.clippingPlanes = CLIP_NONE; for (const m of Bg.mats) m.clippingPlanes = CLIP_NONE;        // v8.64: always five planes (see CLIP_NONE)
     W.cubes.push({ p: new V3(...c), v: new V3(), spawn: c.slice(), mesh: A.group, ghost: Bg.group, mats: A.mats, gmats: Bg.mats, shadow: sh, held: false, hv: new V3(), yaw: 0, q: new QT(), pv: new V3(...c), raft, prism: tag === "prism", seven: tag === "seven", den: tag === "den", yaw0: raft ? 0 : c0[4] || 0 });
     if (tag) v5Dress(W.cubes[W.cubes.length - 1], A);
   }
@@ -6692,6 +6720,23 @@ function renderHop(p, k, M, deeper) {
   P.mat.uniforms.tMap.value = deeper ? deeper.texture : null; P.mat.uniforms.uHas.value = deeper ? 1 : 0; P.mat.uniforms.uRes.value.set(rt.width, rt.height);
   Qp.mat.uniforms.uHas.value = 0; Qp.mat.uniforms.uRes.value.set(rt.width, rt.height);
   renderer.setRenderTarget(rt); renderer.render(scene, vcam);
+}
+// v8.64 (stutter fix): build every shader the room can need and send every picture to the GPU right after the room is built (under
+// the black of the lift's fade, or the menu's), instead of on the first frame each thing is seen: the first sight of a portal, a crate
+// through a portal or the courier in a portal, and the first frame out of the lift, each stalled while that happened
+function warmRoom() {
+  try {
+    if (typeof Self !== "undefined" && Self.ensure) Self.ensure();
+    const flip = [], cull = [];
+    scene.traverse(o => { if (!o.isLight) { if (!o.visible) { flip.push(o); o.visible = true; } if (o.frustumCulled) { cull.push(o); o.frustumCulled = false; } } });
+    // one real (unseen) draw of everything, into the target the composer draws into: a compile() alone does not know a model's cut
+    // planes, and a render target gets no tone mapping in the shader, so either way the screen would build its own again
+    try { renderer.setRenderTarget(composer.renderTarget1); renderer.render(scene, camera); }
+    finally { renderer.setRenderTarget(null); for (const o of flip) o.visible = false; for (const o of cull) o.frustumCulled = true; }
+    const seen = new Set();
+    scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of ms) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && !seen.has(v)) { seen.add(v); renderer.initTexture(v); } } });
+  } catch (e) { console.error(e); }
 }
 let showGun = true;
 function renderFrame(time) {
@@ -7283,9 +7328,22 @@ function landMarker() {               // a thin ring on the floor under the held
   }
   return _land;
 }
+// v8.64 (stutter fix): every clipped model (crates, the courier) always has five cut planes. Unused ones never cut anything. Before,
+// the count went 0 -> 1 or 5 the moment something reached a portal, and the GPU had to build new shaders right then (the hitch going
+// through a portal). The planes are made once and only their values change, so nothing new is made each frame either
+const CLIP_OFF = () => new THREE.Plane(new V3(0, 1, 0), 1e7);
+const CLIP_NONE = [CLIP_OFF(), CLIP_OFF(), CLIP_OFF(), CLIP_OFF(), CLIP_OFF()];
+function clipSets(o) { if (!o._cpa) { o._cpa = [CLIP_OFF(), CLIP_OFF(), CLIP_OFF(), CLIP_OFF(), CLIP_OFF()]; o._cpb = [CLIP_OFF(), CLIP_OFF(), CLIP_OFF(), CLIP_OFF(), CLIP_OFF()]; } return o; }
+function clipFill(o, P, O) {        // _cpa: this side of P only. _cpb: inside O's opening only
+  clipSets(o); const a = o._cpa, b = o._cpb;
+  a[0].normal.copy(P.n); a[0].constant = -P.n.dot(P.o);
+  b[0].normal.copy(O.n); b[0].constant = -O.n.dot(O.o);
+  b[1].normal.copy(O.r).negate(); b[1].constant = O.r.dot(O.o) + PW; b[2].normal.copy(O.r); b[2].constant = -O.r.dot(O.o) + PW;
+  b[3].normal.copy(O.u).negate(); b[3].constant = O.u.dot(O.o) + PH; b[4].normal.copy(O.u); b[4].constant = -O.u.dot(O.o) + PH;
+}
 function cubeGhost(c, dt) {
   c.mesh.position.copy(c.p); c.mesh.quaternion.copy(c.q);
-  for (const m of c.mats) m.clippingPlanes = null; c.ghost.visible = false;
+  for (const m of c.mats) m.clippingPlanes = CLIP_NONE; for (const m of c.gmats) m.clippingPlanes = CLIP_NONE; c.ghost.visible = false;
   // soft contact shadow on whatever is below
   const fy = floorBelow(c.p.x, c.p.y, c.p.z, 7);
   if (fy === null) c.shadow.visible = false;
@@ -7296,12 +7354,9 @@ function cubeGhost(c, dt) {
     // only while the cube is really going through: over the opening and crossing its plane (a cube resting beside a floor portal is not)
     if (d < 0.32 && d > -0.62 && Math.abs(tmpA.dot(P.r)) < PW && Math.abs(tmpA.dot(P.u)) < PH) {
       const O = portals[1 - P.idx];
-      const pa = [new THREE.Plane(P.n.clone(), -P.n.dot(P.o))];
       // the copy coming out of the other portal shows only inside its opening, never on the wall beside it
-      const pb = [new THREE.Plane(O.n.clone(), -O.n.dot(O.o)),
-        new THREE.Plane(O.r.clone().negate(), O.r.dot(O.o) + PW), new THREE.Plane(O.r.clone(), -O.r.dot(O.o) + PW),
-        new THREE.Plane(O.u.clone().negate(), O.u.dot(O.o) + PH), new THREE.Plane(O.u.clone(), -O.u.dot(O.o) + PH)];
-      for (const m of c.mats) m.clippingPlanes = pa; for (const m of c.gmats) m.clippingPlanes = pb;
+      clipFill(c, P, O);
+      for (const m of c.mats) m.clippingPlanes = c._cpa; for (const m of c.gmats) m.clippingPlanes = c._cpb;
       c.ghost.visible = true; c.ghost.position.copy(c.p).applyMatrix4(P.T);
       _gm.extractRotation(P.T); _gq.setFromRotationMatrix(_gm); c.ghost.quaternion.copy(_gq).multiply(c.mesh.quaternion);
       return;
@@ -7605,10 +7660,12 @@ const Self = (() => {
     R.shadow = new THREE.Mesh(SHADOW_GEO, new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false, opacity: .5, polygonOffset: true, polygonOffsetFactor: -2 }));
     R.shadow.visible = false; R.shadow.frustumCulled = false; R.shadow.renderOrder = 2;
     root.traverse(o => { o.frustumCulled = false; });
+    for (const m of mats) m.clippingPlanes = CLIP_NONE;        // v8.64: always five planes (see CLIP_NONE)
     scene.add(root, R.shadow);
     return R;
   }
   let rigs = null;
+  function ensure() { if (!rigs) { rigs = [makeRig(), makeRig()]; parcel(hasParcel); } }      // v8.64: made before the first frame, so warmRoom can build their shaders
   const between = (m, A, B) => { _d.subVectors(B, A); const l = _d.length() || 1e-4; m.position.copy(A).addScaledVector(_d, 0.5); m.quaternion.setFromUnitVectors(UP, _d.multiplyScalar(1 / l)); m.scale.set(1, l, 1); };
   // two-bone reach: the middle joint for a limb from S to T, bent toward `pole`; T is pulled in if it is out of reach
   function bend(S, T, l1, l2, pole, E) {
@@ -7658,7 +7715,7 @@ const Self = (() => {
     if ((lintChk -= dt) <= 0) { lintChk = 0.5; lintIn = !!store.get("lintFound", 0) && !(LintRoom.on && !LintRoom.taken); }      // v8.25: in the bag once found, except while he is still on his desk
     const pl = player;
     st.active = (state === "play" || state === "paused") && !!world; st.ghost = false;
-    for (const R of rigs) { for (const m of R.mats) m.clippingPlanes = null; R.shadow.visible = false; }
+    for (const R of rigs) { for (const m of R.mats) m.clippingPlanes = CLIP_NONE; R.shadow.visible = false; }
     if (!st.active) return;
     const cy = Math.cos(pl.yaw), sy = Math.sin(pl.yaw), k = Math.min(1, dt * 10);
     const vf = -(pl.v.x * sy + pl.v.z * cy), vr = pl.v.x * cy - pl.v.z * sy, spd = Math.hypot(pl.v.x, pl.v.z);
@@ -7676,11 +7733,8 @@ const Self = (() => {
       tmpA.copy(pl.p).sub(P.o); const d = P.n.dot(tmpA);
       if (d < 1.0 && d > -1.0 && Math.abs(tmpA.dot(P.r)) < PW + 0.1 && Math.abs(tmpA.dot(P.u)) < PH + 0.25) {
         const O = portals[1 - P.idx];
-        const pa = [new THREE.Plane(P.n.clone(), -P.n.dot(P.o))];
-        const pb = [new THREE.Plane(O.n.clone(), -O.n.dot(O.o)),
-          new THREE.Plane(O.r.clone().negate(), O.r.dot(O.o) + PW), new THREE.Plane(O.r.clone(), -O.r.dot(O.o) + PW),
-          new THREE.Plane(O.u.clone().negate(), O.u.dot(O.o) + PH), new THREE.Plane(O.u.clone(), -O.u.dot(O.o) + PH)];
-        for (const m of A.mats) m.clippingPlanes = pa; for (const m of B.mats) m.clippingPlanes = pb;
+        clipFill(st, P, O);
+        for (const m of A.mats) m.clippingPlanes = st._cpa; for (const m of B.mats) m.clippingPlanes = st._cpb;
         B.root.matrix.multiplyMatrices(P.T, A.root.matrix); B.root.matrixWorldNeedsUpdate = true; _hd[1].copy(_hd[0]).applyMatrix4(P.T);
         pose(B); st.ghost = true; return;
       }
@@ -7697,7 +7751,7 @@ const Self = (() => {
   function hide() { if (!rigs) return; for (const R of rigs) { R.root.visible = false; R.shadow.visible = false; } }
   let hasParcel = true;
   function parcel(v) { hasParcel = v; if (rigs) for (const R of rigs) if (R.parcelMesh) R.parcelMesh.visible = v; }
-  return { update, forView, forMain, hide, parcel, st, get rigs() { return rigs; }, get lint() { return lintIn; }, recheckLint() { lintChk = 0; } };
+  return { update, ensure, forView, forMain, hide, parcel, st, get rigs() { return rigs; }, get lint() { return lintIn; }, recheckLint() { lintChk = 0; } };
 })();
 function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
 
@@ -8610,7 +8664,7 @@ function startLevel(idx, quiet) {
   levelIdx = idx; buildLevel(idx); resetLevelState(); respawn(); placeHeld();
   if (carry) { run.time = carry.time; run.portals = carry.portals; run.top = carry.top; run.ventSkip = carry.ventSkip || null; run.refunds = carry.refunds || 0; carry = null; }      // a later room of the same chamber: the clock runs on
   { const R = ROOM[idx]; $("chNum").textContent = (world.lv.back ? "OFF THE TEST TRACK" : "CHAMBER " + String(R.c + 1).padStart(2, "0")) + (R.parts > 1 ? " · PART " + (R.part + 1) + " OF " + R.parts : ""); $("chTitle").textContent = world.lv.name; }
-  Music.room(idx, actOf(idx)); Music.kick(); Lit.room(); setVoiceRoom(roomSize());
+  Music.room(idx, actOf(idx)); Music.kick(); Lit.room(); setVoiceRoom(roomSize()); sfxRoomWarm(); warmRoom();
   if (!world.lv.silent) preloadVoice([...(world.lv.say.intro || []), ...(world.lv.say.hint || []), ...(world.lv.say.hint2 || []), ...(world.lv.say.done || []), ...(storyLine(world.lv.name) ? [STORY[world.lv.name]] : []), ...(lintLine(world.lv.name) ? [LINT_ASIDE[world.lv.name]] : []), ...(world.lv.hatch ? PARCEL_LINES : [])]);
   state = "play";
   if (!quiet) introWhenOut(idx, 1400);
@@ -8976,13 +9030,31 @@ function sfxSetup() {
   sfxRoomKey = ""; setSfxRoom(world ? roomSize() : 20, 1);
 }
 // the echo of the room: `size` is its longest side in metres, `live` 1 for bare panels down to about 0.35 for a furnished room
-function setSfxRoom(size, live = 1) {
-  if (!actx || !sfxRev) return; const key = Math.round(size / 3) + "|" + Math.round(live * 5); if (key === sfxRoomKey) return; sfxRoomKey = key;
+// v8.64 (stutter fix): each room sound is worked out once and kept on its own convolver. Changing rooms (a den, the lift car, a portal
+// into a different space) only switches which one the effects feed, instead of making a new echo and loading it on the spot, which
+// stalled the frame (Safari prepares a convolver's buffer on the main thread). sfxRoomWarm() makes the ones a room will need ahead
+const sfxRooms = new Map();
+function sfxRoomNode(size, live) {
+  const key = Math.round(size / 3) + "|" + Math.round(live * 5); let n = sfxRooms.get(key); if (n) return n;
   const secs = clamp((0.22 + size / 17) * (0.45 + 0.55 * live), 0.25, 2.6), sr = actx.sampleRate, len = Math.floor(sr * secs), ir = actx.createBuffer(2, len, sr), damp = 0.25 + 0.3 * live;
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0;
     for (let i = Math.floor(sr * 0.006); i < len; i++) { const n = Math.random() * 2 - 1, u = i / len; lp += (n - lp) * (damp * (1 - 0.7 * u) + 0.06); d[i] = lp * Math.pow(1 - u, 3.0) * 0.6; }
     for (let k = 0; k < 6; k++) { const at = Math.floor(sr * (0.008 + (k + 0.6 + Math.random() * 0.5) * size / 343 * 0.9)); if (at < len) d[at] += (k % 2 === c ? 1 : -1) * (0.7 - k * 0.09); } }      // first bounces off the walls
-  sfxRev.buffer = ir; sfxWet.gain.setTargetAtTime(clamp(0.1 + size / 85, 0.12, 0.4) * (0.3 + 0.7 * live), actx.currentTime, 0.2);
+  n = actx.createConvolver(); n.buffer = ir; n.key = key; n.wet = clamp(0.1 + size / 85, 0.12, 0.4) * (0.3 + 0.7 * live); n.out = false; n.off = 0;
+  sfxRooms.set(key, n); return n;
+}
+function setSfxRoom(size, live = 1) {
+  if (!actx || !sfxRev) return; const key = Math.round(size / 3) + "|" + Math.round(live * 5); if (key === sfxRoomKey) return; sfxRoomKey = key;
+  const n = sfxRoomNode(size, live), old = sfxRev; if (n === old) return;
+  try { sfxIn.disconnect(old); } catch (e) {}
+  if (!n.out) { n.connect(sfxWet); n.out = true; } clearTimeout(n.off); sfxIn.connect(n); sfxRev = n;
+  if (old.key) old.off = setTimeout(() => { if (sfxRev !== old && old.out) { try { old.disconnect(); } catch (e) {} old.out = false; } }, 4000);      // its tail rings out, then it rests
+  sfxWet.gain.setTargetAtTime(n.wet, actx.currentTime, 0.2);
+}
+function sfxRoomWarm() {           // the sounds this room can need: the room, its dens, the lift car
+  if (!actx || !sfxRev || !world) return;
+  try { const lv = world.lv; sfxRoomNode(roomSize(), lv.bs ? 0.85 : 1); sfxRoomNode(4, 0.45);
+    for (const den of lv.denAir || []) sfxRoomNode(Math.max(den[3] - den[0], den[5] - den[2], 3), (lv.furn || []).length ? 0.4 : 0.8); } catch (e) { console.error(e); }
 }
 // a place in the room for one effect: quieter and duller with distance, panned, muffled behind a wall. Returns the node to play into (or null: too far to hear)
 function spot(pos, far) {
@@ -9655,7 +9727,8 @@ function applyQuality() {
 }
 let slow = 0, fastN = 0;
 function adaptQuality(ms) {
-  if (opts.quality !== "auto" || state === "title") return;
+  if (opts.quality !== "auto" || state !== "play" || Lift.on) return;
+  if (ms > 250) return;            // v8.64: a one-off hitch (a room just built, a file arriving) is not a slow device: stepping the picture down for it remade every render target, itself a hitch
   if (ms > 26) { if (++slow > 50) { slow = 0; if (QUAL.pr > 0.9) QUAL.pr = Math.max(0.9, QUAL.pr - 0.2); else if (QUAL.depth > 1) QUAL.depth = 1; else QUAL.rtScale = Math.max(0.45, QUAL.rtScale - 0.1); resize(); } } else slow = Math.max(0, slow - 1);
 }
 
@@ -12437,7 +12510,7 @@ const Items = (() => {
       VE.push({ v, gid: nm + ":" + v.id, g, front: new V3(v.pos[0] + n[0] * 0.2, v.pos[1], v.pos[2] + n[2] * 0.2) });
     }
     for (const d of (lv.bdoors || [])) {
-      const gid = nm + ":" + d.id, open = false;      // v8.54 (user, Nov 29): key-card staff doors re-lock each time the room is played; GRAB with the cards opens them again
+      const gid = nm + ":" + d.id, open = store.get("bopen", []).includes(gid);      // v8.64 (user, Dec 2): a key-card staff door, once opened, stays open on every later visit and restart (v8.54 re-locked it)
       const box = { min: d.min.slice(), max: d.max.slice(), mat: "dark", portal: false };
       const ext = [0, 1, 2].map(a => d.max[a] - d.min[a]), ax = ext[0] < ext[2] ? 0 : 2, lat = 2 - ax, n = d.n, sg = n[ax] >= 0 ? 1 : -1;
       const c = [(d.min[0] + d.max[0]) / 2, (d.min[1] + d.max[1]) / 2, (d.min[2] + d.max[2]) / 2], face = sg > 0 ? d.max[ax] : d.min[ax];
@@ -13140,6 +13213,11 @@ const Lift = (() => {
     seq = liftSeq(to); hideTip(); S.car.setDoor(0); S.car.setFloor("B" + String(seq[0]).padStart(2, "0"), -1);      // v8.33: this lift's own floors
     scenePass.scene = S.sc; camera.fov = 72; camera.updateProjectionMatrix();
     $("liftTo").textContent = label || ""; $("liftHud").hidden = false; $("hud").hidden = true; syncTouch && syncTouch();
+    // v8.64 (stutter fix): the next room is built now, while the screen is still black, not 0.3 s into the ride (the car froze mid-ride)
+    built = true; try { if (after) after(); } catch (e) { console.error(e); }
+    scenePass.scene = S.sc; camera.fov = 72; camera.updateProjectionMatrix(); $("liftHud").hidden = false; $("hud").hidden = true; syncTouch && syncTouch();
+    try { renderer.setRenderTarget(composer.renderTarget1); renderer.compile(S.sc, camera); } catch (e) {} renderer.setRenderTarget(null);
+    t0 = performance.now();
     sfx.lift(); HoldMusic.play(); setTimeout(() => $("fade").classList.remove("on"), 60);
   }
   function arrived() {
@@ -13382,11 +13460,17 @@ function boot() {
   $("loading").hidden = true;
   requestAnimationFrame(frame);
   setTimeout(() => { try { Cut.prep(); } catch (e) { console.error(e); } }, 400);       // build the opening film while the title is up, so it starts at once
-  setTimeout(() => { try { const L = Lift.build(); renderer.compile(L.sc, camera); } catch (e) { console.error(e); } }, 1100);   // and the lift, so the first ride never stalls
+  setTimeout(() => { try { const L = Lift.build(); renderer.setRenderTarget(composer.renderTarget1); renderer.compile(L.sc, camera); } catch (e) { console.error(e); } renderer.setRenderTarget(null); }, 1100);
+{ // v8.64 (stutter fix): the slow one-off jobs (the furniture kit, the two paintings: about a second each) are done on the title card, not
+  // the first time a room needs them. Never in the middle of play: a job waits until the game is not being played
+  const jobs = [() => Furn.preload([0, 0.25, 0.5, 0.75, 1]), () => Furn.art("scream"), () => Furn.art("valley")];
+  const next = () => { if (!jobs.length) return; if (state !== "title" && state !== "paused" && state !== "done") { setTimeout(next, 2000); return; } try { jobs.shift()(); } catch (e) { console.error(e); } setTimeout(next, 400); };
+  setTimeout(next, 2600);
+}   // and the lift, so the first ride never stalls
   setTimeout(() => HoldMusic.render(), 2200);
   setTimeout(() => { try { HoldShow.ensure(); HoldShow.preload(); } catch (e) { console.error(e); } }, 3000);   // the TV show's picture and voices, ready before anyone reaches the office                                       // and its music, rendered once in the background
 }
-window.__tc = { version: VERSION, get camera() { return camera; }, water: { WATER, poolPart, get state() { return world && world.water; } }, fire: { FIRE, get state() { return world && world.fire; } }, Lit, GLOW, probeAt, scene, Music, roomProgress, actOf, Snd, sfx, sndAt, floorKind, setSfxRoom, get actx() { return actx; }, get audioBus() { return { master, sfxBus, sfxIn, sfxWet, musicBus }; }, ensureAudio, kit: { shell, exitPort, refinish, stairs, pane, opening, nook, mergeBoxes }, findRefund, offTrack, kitAudit: lv => kitAudit(lv || world.lv), dbg: { wallHit, lvRay, rayBox, hallOf, camTarget, corner, I3, looseGo: L => Loose.go(L) }, secretAudit, CAM_PLAN, Loose, camResolve, sadosPick, holdQuiet, get curPr() { return curPr; }, get subBusy() { return subBusy; }, Bonus, STAFF_DOORS, denAudit, LEVEL_FUNCS, bsSeen, bsTick, say, get subQ() { return subQ.slice(); }, BS_DEN, isBS, Items, GunSticker, STICKERS, FIND_CH, KEY_INFO, findsOf, store, Slot7, get seven() { return { here: sevenHere, slotted: sevenSlotted, bonus: sevenBonusCh }; }, set sevenAt(i) { sevenHere = i; sevenSlotted = false; sevenSaid = false; }, get levelIdx() { return levelIdx; }, Self, render: t => renderFrame(t), set showGun(v) { showGun = v; }, hazards: (dt, t) => { updateSentries(dt, t); updateBeams(dt, t); updateFields(dt); updateZones(dt, t); updateFx(dt); }, get pads() { return world.pads; }, setCube: (c, x, y, z) => { setCubeState(c, new V3(x, y, z), new QT()); c.pv.set(x, y, z); }, get phys() { return phys; }, names: ROOM_NAMES, chamberPar, opts, chambers: CH_NAMES, ROOM, FIRST, allLines: () => ({ LINES, story: Object.values(STORY).concat(PARCEL_LINES, Object.values(LINT_ASIDE), [LINT_LINES.sadosHello, LINT_LINES.sadosTake]), lint: [LINT_LINES.hello, LINT_LINES.take, CUT_LINT_LINE], reels: window.HoldShowArt ? [1, 2, 3, 4, 5].flatMap(n => HoldShowArt.tapeTexts(n)) : [], cut: CUT_LINES, levels: LEVEL_FUNCS.map(f => { const l = f(); return Object.assign({}, l.say, { extra: [...(l.trig || []), ...(l.evs || []), ...(l.sockets || []), ...(l.pools || []).flatMap(p => [{ line: p.line }, { line: p.dunk }])].map(z => z.line).filter(Boolean) }); }), quips: SENTRY_QUIPS, show: window.HoldShowArt ? HoldShowArt.TEXTS : [] }), lineHash, HoldShow, Parcel, LintRoom, lintPuppet, Log, STORY, LINT_DRESS, LINT_ASIDE, lintDress, lintCarSpec, paintSticker, paintNote, get state() { return state; }, Cut, get Lift() { return Lift; }, get liftFloor() { return liftFloorTxt; }, liftSeq, get Dock() { return Dock; }, HoldMusic, planDock, paintScrawl, sightVia, sentryEye, clearPortals, player, inp, portals, get world() { return world; }, cam, run, startLevel: beginLevel, firePortal, useAction, castRay, physicsStep, completeLevel, die, V3, keys, QUAL, tryPlacePortal, set state(v) { state = v; } };
+window.__tc = { version: VERSION, get camera() { return camera; }, get renderer() { return renderer; }, warmRoom, water: { WATER, poolPart, get state() { return world && world.water; } }, fire: { FIRE, get state() { return world && world.fire; } }, Lit, GLOW, probeAt, scene, Music, roomProgress, actOf, Snd, sfx, sndAt, floorKind, setSfxRoom, get actx() { return actx; }, get audioBus() { return { master, sfxBus, sfxIn, sfxWet, musicBus }; }, ensureAudio, kit: { shell, exitPort, refinish, stairs, pane, opening, nook, mergeBoxes }, findRefund, offTrack, kitAudit: lv => kitAudit(lv || world.lv), dbg: { wallHit, lvRay, rayBox, hallOf, camTarget, corner, I3, looseGo: L => Loose.go(L) }, secretAudit, CAM_PLAN, Loose, camResolve, sadosPick, holdQuiet, get curPr() { return curPr; }, get subBusy() { return subBusy; }, Bonus, STAFF_DOORS, denAudit, LEVEL_FUNCS, bsSeen, bsTick, say, get subQ() { return subQ.slice(); }, BS_DEN, isBS, Items, GunSticker, STICKERS, FIND_CH, KEY_INFO, findsOf, store, Slot7, get seven() { return { here: sevenHere, slotted: sevenSlotted, bonus: sevenBonusCh }; }, set sevenAt(i) { sevenHere = i; sevenSlotted = false; sevenSaid = false; }, get levelIdx() { return levelIdx; }, Self, render: t => renderFrame(t), set showGun(v) { showGun = v; }, hazards: (dt, t) => { updateSentries(dt, t); updateBeams(dt, t); updateFields(dt); updateZones(dt, t); updateFx(dt); }, get pads() { return world.pads; }, setCube: (c, x, y, z) => { setCubeState(c, new V3(x, y, z), new QT()); c.pv.set(x, y, z); }, get phys() { return phys; }, names: ROOM_NAMES, chamberPar, opts, chambers: CH_NAMES, ROOM, FIRST, allLines: () => ({ LINES, story: Object.values(STORY).concat(PARCEL_LINES, Object.values(LINT_ASIDE), [LINT_LINES.sadosHello, LINT_LINES.sadosTake]), lint: [LINT_LINES.hello, LINT_LINES.take, CUT_LINT_LINE], reels: window.HoldShowArt ? [1, 2, 3, 4, 5].flatMap(n => HoldShowArt.tapeTexts(n)) : [], cut: CUT_LINES, levels: LEVEL_FUNCS.map(f => { const l = f(); return Object.assign({}, l.say, { extra: [...(l.trig || []), ...(l.evs || []), ...(l.sockets || []), ...(l.pools || []).flatMap(p => [{ line: p.line }, { line: p.dunk }])].map(z => z.line).filter(Boolean) }); }), quips: SENTRY_QUIPS, show: window.HoldShowArt ? HoldShowArt.TEXTS : [] }), lineHash, HoldShow, Parcel, LintRoom, lintPuppet, Log, STORY, LINT_DRESS, LINT_ASIDE, lintDress, lintCarSpec, paintSticker, paintNote, get state() { return state; }, Cut, get Lift() { return Lift; }, get liftFloor() { return liftFloorTxt; }, liftSeq, get Dock() { return Dock; }, HoldMusic, planDock, paintScrawl, sightVia, sentryEye, clearPortals, player, inp, portals, get world() { return world; }, cam, run, startLevel: beginLevel, firePortal, useAction, castRay, physicsStep, completeLevel, die, V3, keys, QUAL, tryPlacePortal, set state(v) { state = v; } };
 try { boot(); } catch (err) { console.error(err); $("loading").hidden = false; $("loading").innerHTML = '<div style="max-width:420px;text-align:center;line-height:1.6;font-size:13px;letter-spacing:.05em">Something went wrong starting the game.<br><small>' + String(err && err.message || err) + "</small></div>"; }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){});</script>
