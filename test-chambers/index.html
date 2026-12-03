@@ -522,6 +522,7 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
             <div class="mgrp">Controls</div>
             <div class="opt">Look speed <input id="oSens" type="range" min="0.4" max="2.2" step="0.05" value="1"></div>
             <div class="opt">Invert look <button id="oInvert" type="button">Off</button></div>
+            <div class="opt">Invert joystick <button id="oInvStick" type="button">Off</button></div>
             <div class="opt">Gun hand <button id="oHand" type="button">Left</button></div>
             <div class="opt">Swipe up walks <button id="oScroll" type="button">Forward</button></div>
             <div class="opt mguide">How to play <button id="oGuide" type="button">Open</button></div>
@@ -713,7 +714,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.65";
+const VERSION = "v8.66";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -6774,7 +6775,7 @@ const H_PL = [HX, HY, HX], H_CUBE = [0.35, 0.35, 0.35];
 const AXN = ["x", "y", "z"];
 const player = { p: new V3(), v: new V3(), ground: false, yaw: 0, pitch: 0, hp: 100 };
 const inp = { fwd: 0, right: 0, jumpQ: false, lookX: 0, lookY: 0 };
-const opts = Object.assign({ music: true, sfx: true, voice: true, sens: 1, invert: false, scrollInv: false, quality: "auto", challenge: false, hand: "left", amb: true, unlockAll: false }, store.get("opts", {}));
+const opts = Object.assign({ music: true, sfx: true, voice: true, sens: 1, invert: false, invertStick: false, scrollInv: false, quality: "auto", challenge: false, hand: "left", amb: true, unlockAll: false }, store.get("opts", {}));
 let state = "title";            // title | play | paused | dead | done
 let levelIdx = 0;
 const run = { time: 0, portals: 0, top: 0, deadT: 0, idle: 0, hinted: 0, fell: false, said: {} };
@@ -9571,7 +9572,7 @@ const TIPS = {
   bBonus: "Bonuses: key cards, O.'s pages, tapes, gun stickers, videos (B)", bSettings: "Settings: sound, look, gun hand, the guide", bBonusDone: "Close Bonuses (Esc, B, or tap outside)", bPauseBonus: "Key cards, O.'s pages, tapes, gun stickers", oGuide: "Controls, and everything you will meet", bLogBack: "Close (Esc)", bMonBack: "Close the monitor (Esc)", bStkBack: "Back to Options (Esc)",
   bShowBack: "Stop and go back (Esc)", bShowAgain: "Play the show again from the start",
   bChBack: "Back to where you were (Esc, or tap outside)", bOptBack: "Close Settings (Esc, or tap outside)", bHowBack: "Close the guide (Esc, or tap outside it)",
-  oMusic: "Music on or off", oSfx: "Sound effects on or off", oVoice: "SaDos and the sentries speak, or only subtitles", oSens: "How fast the view turns", oInvert: "Push up to look down", oHand: "Which hand holds the portal gun (left or right)",
+  oMusic: "Music on or off", oSfx: "Sound effects on or off", oVoice: "SaDos and the sentries speak, or only subtitles", oSens: "How fast the view turns", oInvert: "Push up to look down", oInvStick: "On-screen joystick only: push up to walk back, pull down to walk forward", oHand: "Which hand holds the portal gun (left or right)",
   oScroll: "Which way a two-finger swipe walks", oQuality: "Auto adjusts to keep the game smooth; High is sharper; Low is fastest", oFull: "Full screen on or off", oReset: "Lock the chambers again and start over (asks first)", cutSkip: "Skip the opening (Esc)",
   bResume: "Back to the chamber (Esc, or tap outside)", bPauseDone: "Back to the chamber (Esc, or tap outside)", mtRoom: "Restart, a hint, chambers, main menu", mtHow: "Controls, and everything you will meet", bPauseHint: "Back to the chamber and ask SaDos for a hint", bRetry: "Start this room again", bPauseOpt: "Sound, look speed, gun hand, the guide", bPauseCh: "Choose any chamber you have reached", bPauseMenu: "Leave the chamber and go to the title",
   bNext: "On to the next chamber (Return)", bAgain: "Play this chamber again from its first room", bDoneMenu: "Go to the title", bResetYes: "Erase progress. This cannot be undone", bResetNo: "Change nothing",
@@ -9701,7 +9702,7 @@ click("bResetYes", () => { for (const k of ["progress5", "finished5", "room", "b
 if (store.get("progress5", null) === null) store.set("progress5", Math.min(Math.floor(store.get("progress4", 0) / 2), CHAMBERS.length - 1));     // v4.3 groups rooms into chambers: keep roughly how far you had got
 function syncOpts() {
   const on = (id, v) => { const b = $(id); b.textContent = v ? "On" : "Off"; b.classList.toggle("on", !!v); };
-  on("oChal", opts.challenge); on("oUnlock", opts.unlockAll); on("oMusic", opts.music); on("oSfx", opts.sfx); on("oAmb", opts.amb !== false); on("oVoice", opts.voice); on("oInvert", opts.invert); { const b = $("oScroll"); b.textContent = opts.scrollInv ? "Back" : "Forward"; b.classList.toggle("on", !!opts.scrollInv); }
+  on("oChal", opts.challenge); on("oUnlock", opts.unlockAll); on("oMusic", opts.music); on("oSfx", opts.sfx); on("oAmb", opts.amb !== false); on("oVoice", opts.voice); on("oInvert", opts.invert); on("oInvStick", opts.invertStick); { const b = $("oScroll"); b.textContent = opts.scrollInv ? "Back" : "Forward"; b.classList.toggle("on", !!opts.scrollInv); }
   $("oSens").value = opts.sens; $("oQuality").textContent = { auto: "Auto", high: "High", low: "Low" }[opts.quality];
   $("oFull").textContent = inFull() ? "Exit" : "Enter";
   $("oHand").textContent = opts.hand === "right" ? "Right" : "Left";
@@ -9713,6 +9714,7 @@ click("oSfx", () => { opts.sfx = !opts.sfx; applyAudioOpts(); saveOpts(); syncOp
 click("oAmb", () => { opts.amb = opts.amb === false; saveOpts(); syncOpts(); });      // v8.41
 click("oVoice", () => { opts.voice = !opts.voice; if (!opts.voice) sadosShutUp(); saveOpts(); syncOpts(); });
 click("oInvert", () => { opts.invert = !opts.invert; saveOpts(); syncOpts(); });
+click("oInvStick", () => { opts.invertStick = !opts.invertStick; saveOpts(); syncOpts(); });      // v8.66: Invert joystick (walk stick forward/back only)
 click("oHand", () => { opts.hand = opts.hand === "right" ? "left" : "right"; applyHand(); saveOpts(); syncOpts(); });
 click("oScroll", () => { opts.scrollInv = !opts.scrollInv; saveOpts(); syncOpts(); });
 click("oChal", () => { if (!opts.challenge && !store.get("finished5", 0)) { toast("Finish the game once to unlock challenge mode"); return; } opts.challenge = !opts.challenge; saveOpts(); syncOpts(); });
@@ -9842,6 +9844,7 @@ addEventListener("wheel", e => {
 
 /* ---------- touch ---------- */
 const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, looks = new Map();
+const stickY = () => opts.invertStick ? 1 : -1;      // v8.66: Settings > Invert joystick flips forward/back on the on-screen joystick only (not a controller)
 const base = $("stickBase"), knob = $("stickKnob"), STICK_R = 62;
 function blockedTarget(t) { return !!(t.closest && t.closest(".ov,.ibtn,.tbtn,#gamesPill,[data-pill],#hudBtns,button")); }
 /* v8.49: in the opening film's corridor the walk stick ALSO listens to plain touch events. On the iPad the pointer events there were
@@ -10389,7 +10392,7 @@ function frame(ts) {
     const L = takeLook(dt), pad = L.pad;
     player.yaw += L.dyaw; player.pitch = clamp(player.pitch + L.dpitch, -1.5, 1.5);
     wheelV *= Math.exp(-dt * 9); wheelS *= Math.exp(-dt * 9); if (Math.abs(wheelV) < 0.04) wheelV = 0; if (Math.abs(wheelS) < 0.04) wheelS = 0;
-    inp.fwd = clamp((keys.f ? 1 : 0) - (keys.b ? 1 : 0) - stick.y - pad.my + wheelV, -1, 1);
+    inp.fwd = clamp((keys.f ? 1 : 0) - (keys.b ? 1 : 0) + stickY() * stick.y - pad.my + wheelV, -1, 1);
     inp.right = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + stick.x + pad.mx + wheelS, -1, 1);
     acc += dt; let n = 0;
     const offT = offTrack();      // v8.41: the clock stops while you are in a den
@@ -10985,7 +10988,7 @@ const Cut = (() => {
   function walkStep(dt) {
     const L = takeLook(dt), pad = L.pad; wyaw += L.dyaw; wpitch = clamp(wpitch + L.dpitch, -1.45, 1.45);
     wheelV *= Math.exp(-dt * 9); wheelS *= Math.exp(-dt * 9); if (Math.abs(wheelV) < 0.04) wheelV = 0; if (Math.abs(wheelS) < 0.04) wheelS = 0;
-    const fwd = clamp((keys.f ? 1 : 0) - (keys.b ? 1 : 0) - stick.y - pad.my + wheelV, -1, 1), rt = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + stick.x + pad.mx + wheelS, -1, 1);
+    const fwd = clamp((keys.f ? 1 : 0) - (keys.b ? 1 : 0) + stickY() * stick.y - pad.my + wheelV, -1, 1), rt = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + stick.x + pad.mx + wheelS, -1, 1);
     const sy = Math.sin(wyaw), cy = Math.cos(wyaw); let ax = -sy * fwd + cy * rt, az = -cy * fwd - sy * rt;
     const wl = Math.hypot(ax, az); if (wl > 1) { ax /= wl; az /= wl; } const wish = Math.min(1, Math.hypot(ax, az));
     const sp = Math.hypot(wvx, wvz);                     // the same ground feel as in a chamber: friction, then accelerate toward the wish
@@ -13130,7 +13133,7 @@ const Lift = (() => {
   const XM = CAR.W / 2 - 0.16 - 0.03 - HX, ZB = CAR.D / 2 - 0.16 - 0.03 - HX, ZF = -CAR.D / 2 + 0.13 + 0.03 + HX, HOLD_M = 0.9, C7H = 0.36;
   function walk(dt, pad) {
     wheelV *= Math.exp(-dt * 9); wheelS *= Math.exp(-dt * 9); if (Math.abs(wheelV) < 0.04) wheelV = 0; if (Math.abs(wheelS) < 0.04) wheelS = 0;
-    const fwd = clamp((keys.f ? 1 : 0) - (keys.b ? 1 : 0) - stick.y - pad.my + wheelV, -1, 1), rt = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + stick.x + pad.mx + wheelS, -1, 1);
+    const fwd = clamp((keys.f ? 1 : 0) - (keys.b ? 1 : 0) + stickY() * stick.y - pad.my + wheelV, -1, 1), rt = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + stick.x + pad.mx + wheelS, -1, 1);
     const sy = Math.sin(ly), cy = Math.cos(ly); let wx = -sy * fwd + cy * rt, wz = -cy * fwd - sy * rt;
     const wl = Math.hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; } const wish = Math.min(1, Math.hypot(wx, wz));
     const sp = Math.hypot(vx, vz);                                                // the same ground feel as in a chamber: friction, then accelerate toward the wish
