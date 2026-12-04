@@ -30,12 +30,12 @@ svg{max-width:100%}
 /* header */
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 nav{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:14px max(5vw,16px);max-width:1340px;margin:0 auto}
-.logo{display:flex;align-items:center;gap:18px;font:600 44px/1 Newsreader,Georgia,serif;text-decoration:none;margin-right:auto;color:var(--ink)}
-.mark{width:92px;height:92px;flex:none}
+.logo{display:flex;align-items:center;gap:clamp(10px,1.4vw,18px);font:600 clamp(24px,3.1vw,42px)/1 Newsreader,Georgia,serif;text-decoration:none;margin-right:auto;color:var(--ink)}
+.mark{width:clamp(54px,6.6vw,88px);height:clamp(54px,6.6vw,88px);flex:none}
 .wm{display:flex;flex-direction:column;gap:7px}
 .wm b{font-weight:inherit;white-space:nowrap}
 .wm small{font:600 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
-@media(max-width:700px){.logo{font-size:30px;gap:12px}.logo .mark{width:64px;height:64px}.wm small{font-size:10px;letter-spacing:.1em}}
+@media(max-width:700px){.logo{font-size:clamp(24px,6.8vw,30px)}.logo .mark{width:56px;height:56px}.wm small{font-size:10px;letter-spacing:.1em}}
 main{min-height:50vh}
 .links a[aria-current=page]{color:var(--ink);background:var(--card)}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
