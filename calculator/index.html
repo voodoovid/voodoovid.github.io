@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calc">
+<meta name="theme-color" content="#141414">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Calc</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0a0a0a;overflow:hidden}
+body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+:root{--amb:#ffb030;--glow:#ff9a00;--mono:"Courier New",ui-monospace,Menlo,monospace}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px);
+  background:linear-gradient(#2b2b2b,#141414)}
+/* top bar */
+#top{display:flex;gap:6px;align-items:center}
+#tabs{flex:1;display:flex;gap:5px}
+#tabs button,.ib{font:600 13px -apple-system,system-ui,sans-serif;border:0;border-radius:9px;padding:8px 0;background:#222;color:#888;flex:1}
+#tabs button.on{background:#3a2a10;color:var(--amb);box-shadow:inset 0 0 0 1px #6a4a16}
+.ib{flex:0 0 40px;font-size:17px;padding:5px 0;color:#bbb;position:relative}
+.ib .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--amb);display:none}
+/* screen */
+#screen{flex:0 0 auto;min-height:190px;background:#0b0702;border:2px solid #333;border-radius:10px;
+  box-shadow:inset 0 4px 14px #000;padding:8px 10px;color:var(--amb);font-family:var(--mono);
+  text-shadow:0 0 6px #ff9a00aa;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.view{display:none;flex-direction:column;flex:1;min-height:0}
+.view.on{display:flex}
+.flags{display:flex;justify-content:space-between;font-size:11px;height:14px;opacity:.85}
+.flags span{opacity:.15}.flags span.on{opacity:1}
+#tape{font-size:12px;line-height:1.45;opacity:.5;text-align:right;min-height:52px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;margin-top:2px}
+#tape div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+#tape div bdi{direction:ltr}
+.expr{font-size:21px;text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-height:28px;direction:rtl;margin-top:4px}
+.expr::-webkit-scrollbar{display:none}
+.expr bdi{direction:ltr}
+.cur{display:inline-block;width:2px;height:1em;background:var(--amb);vertical-align:-2px;margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.seg{display:block;width:100%;filter:drop-shadow(0 0 3px #ff9a00cc)}
+#res{height:64px;margin-top:4px}
+#res.dim{opacity:.45}
+/* units */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;font-family:-apple-system,system-ui,sans-serif;text-shadow:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:1px solid #4a3410;background:#140d04;color:#c98d2a;font:600 12px -apple-system,system-ui,sans-serif;border-radius:20px;padding:5px 11px}
+.chips button.on{background:var(--amb);color:#120b02;border-color:var(--amb)}
+.urow{display:flex;align-items:center;gap:8px;padding:5px 0}
+.ubtn{flex:0 0 auto;max-width:46%;border:1px solid #4a3410;background:#140d04;color:var(--amb);font:600 13px -apple-system,system-ui,sans-serif;border-radius:8px;padding:7px 9px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
+.ubtn small{display:block;font-weight:400;font-size:10px;color:#a07428}
+.uval{flex:1;min-width:0;text-align:right}
+.uval .expr{margin:0;font-size:20px}
+.uval .sub{font-size:11px;opacity:.6;min-height:13px;white-space:nowrap;overflow:hidden}
+.uval svg{height:40px}
+.mid{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #3a2a10;border-bottom:1px dashed #3a2a10;margin:2px 0;padding:3px 0}
+.mini{border:0;background:none;color:#c98d2a;font:600 12px -apple-system,system-ui,sans-serif;padding:4px 6px;text-shadow:none}
+.mini.big{font-size:18px}
+/* currency */
+#curList{flex:1;overflow-y:auto;min-height:0;scrollbar-width:none}
+#curList::-webkit-scrollbar{display:none}
+.crow{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #20160a}
+.crow .cc{flex:0 0 auto;font:600 14px -apple-system,system-ui,sans-serif;text-shadow:none;color:var(--amb);width:74px}
+.crow .cc small{display:block;font-weight:400;font-size:10px;color:#a07428;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:110px}
+.crow .v{flex:1;min-width:0}
+.crow .v svg{height:30px}
+.crow .x{flex:0 0 26px;border:0;background:none;color:#7a5418;font-size:17px}
+.base .cc{font-size:16px}
+#rateLine{font-size:10.5px;opacity:.75;display:flex;justify-content:space-between;gap:6px;padding-top:5px;font-family:-apple-system,system-ui,sans-serif;text-shadow:none;color:#c98d2a}
+#rateLine b{font-weight:600}
+/* badge */
+#brand{display:flex;justify-content:space-between;align-items:baseline;font:700 10px -apple-system,system-ui,sans-serif;letter-spacing:2px;color:#8a8a8a;padding:0 4px}
+#brand i{font-style:normal;letter-spacing:0;font-weight:500;color:#666}
+/* keys */
+#mrow{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:9px}
+.k{border:0;border-radius:9px;background:linear-gradient(#3b3b3b,#262626);color:#e6e6e6;
+  font:400 28px -apple-system,system-ui,sans-serif;box-shadow:0 4px 0 #000,inset 0 1px 0 #555;
+  display:flex;align-items:center;justify-content:center;transition:transform .05s}
+.k:active,.k.pr{transform:translateY(3px);box-shadow:0 1px 0 #000,inset 0 1px 0 #555}
+.k.op{background:linear-gradient(#5a3b12,#3d2708);color:var(--amb);font-size:32px;box-shadow:0 4px 0 #000,inset 0 1px 0 #7a5420}
+.k.fn{background:linear-gradient(#5b1f1f,#3c1212);color:#ff8f7a;font-size:22px;box-shadow:0 4px 0 #000,inset 0 1px 0 #7a3030}
+.k.eq{background:linear-gradient(#ffb840,#d9830f);color:#1a0d00;font-weight:600;box-shadow:0 4px 0 #6a3a00,inset 0 1px 0 #ffd58a}
+.k.eq:active,.k.eq.pr{box-shadow:0 1px 0 #6a3a00}
+.k.z{grid-column:span 2;justify-content:flex-start;padding-left:30px}
+#mrow .k{font-size:14px;font-weight:600;height:36px;border-radius:7px;box-shadow:0 3px 0 #000,inset 0 1px 0 #555;color:#ffb030cc}
+#mrow .k.par{color:#ddd;font-size:18px;font-weight:400}
+/* sheets */
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.card{width:100%;max-width:480px;max-height:88%;background:#1b1b1b;border-radius:18px 18px 0 0;border-top:1px solid #444;
+  padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card.mid{align-self:center;border-radius:16px;margin:0 16px;border:1px solid #444;max-height:80%}
+.card h2{font-size:17px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.card h2 button,.btn{font:600 14px -apple-system,system-ui,sans-serif;border:0;border-radius:9px;padding:8px 14px;background:#333;color:#eee}
+.btn.go{background:var(--amb);color:#1a0d00}
+.card p{font-size:14px;line-height:1.45;color:#ccc}
+.card ol{font-size:14px;line-height:1.5;color:#ccc;padding-left:20px}
+.card code{background:#000;padding:1px 5px;border-radius:4px;color:var(--amb);font-size:13px;-webkit-user-select:all;user-select:all}
+.list{overflow-y:auto;flex:1;min-height:0;margin:0 -16px;padding:0 16px}
+.li{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #2b2b2b;font-size:15px}
+.li .s{color:#999;font-size:13px;margin-left:auto;text-align:right}
+.li.on{color:var(--amb)}
+.search{font:16px -apple-system,system-ui,sans-serif;border:1px solid #444;background:#0f0f0f;color:#eee;border-radius:10px;padding:9px 12px;width:100%}
+.hi{padding:10px 2px;border-bottom:1px solid #2b2b2b;font-family:var(--mono)}
+.hi .e{color:#aaa;font-size:14px;word-break:break-all}.hi .r{color:var(--amb);font-size:19px;text-align:right}
+.hi .t{color:#666;font-size:11px;font-family:-apple-system,system-ui,sans-serif}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #2b2b2b;font-size:15px}
+.set small{display:block;color:#888;font-size:12px;margin-top:2px}
+.tg{flex:0 0 50px;height:30px;border-radius:15px;background:#444;border:0;position:relative}
+.tg:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#ddd;transition:left .15s}
+.tg.on{background:var(--amb)}.tg.on:after{left:23px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.empty{color:#777;text-align:center;padding:30px 0;font-size:14px}
+#hap{position:absolute;left:-9999px;top:0;opacity:0;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#333;color:#eee;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+@media (max-height:700px){#screen{min-height:160px}#res{height:50px}#tape{min-height:34px}.k{font-size:24px}#mrow .k{height:30px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="tabs"><button data-tab="calc" class="on">Calc</button><button data-tab="unit">Units</button><button data-tab="cur">Currency</button></div>
+    <button class="ib" id="bHist" aria-label="History">≡</button>
+    <button class="ib" id="bSet" aria-label="Settings">⚙<span class="dot" id="setDot"></span></button>
+  </div>
+
+  <div id="screen">
+    <div class="flags"><span id="fM">M</span><span id="fSrc"></span></div>
+    <!-- calc -->
+    <div class="view on" id="vCalc">
+      <div id="tape"></div>
+      <div class="expr" id="cExpr"></div>
+      <div id="res"></div>
+    </div>
+    <!-- units -->
+    <div class="view" id="vUnit">
+      <div class="chips" id="uCats"></div>
+      <div class="urow"><button class="ubtn" id="uFrom"></button><div class="uval"><div class="expr" id="uExpr"></div><div class="sub" id="uSub"></div></div></div>
+      <div class="mid"><button class="mini" id="uAll">Show all ▸</button><button class="mini big" id="uSwap" aria-label="Swap">⇅</button></div>
+      <div class="urow"><button class="ubtn" id="uTo"></button><div class="uval" id="uOut"></div></div>
+    </div>
+    <!-- currency -->
+    <div class="view" id="vCur">
+      <div class="crow base"><div class="cc" id="cBase"></div><div class="v"><div class="expr" id="kExpr"></div><div class="sub" id="kSub" style="font-size:11px;opacity:.6;text-align:right;min-height:13px"></div></div></div>
+      <div id="curList"></div>
+      <div id="rateLine"><span id="rateSrc"></span><button class="mini" id="cAdd" style="padding:0">+ Add currency</button></div>
+    </div>
+  </div>
+
+  <div id="brand"><span>CALC-800 ELECTRONIC</span><i id="ver"></i></div>
+
+  <div id="mrow">
+    <button class="k" data-k="mc">MC</button><button class="k" data-k="mr">MR</button>
+    <button class="k" data-k="m-">M−</button><button class="k" data-k="m+">M+</button>
+    <button class="k par" data-k="(">(</button><button class="k par" data-k=")">)</button>
+  </div>
+  <div id="keys">
+    <button class="k fn" data-k="ac" id="kAC">AC</button><button class="k fn" data-k="bs">⌫</button><button class="k fn" data-k="%">%</button><button class="k op" data-k="÷">÷</button>
+    <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button><button class="k op" data-k="×">×</button>
+    <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button><button class="k op" data-k="−">−</button>
+    <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button><button class="k op" data-k="+">+</button>
+    <button class="k" data-k="±">±</button><button class="k" data-k="0">0</button><button class="k" data-k=".">.</button><button class="k eq" data-k="=">=</button>
+  </div>
+</div>
+
+<!-- history -->
+<div class="sheet" id="shHist"><div class="card">
+  <h2>History <span class="row"><button id="hClear">Clear</button><button data-close>Done</button></span></h2>
+  <div class="list" id="hList"></div>
+</div></div>
+
+<!-- picker (units and currencies) -->
+<div class="sheet" id="shPick"><div class="card">
+  <h2><span id="pTitle"></span><button data-close>Done</button></h2>
+  <input class="search" id="pSearch" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false">
+  <div class="list" id="pList"></div>
+</div></div>
+
+<!-- all conversions -->
+<div class="sheet" id="shAll"><div class="card">
+  <h2><span id="aTitle"></span><button data-close>Done</button></h2>
+  <div class="list" id="aList"></div>
+</div></div>
+
+<!-- settings -->
+<div class="sheet" id="shSet"><div class="card">
+  <h2>Settings <button data-close>Done</button></h2>
+  <div class="list" id="sList"></div>
+</div></div>
+
+<!-- official Wise rates: reminder and how-to -->
+<div class="sheet" id="shNag"><div class="card mid">
+  <h2>Official Wise rates</h2>
+  <p>Calc is getting rates straight from Wise's website, with a free backup source when Wise says no. For Wise's official rates, set up a Wise API token once. It takes about five minutes.</p>
+  <div class="row"><button class="btn" id="nNever">Stop reminding me</button><button class="btn" id="nLater">Later</button><button class="btn go" id="nHow">Show me how</button></div>
+</div></div>
+<div class="sheet" id="shHow"><div class="card">
+  <h2>Set up official Wise rates <button data-close>Done</button></h2>
+  <div class="list">
+  <ol>
+    <li>On wise.com, sign in and go to <b>Settings → API tokens</b>. Make a new token and choose <b>Read only</b>.</li>
+    <li>On github.com, open the <b>voodoovid.github.io</b> repository, then <b>Settings → Secrets and variables → Actions → New repository secret</b>.</li>
+    <li>Name it <code>WISE_TOKEN</code> and paste the token as its value. Save.</li>
+    <li>Wait up to an hour. A job on GitHub fetches the rates every hour with your token. The token stays on GitHub; only the rates come to this app.</li>
+    <li>Come back here and turn on <b>Official Wise rates</b> in Settings.</li>
+  </ol>
+  <p style="margin-top:12px">If the official rates aren't there yet, Calc keeps using the website rates and tells you.</p>
+  </div>
+</div></div>
+
+<label id="hap"><input type="checkbox" switch></label>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const VERSION = "v1.1";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("calc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("calc." + k, JSON.stringify(v)); } catch (e) {} }
+};
+$("ver").textContent = VERSION;
+
+/* ================= seven-segment display ================= */
+const SEG = {
+  a: "M3 0h14l-3 3H6z", b: "M18 1l2 2v13l-2 2-2-2V4z", c: "M18 18l2 2v13l-2 2-2-2V20z",
+  d: "M3 36h14l-3-3H6z", e: "M2 18l2 2v12l-2 2-2-2V20z", f: "M2 1l2 3v12l-2 2-2-2V3z", g: "M3 18l2-2h10l2 2-2 2H5z"
+};
+const SMAP = { "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg",
+  "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g", "E": "adefg", "r": "eg", "o": "cdeg", " ": "" };
+function segSVG(str, cells) {
+  // digits are 24 wide; '.' and ',' share the cell before them (as on real displays)
+  const glyphs = [];
+  for (const ch of str) {
+    if ((ch === "." || ch === ",") && glyphs.length) glyphs[glyphs.length - 1].p = ch;
+    else if (ch === "." || ch === ",") glyphs.push({ c: "0", p: ch });
+    else glyphs.push({ c: ch });
+  }
+  const pad = Math.max(0, (cells || 0) - glyphs.length);
+  const all = Array.from({ length: pad }, () => ({ c: "", ghost: true })).concat(glyphs);
+  const W = all.length * 24 + 6;
+  let s = `<svg class="seg" viewBox="-2 -2 ${W} 42" preserveAspectRatio="xMaxYMid meet"><g transform="skewX(-6) translate(4 0)">`;
+  all.forEach((g, i) => {
+    const on = SMAP[g.c] || "";
+    s += `<g transform="translate(${i * 24} 0)">`;
+    for (const k in SEG) s += `<path d="${SEG[k]}" fill="#ffb030"${on.includes(k) ? "" : ' opacity=".07"'}/>`;
+    s += `<circle cx="22.5" cy="35" r="1.9" fill="#ffb030"${g.p === "." ? "" : ' opacity=".07"'}/>`;
+    if (g.p === ",") s += `<path d="M21 33.5h3v3l-2.5 3.5h-1.3l1.3-3.5H21z" fill="#ffb030"/>`;
+    s += "</g>";
+  });
+  return s + "</g></svg>";
+}
+
+/* ================= number formatting ================= */
+function fmt(x, opts) {
+  opts = opts || {};
+  if (x === null || x === undefined || !isFinite(x)) return "Error";
+  if (x === 0) return "0";
+  const sig = opts.sig || 12;
+  const ax = Math.abs(x);
+  if (ax >= 1e15 || ax < 1e-9) {
+    let [m, e] = x.toExponential(Math.min(sig, 10) - 1).split("e");
+    if (m.includes(".")) m = m.replace(/0+$/, "").replace(/\.$/, "");
+    return m + "E" + (+e);
+  }
+  let s;
+  if (opts.dp != null) s = x.toFixed(opts.dp);
+  else {
+    s = String(+x.toPrecision(sig));
+    if (s.includes("e")) s = x.toFixed(Math.min(20, sig + Math.ceil(-Math.log10(ax))));
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  }
+  if (opts.raw) return s;
+  const neg = s[0] === "-"; if (neg) s = s.slice(1);
+  let [i, f] = s.split(".");
+  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (neg ? "-" : "") + i + (f != null ? "." + f : "");
+}
+const clean = x => +(+x).toPrecision(12);
+
+/* ================= expression parser ================= */
+// + − × ÷, parentheses (missing closers are added), unary minus, implicit multiply: 2(3), (1)(2)
+// percent: 200 + 10% = 220, 200 × 10% = 20, 10% = 0.1
+function evaluate(src) {
+  const t = [];
+  for (let i = 0; i < src.length;) {
+    const ch = src[i];
+    if (/[0-9.]/.test(ch)) {
+      let j = i; while (j < src.length && /[0-9.]/.test(src[j])) j++;
+      let n = src.slice(i, j);
+      if (src[j] === "E") { let k = j + 1; if (src[k] === "-" || src[k] === "−") k++; while (k < src.length && /[0-9]/.test(src[k])) k++; n = src.slice(i, k).replace("−", "-"); j = k; }
+      if (n === ".") n = "0";
+      t.push({ n: parseFloat(n) }); i = j;
+    } else if ("+−×÷()%".includes(ch)) { t.push({ o: ch }); i++; }
+    else if (ch === "-") { t.push({ o: "−" }); i++; }
+    else if (ch === "*") { t.push({ o: "×" }); i++; }
+    else if (ch === "/") { t.push({ o: "÷" }); i++; }
+    else i++;
+  }
+  let p = 0;
+  const peek = () => t[p], is = o => t[p] && t[p].o === o;
+  function expr() {
+    let v = term().v;
+    while (is("+") || is("−")) {
+      const op = t[p++].o, r = term();
+      const rv = r.pct != null ? v * r.pct : r.v;
+      v = op === "+" ? v + rv : v - rv;
+    }
+    return v;
+  }
+  function term() {
+    let r = unary(), v = r.v, pct = r.pct, n = 1;
+    for (;;) {
+      if (is("×") || is("÷")) { const op = t[p++].o, q = unary(); v = op === "×" ? v * q.v : v / q.v; n++; }
+      else if (peek() && (peek().n != null || peek().o === "(")) { v = v * unary().v; n++; }
+      else break;
+    }
+    return { v, pct: n === 1 ? pct : null };
+  }
+  function unary() {
+    if (is("−")) { p++; const r = unary(); return { v: -r.v, pct: r.pct != null ? -r.pct : null }; }
+    if (is("+")) { p++; return unary(); }
+    let v = primary(), pct = null;
+    while (is("%")) { p++; pct = v / 100; v = v / 100; }
+    return { v, pct };
+  }
+  function primary() {
+    const k = peek();
+    if (!k) throw 0;
+    if (k.n != null) { p++; return k.n; }
+    if (k.o === "(") { p++; const v = expr(); if (is(")")) p++; return v; }
+    throw 0;
+  }
+  if (!t.length) return null;
+  const v = expr();
+  if (p < t.length) throw 0;
+  return v;
+}
+function tryEval(src) {
+  // what the expression is worth so far: ignore a trailing operator or open bracket
+  let s = src.replace(/[+−×÷(]+$/, "");
+  if (!s) return null;
+  try { const v = evaluate(s); return v == null ? null : clean(v); } catch (e) { return undefined; }
+}
+
+/* ================= input fields (one per tab) ================= */
+const OPS = "+−×÷";
+function Field(key) {
+  const f = { key, expr: store.get("f." + key, ""), done: false };
+  f.save = () => store.set("f." + key, f.expr);
+  return f;
+}
+const fields = { calc: Field("calc"), unit: Field("unit"), cur: Field("cur") };
+let tab = "calc";
+const F = () => fields[tab];
+
+function lastNum(s) { const m = s.match(/(\d*\.?\d*(?:E−?\d+)?)$/); return m ? m[1] : ""; }
+function press(k) {
+  const f = F(); let s = f.expr;
+  const last = s.slice(-1);
+  if (/[0-9]/.test(k)) {
+    if (f.done) s = "";
+    if (last === ")" || last === "%") s += "×";
+    const ln = lastNum(s);
+    if (ln === "0") s = s.slice(0, -1);
+    if (lastNum(s).replace(/[.,]/g, "").length >= 15) { buzz(); return; }
+    s += k;
+  } else if (k === ".") {
+    if (f.done) s = "";
+    if (last === ")" || last === "%") s += "×";
+    if (lastNum(s).includes(".")) { buzz(); return; }
+    if (!/[0-9]/.test(s.slice(-1))) s += "0";
+    s += ".";
+  } else if (OPS.includes(k)) {
+    if (f.done) s = resultRaw(f);
+    if (s === "" || s === "(") { if (k === "−") s += "−"; else if (s === "") s = "0" + k; }
+    else if (last === "(") { if (k === "−") s += k; }
+    else if (OPS.includes(last)) {
+      const prev = s.slice(-2, -1);
+      if (k === "−" && (last === "×" || last === "÷")) s += k;          // 5 × −3
+      else if (last === "−" && OPS.includes(prev)) s = s.slice(0, -2) + k;   // replace "×−"
+      else s = s.slice(0, -1) + k;
+    } else { if (last === ".") s = s.slice(0, -1); s += k; }
+  } else if (k === "(") {
+    if (f.done) s = "";
+    if (/[0-9.)%]/.test(last)) s += "×";
+    s += "(";
+  } else if (k === ")") {
+    const open = (s.match(/\(/g) || []).length - (s.match(/\)/g) || []).length;
+    if (open <= 0 || !s || OPS.includes(last) || last === "(") { buzz(); return; }
+    s += ")";
+  } else if (k === "%") {
+    if (f.done) s = resultRaw(f);
+    if (!/[0-9)]/.test(last)) { buzz(); return; }
+    s += "%";
+  } else if (k === "±") {
+    if (f.done) s = resultRaw(f);
+    const ln = lastNum(s);
+    let head = s.slice(0, s.length - ln.length);
+    if (!ln && !s) { s = "−"; }
+    else if (!ln) { buzz(); return; }
+    else {
+      const h = head.slice(-1), h2 = head.slice(-2, -1);
+      if (h === "−" && (head.length === 1 || OPS.includes(h2) || h2 === "(")) head = head.slice(0, -1);   // unary: drop it
+      else if (h === "−") head = head.slice(0, -1) + "+";
+      else if (h === "+") head = head.slice(0, -1) + "−";
+      else head = head + "−";
+      s = head + ln;
+    }
+  } else if (k === "bs") {
+    if (f.done) s = ""; else s = s.slice(0, -1);
+  } else if (k === "ac") {
+    s = "";
+  } else if (k === "=") {
+    equals(); return;
+  } else if (k[0] === "m") { memory(k); return; }
+  f.expr = s; f.done = false; f.save();
+  render();
+}
+function resultRaw(f) { const v = tryEval(f.expr); return v == null || !isFinite(v) ? "" : fmt(v, { raw: true }).replace("-", "−").replace("E-", "E−"); }
+function valueOf(f) { const v = tryEval(f.expr); return v == null ? 0 : v; }
+
+/* history */
+let hist = store.get("hist", []);
+function equals() {
+  const f = F();
+  if (!f.expr || f.done) { if (!f.expr) buzz(); return; }
+  let v;
+  try { v = evaluate(f.expr); } catch (e) { v = undefined; }
+  if (v == null || !isFinite(v)) { flashError(); return; }
+  v = clean(v);
+  const shown = f.expr + closers(f.expr);
+  const hasOp = /[+×÷%()]|.−/.test(f.expr);
+  if (hasOp) {
+    hist.unshift({ e: shown, r: v, t: Date.now(), tab });
+    if (hist.length > 300) hist.length = 300;
+    store.set("hist", hist);
+  }
+  f.last = hasOp ? shown : "";
+  f.expr = fmt(v, { raw: true }).replace("-", "−").replace("E-", "E−");
+  f.done = true; f.save();
+  render();
+}
+function closers(s) { const n = (s.match(/\(/g) || []).length - (s.match(/\)/g) || []).length; return ")".repeat(Math.max(0, n)); }
+let errT = 0;
+function flashError() { errT = Date.now(); buzz(); render(); setTimeout(render, 1300); }
+
+/* memory */
+let mem = store.get("mem", null);
+function memory(k) {
+  const f = F();
+  if (k === "mc") mem = null;
+  else if (k === "m+" || k === "m-") {
+    const v = valueOf(f);
+    mem = clean((mem || 0) + (k === "m+" ? v : -v));
+    toast("Memory " + fmt(mem));
+  } else if (k === "mr") {
+    if (mem == null) { buzz(); return; }
+    const ms = fmt(mem, { raw: true }).replace("-", "−").replace("E-", "E−");
+    let s = f.done ? "" : f.expr;
+    const last = s.slice(-1);
+    if (/[0-9.)%]/.test(last)) { const ln = lastNum(s); s = s.slice(0, s.length - ln.length); if (/[0-9.)%]/.test(s.slice(-1))) s += "×"; }
+    s += mem < 0 && s && !OPS.includes(s.slice(-1)) && s.slice(-1) !== "(" ? "(" + ms + ")" : ms;
+    f.expr = s; f.done = false; f.save();
+  }
+  store.set("mem", mem);
+  render();
+}
+
+/* ================= units ================= */
+const L = (n, s, f) => ({ n, s, f });
+const UNITS = {
+  Length: [L("Millimetre", "mm", .001), L("Centimetre", "cm", .01), L("Metre", "m", 1), L("Kilometre", "km", 1000),
+    L("Inch", "in", .0254), L("Foot", "ft", .3048), L("Yard", "yd", .9144), L("Mile", "mi", 1609.344),
+    L("Nautical mile", "nmi", 1852), L("Micrometre", "µm", 1e-6), L("Nanometre", "nm", 1e-9), L("Mil (thou)", "mil", 2.54e-5),
+    L("Hand", "hh", .1016), L("Chain", "ch", 20.1168), L("Furlong", "fur", 201.168), L("League", "lea", 4828.032),
+    L("Astronomical unit", "au", 1.495978707e11), L("Light year", "ly", 9.4607304725808e15), L("Parsec", "pc", 3.0856775814913673e16)],
+  Area: [L("Square millimetre", "mm²", 1e-6), L("Square centimetre", "cm²", 1e-4), L("Square metre", "m²", 1), L("Hectare", "ha", 1e4),
+    L("Square kilometre", "km²", 1e6), L("Square inch", "in²", 6.4516e-4), L("Square foot", "ft²", .09290304), L("Square yard", "yd²", .83612736),
+    L("Acre", "ac", 4046.8564224), L("Square mile", "mi²", 2589988.110336)],
+  Volume: [L("Millilitre", "mL", .001), L("Litre", "L", 1), L("Cubic metre", "m³", 1000), L("Cubic centimetre", "cm³", .001),
+    L("Teaspoon (US)", "tsp", .00492892159375), L("Tablespoon (US)", "tbsp", .01478676478125), L("Fluid ounce (US)", "fl oz", .0295735295625),
+    L("Cup (US)", "cup", .2365882365), L("Pint (US)", "pt", .473176473), L("Quart (US)", "qt", .946352946), L("Gallon (US)", "gal", 3.785411784),
+    L("Fluid ounce (UK)", "fl oz UK", .0284130625), L("Pint (UK)", "pt UK", .56826125), L("Quart (UK)", "qt UK", 1.1365225), L("Gallon (UK)", "gal UK", 4.54609),
+    L("Cubic inch", "in³", .016387064), L("Cubic foot", "ft³", 28.316846592), L("Cubic yard", "yd³", 764.554857984), L("Barrel (oil)", "bbl", 158.987294928)],
+  Weight: [L("Milligram", "mg", 1e-6), L("Gram", "g", .001), L("Kilogram", "kg", 1), L("Tonne", "t", 1000),
+    L("Ounce", "oz", .028349523125), L("Pound", "lb", .45359237), L("Stone", "st", 6.35029318), L("Short ton (US)", "ton US", 907.18474),
+    L("Long ton (UK)", "ton UK", 1016.0469088), L("Carat", "ct", .0002), L("Grain", "gr", 6.479891e-5), L("Troy ounce", "oz t", .0311034768)],
+  Temperature: [
+    { n: "Celsius", s: "°C", to: x => x, from: x => x },
+    { n: "Fahrenheit", s: "°F", to: x => (x - 32) * 5 / 9, from: x => x * 9 / 5 + 32 },
+    { n: "Kelvin", s: "K", to: x => x - 273.15, from: x => x + 273.15 },
+    { n: "Rankine", s: "°R", to: x => (x - 491.67) * 5 / 9, from: x => (x + 273.15) * 9 / 5 }],
+  Speed: [L("Metre per second", "m/s", 1), L("Kilometre per hour", "km/h", 1 / 3.6), L("Mile per hour", "mph", .44704),
+    L("Knot", "kn", 1852 / 3600), L("Foot per second", "ft/s", .3048), L("Mach (at 20 °C)", "Mach", 343), L("Speed of light", "c", 299792458)],
+  Time: [L("Nanosecond", "ns", 1e-9), L("Microsecond", "µs", 1e-6), L("Millisecond", "ms", .001), L("Second", "s", 1), L("Minute", "min", 60),
+    L("Hour", "h", 3600), L("Day", "d", 86400), L("Week", "wk", 604800), L("Month (average)", "mo", 2629746), L("Year (average)", "yr", 31556952),
+    L("Decade", "dec", 315569520), L("Century", "c", 3155695200)],
+  Pressure: [L("Pascal", "Pa", 1), L("Kilopascal", "kPa", 1000), L("Megapascal", "MPa", 1e6), L("Bar", "bar", 1e5), L("Millibar", "mbar", 100),
+    L("Atmosphere", "atm", 101325), L("Pound per sq inch", "psi", 6894.757293168), L("Millimetre of mercury", "mmHg", 133.322387415),
+    L("Inch of mercury", "inHg", 3386.389), L("Torr", "Torr", 101325 / 760)],
+  Energy: [L("Joule", "J", 1), L("Kilojoule", "kJ", 1000), L("Megajoule", "MJ", 1e6), L("Calorie", "cal", 4.184), L("Kilocalorie (food)", "kcal", 4184),
+    L("Watt hour", "Wh", 3600), L("Kilowatt hour", "kWh", 3.6e6), L("British thermal unit", "BTU", 1055.05585262), L("Therm", "thm", 105505585.262),
+    L("Foot-pound", "ft·lbf", 1.3558179483314), L("Electronvolt", "eV", 1.602176634e-19)],
+  Power: [L("Watt", "W", 1), L("Kilowatt", "kW", 1000), L("Megawatt", "MW", 1e6), L("Horsepower", "hp", 745.69987158227),
+    L("Metric horsepower", "PS", 735.49875), L("BTU per hour", "BTU/h", .29307107017), L("Foot-pound per second", "ft·lbf/s", 1.3558179483314)],
+  Data: [L("Bit", "bit", .125), L("Byte", "B", 1), L("Kilobyte", "kB", 1e3), L("Megabyte", "MB", 1e6), L("Gigabyte", "GB", 1e9),
+    L("Terabyte", "TB", 1e12), L("Petabyte", "PB", 1e15), L("Kibibyte", "KiB", 1024), L("Mebibyte", "MiB", 1048576),
+    L("Gibibyte", "GiB", 1073741824), L("Tebibyte", "TiB", 1099511627776), L("Kilobit", "kbit", 125), L("Megabit", "Mbit", 125000), L("Gigabit", "Gbit", 1.25e8)],
+  "Data speed": [L("Bit per second", "bit/s", .125), L("Kilobit per second", "kbit/s", 125), L("Megabit per second", "Mbit/s", 125000),
+    L("Gigabit per second", "Gbit/s", 1.25e8), L("Byte per second", "B/s", 1), L("Kilobyte per second", "kB/s", 1000),
+    L("Megabyte per second", "MB/s", 1e6), L("Gigabyte per second", "GB/s", 1e9)],
+  "Fuel economy": [
+    { n: "Litres per 100 km", s: "L/100km", to: x => 100 / x, from: x => 100 / x },
+    L("Kilometres per litre", "km/L", 1),
+    L("Miles per gallon (US)", "mpg US", 0.42514370749),
+    L("Miles per gallon (UK)", "mpg UK", 0.35400618995)],
+  Angle: [L("Degree", "°", Math.PI / 180), L("Radian", "rad", 1), L("Gradian", "grad", Math.PI / 200), L("Arcminute", "′", Math.PI / 10800),
+    L("Arcsecond", "″", Math.PI / 648000), L("Turn", "turn", 2 * Math.PI)],
+  Cooking: [L("Teaspoon", "tsp", 4.92892159375), L("Tablespoon", "tbsp", 14.78676478125), L("Fluid ounce", "fl oz", 29.5735295625),
+    L("Cup (US)", "cup", 236.5882365), L("Cup (metric)", "cup m", 250), L("Cup (Canada)", "cup CA", 227.3045), L("Pint (US)", "pt", 473.176473),
+    L("Quart (US)", "qt", 946.352946), L("Millilitre", "mL", 1), L("Litre", "L", 1000), L("Pinch", "pinch", 0.308), L("Dash", "dash", 0.616)],
+  Frequency: [L("Hertz", "Hz", 1), L("Kilohertz", "kHz", 1e3), L("Megahertz", "MHz", 1e6), L("Gigahertz", "GHz", 1e9), L("Revolutions per minute", "rpm", 1 / 60)],
+  Force: [L("Newton", "N", 1), L("Kilonewton", "kN", 1000), L("Pound-force", "lbf", 4.4482216152605), L("Kilogram-force", "kgf", 9.80665), L("Dyne", "dyn", 1e-5)],
+  Torque: [L("Newton metre", "N·m", 1), L("Pound-foot", "lbf·ft", 1.3558179483314), L("Pound-inch", "lbf·in", .1129848290276), L("Kilogram-force metre", "kgf·m", 9.80665)],
+  Density: [L("Kilogram per cubic metre", "kg/m³", 1), L("Gram per cubic centimetre", "g/cm³", 1000), L("Gram per millilitre", "g/mL", 1000),
+    L("Pound per cubic foot", "lb/ft³", 16.018463373960138), L("Pound per gallon (US)", "lb/gal", 119.82642731689663)],
+};
+const UDEF = { Length: [4, 2], Area: [6, 2], Volume: [10, 1], Weight: [5, 2], Temperature: [0, 1], Speed: [1, 2], Time: [5, 3],
+  Pressure: [6, 2], Energy: [4, 6], Power: [3, 1], Data: [4, 8], "Data speed": [2, 6], "Fuel economy": [0, 2], Angle: [0, 1],
+  Cooking: [3, 8], Frequency: [4, 0], Force: [2, 0], Torque: [1, 0], Density: [1, 3] };
+let uState = store.get("units", { cat: "Length", pick: {} });
+const uPick = () => uState.pick[uState.cat] || UDEF[uState.cat];
+function convert(cat, x, a, b) {
+  const A = UNITS[cat][a], B = UNITS[cat][b];
+  const base = A.to ? A.to(x) : x * A.f;
+  return B.from ? B.from(base) : base / B.f;
+}
+function setUPick(p) { uState.pick[uState.cat] = p; store.set("units", uState); }
+
+/* ================= currencies ================= */
+const CURS = {
+  CAD: "Canadian dollar", USD: "US dollar", GBP: "British pound", EUR: "Euro", JPY: "Japanese yen", CNY: "Chinese yuan", AUD: "Australian dollar",
+  NZD: "New Zealand dollar", CHF: "Swiss franc", HKD: "Hong Kong dollar", SGD: "Singapore dollar", SEK: "Swedish krona", NOK: "Norwegian krone",
+  DKK: "Danish krone", ISK: "Icelandic króna", MXN: "Mexican peso", BRL: "Brazilian real", ARS: "Argentine peso", CLP: "Chilean peso", COP: "Colombian peso",
+  PEN: "Peruvian sol", INR: "Indian rupee", PKR: "Pakistani rupee", BDT: "Bangladeshi taka", LKR: "Sri Lankan rupee", KRW: "South Korean won",
+  TWD: "Taiwan dollar", THB: "Thai baht", MYR: "Malaysian ringgit", IDR: "Indonesian rupiah", PHP: "Philippine peso", VND: "Vietnamese dong",
+  ZAR: "South African rand", NGN: "Nigerian naira", KES: "Kenyan shilling", EGP: "Egyptian pound", MAD: "Moroccan dirham", TRY: "Turkish lira",
+  PLN: "Polish złoty", CZK: "Czech koruna", HUF: "Hungarian forint", RON: "Romanian leu", BGN: "Bulgarian lev", UAH: "Ukrainian hryvnia",
+  ILS: "Israeli shekel", AED: "UAE dirham", SAR: "Saudi riyal", QAR: "Qatari riyal", KWD: "Kuwaiti dinar", JMD: "Jamaican dollar",
+  DOP: "Dominican peso", CRC: "Costa Rican colón", XCD: "East Caribbean dollar", FJD: "Fiji dollar"
+};
+const ZERO_DP = new Set(["JPY", "KRW", "VND", "IDR", "CLP", "ISK", "HUF", "COP", "CRC", "PKR", "NGN"]);
+const flag = c => c === "EUR" ? "🇪🇺" : c === "XCD" ? "🌴" : String.fromCodePoint(...[...c.slice(0, 2)].map(ch => 0x1f1a5 + ch.charCodeAt(0)));
+let cState = store.get("cur", { base: "CAD", list: ["USD", "GBP"] });
+const saveC = () => store.set("cur", cState);
+
+// rates: per currency, how many of it one CAD buys
+let rates = store.get("rates", { r: {}, src: {}, t: 0 });
+let rateNote = "", fetching = false, wiseBlocked = 0;
+const HOUR = 3600e3;
+function rateOf(c) { return c === "CAD" ? 1 : rates.r[c]; }
+function needed() { return [...new Set([cState.base, ...cState.list])].filter(c => c !== "CAD"); }
+async function getJSON(url, ms) {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms || 8000);
+  try { const r = await fetch(url, { signal: ac.signal, cache: "no-store" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(tm); }
+}
+// A: official Wise rates, fetched each hour by a GitHub job with the user's token (kept on its own branch)
+async function fromOfficial(cs) {
+  const j = await getJSON("https://raw.githubusercontent.com/voodoovid/voodoovid.github.io/calc-rates/rates.json?t=" + Date.now());
+  if (!j || !j.rates || Date.now() - j.time > 3 * HOUR) throw new Error("stale");
+  const got = {};
+  for (const c of cs) if (j.rates[c]) got[c] = j.rates[c];
+  return { got, src: "Wise (official)", time: j.time };
+}
+// B: Wise's own website, one pair at a time
+async function fromWise(cs) {
+  const got = {};
+  await Promise.all(cs.map(async c => {
+    const j = await getJSON(`https://wise.com/rates/live?source=CAD&target=${c}`, 7000);
+    const v = +(j.value ?? j.rate ?? (Array.isArray(j) && j[0] && (j[0].value ?? j[0].rate)));
+    if (v > 0) got[c] = v;
+  }));
+  return { got, src: "Wise", time: Date.now() };
+}
+// C: free backup sources (daily rates)
+async function fromBackup(cs) {
+  try {
+    const j = await getJSON("https://open.er-api.com/v6/latest/CAD");
+    const got = {}; for (const c of cs) if (j.rates && j.rates[c]) got[c] = j.rates[c];
+    if (Object.keys(got).length) return { got, src: "ExchangeRate-API (backup)", time: (j.time_last_update_unix || Date.now() / 1000) * 1000 };
+  } catch (e) {}
+  const j = await getJSON("https://api.frankfurter.app/latest?from=CAD");
+  const got = {}; for (const c of cs) if (j.rates && j.rates[c]) got[c] = j.rates[c];
+  return { got, src: "European Central Bank (backup)", time: Date.parse(j.date) || Date.now() };
+}
+async function refreshRates(force) {
+  if (fetching) return;
+  let cs = needed();
+  const missing = cs.filter(c => !rates.r[c]);
+  if (!force && !missing.length && Date.now() - rates.t < HOUR) return;
+  if (!navigator.onLine) { rateNote = "offline"; renderCur(); return; }
+  fetching = true; rateNote = "updating"; renderCur();
+  const sources = [];
+  if (opts.official) sources.push(fromOfficial);
+  if (Date.now() - wiseBlocked > 6 * HOUR) sources.push(fromWise);
+  sources.push(fromBackup);
+  let left = cs.slice(), any = false, officialFailed = false;
+  for (const s of sources) {
+    if (!left.length) break;
+    try {
+      const { got, src, time } = await s(left);
+      for (const c in got) { rates.r[c] = got[c]; rates.src[c] = { s: src, t: time }; any = true; }
+      left = left.filter(c => !got[c]);
+      if (s === fromWise && Object.keys(got).length === 0) throw new Error("none");
+    } catch (e) {
+      if (s === fromWise) wiseBlocked = Date.now();
+      if (s === fromOfficial) officialFailed = true;
+    }
+  }
+  if (any) { rates.t = Date.now(); store.set("rates", rates); }
+  rateNote = left.length ? "failed" : officialFailed ? "noofficial" : "";
+  fetching = false;
+  renderCur();
+}
+
+/* ================= options ================= */
+const opts = Object.assign({ sound: true, haptics: true, silentOK: false, official: false, nagNever: false, nagNext: 0 }, store.get("opts", {}));
+const saveO = () => store.set("opts", opts);
+if (!opts.nagNext) { opts.nagNext = Date.now() + 2 * 86400e3; saveO(); }
+
+/* ================= sound and haptics ================= */
+let ac = null;
+function audio() {
+  if (!opts.sound) return null;
+  try {
+    if (!ac) {
+      if (navigator.audioSession) navigator.audioSession.type = opts.silentOK ? "playback" : "ambient";
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (ac.state !== "running") ac.resume();
+  } catch (e) { return null; }
+  return ac;
+}
+function click(kind) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  // a short plastic tick: filtered noise plus a low knock
+  const len = .035, buf = a.createBuffer(1, Math.ceil(a.sampleRate * len), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+  const n = a.createBufferSource(); n.buffer = buf;
+  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = kind === "eq" ? 1800 : kind === "op" ? 2600 : 3400; bp.Q.value = 1.2;
+  const g = a.createGain(); g.gain.value = .55;
+  n.connect(bp).connect(g).connect(a.destination); n.start(t);
+  const o = a.createOscillator(), og = a.createGain();
+  o.frequency.setValueAtTime(kind === "eq" ? 170 : 230, t); o.frequency.exponentialRampToValueAtTime(80, t + .05);
+  og.gain.setValueAtTime(.22, t); og.gain.exponentialRampToValueAtTime(.001, t + .06);
+  o.connect(og).connect(a.destination); o.start(t); o.stop(t + .07);
+}
+function buzz() {
+  haptic();
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = "square"; o.frequency.value = 110;
+  g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .12);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + .13);
+}
+function haptic() {
+  if (!opts.haptics) return;
+  if (navigator.vibrate) { try { navigator.vibrate(8); return; } catch (e) {} }
+  try { $("hap").click(); } catch (e) {}   // Safari: toggling a switch control gives a tap of haptics
+}
+
+/* ================= rendering ================= */
+function exprHTML(s, done) {
+  const shown = s.replace(/E−/g, "E-");
+  const parts = shown.replace(/([+−×÷])/g, " $1 ").replace(/\s+/g, " ").trim();
+  const extra = closers(s);
+  return `<bdi>${esc(parts)}${extra ? `<span style="opacity:.35">${extra}</span>` : ""}${done ? "" : '<span class="cur"></span>'}</bdi>`;
+}
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const segNum = (v, cells, o) => segSVG(v === undefined ? "Error" : v == null ? "0" : fmt(v, o).replace("Error", "Error"), cells);
+const errText = () => segSVG(" Error", 12);
+
+function render() {
+  $("fM").className = mem != null ? "on" : "";
+  $("kAC").textContent = F().expr ? "C" : "AC";
+  if (tab === "calc") renderCalc();
+  if (tab === "unit") renderUnit();
+  if (tab === "cur") renderCur();
+}
+function renderCalc() {
+  const f = fields.calc;
+  const showLast = f.done && f.last;
+  const recent = hist.filter(h => h.tab === "calc").slice(showLast ? 1 : 0, showLast ? 4 : 3).reverse();
+  $("tape").innerHTML = recent.map(h => `<div><bdi>${esc(h.e.replace(/([+−×÷])/g, " $1 "))} = ${fmt(h.r)}</bdi></div>`).join("");
+  $("cExpr").innerHTML = showLast ? `<bdi style="opacity:.6">${esc(f.last.replace(/E−/g, "E-").replace(/([+−×÷])/g, " $1 ").replace(/\s+/g, " ").trim())} =</bdi>` : exprHTML(f.expr, f.done);
+  const err = Date.now() - errT < 1200;
+  const v = tryEval(f.expr);
+  $("res").innerHTML = err || v === undefined && f.expr && !/[+−×÷(]$/.test(f.expr) ? errText() : segNum(v == null || !isFinite(v) ? (v == null ? 0 : undefined) : v, 12);
+  $("res").className = f.done || err || !f.expr ? "" : "dim";
+}
+function renderUnit() {
+  const cat = uState.cat, [a, b] = uPick(), U = UNITS[cat], f = fields.unit;
+  $("uCats").querySelectorAll("button").forEach(x => {
+    x.classList.toggle("on", x.dataset.c === cat);
+    if (x.dataset.c === cat && x.dataset.c !== renderUnit.shown) { renderUnit.shown = cat; x.scrollIntoView({ inline: "center", block: "nearest" }); }
+  });
+  $("uFrom").innerHTML = `${esc(U[a].s)}<small>${esc(U[a].n)}</small>`;
+  $("uTo").innerHTML = `${esc(U[b].s)}<small>${esc(U[b].n)}</small>`;
+  $("uExpr").innerHTML = f.expr ? exprHTML(f.expr, f.done) : `<bdi><span style="opacity:.4">0</span><span class="cur"></span></bdi>`;
+  const x = valueOf(f), hasOp = /[+×÷%()]|.−/.test(f.expr) && !f.done;
+  $("uSub").textContent = hasOp && tryEval(f.expr) != null ? "= " + fmt(x) : "";
+  const y = convert(cat, x, a, b);
+  $("uOut").innerHTML = segNum(isFinite(y) ? clean(y) : undefined, 10, { sig: 10 });
+}
+function curDP(c) { return ZERO_DP.has(c) ? 0 : 2; }
+function renderCur() {
+  if (tab !== "cur") return;
+  const f = fields.cur, base = cState.base, amt = valueOf(f);
+  $("cBase").innerHTML = `${flag(base)} ${base}<small>${esc(CURS[base] || "")}</small>`;
+  $("kExpr").innerHTML = f.expr ? exprHTML(f.expr, f.done) : `<bdi><span style="opacity:.4">1</span><span class="cur"></span></bdi>`;
+  const hasOp = /[+×÷%()]|.−/.test(f.expr) && !f.done;
+  $("kSub").textContent = hasOp && tryEval(f.expr) != null ? "= " + fmt(amt) : "";
+  const a = f.expr ? amt : 1, rb = rateOf(base);
+  $("curList").innerHTML = cState.list.map(c => {
+    const rc = rateOf(c);
+    const v = rb && rc ? a * rc / rb : null;
+    return `<div class="crow" data-c="${c}"><div class="cc">${flag(c)} ${c}<small>${esc(CURS[c] || "")}</small></div>
+      <div class="v">${v == null ? segSVG("----", 8) : segNum(+v.toFixed(curDP(c)), 8, { dp: curDP(c), sig: 12 })}</div>
+      <button class="x" data-x="${c}" aria-label="Remove">×</button></div>`;
+  }).join("") || `<div class="empty" style="color:#a07428">Tap “+ Add currency”</div>`;
+  // where the rates came from
+  const srcs = [...new Set(cState.list.concat(base).filter(c => c !== "CAD").map(c => rates.src[c] && rates.src[c].s).filter(Boolean))];
+  const ts = [base, ...cState.list].filter(c => c !== "CAD" && rates.src[c]).map(c => rates.src[c].t);
+  const when = ts.length ? Math.min(...ts) : 0;
+  let txt = srcs.length ? `<b>${srcs.join(" + ")}</b> · ${ago(when)}` : "No rates yet";
+  if (rateNote === "updating") txt = "Updating rates…";
+  else if (rateNote === "offline") txt = (srcs.length ? `Offline · last rates ${ago(when)}` : "Offline · no rates yet");
+  else if (rateNote === "failed") txt += " · couldn't update";
+  else if (rateNote === "noofficial") txt += " · official rates not set up yet";
+  $("rateSrc").innerHTML = txt;
+  $("fSrc").textContent = "";
+}
+function ago(t) {
+  if (!t) return "";
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + " min ago";
+  const d = new Date(t), today = new Date().toDateString() === d.toDateString();
+  return (today ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+/* ================= tabs ================= */
+function setTab(t) {
+  tab = t; store.set("tab", t);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $("vCalc").classList.toggle("on", t === "calc"); $("vUnit").classList.toggle("on", t === "unit"); $("vCur").classList.toggle("on", t === "cur");
+  if (t === "cur") refreshRates();
+  render();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { click("fn"); haptic(); setTab(b.dataset.tab); });
+$("uCats").innerHTML = Object.keys(UNITS).map(c => `<button data-c="${c}">${c}</button>`).join("");
+$("uCats").onclick = e => { const b = e.target.closest("button"); if (!b) return; click(); haptic(); uState.cat = b.dataset.c; store.set("units", uState); renderUnit(); };
+$("uSwap").onclick = () => {
+  click(); haptic();
+  const [a, b] = uPick(), x = valueOf(fields.unit), y = convert(uState.cat, x, a, b);
+  setUPick([b, a]);
+  if (fields.unit.expr) { fields.unit.expr = fmt(clean(y), { raw: true, sig: 10 }).replace("-", "−").replace("E-", "E−"); fields.unit.done = true; fields.unit.save(); }
+  renderUnit();
+};
+$("uFrom").onclick = () => pickUnit(0);
+$("uTo").onclick = () => pickUnit(1);
+$("uAll").onclick = () => {
+  const cat = uState.cat, [a] = uPick(), U = UNITS[cat], x = valueOf(fields.unit);
+  $("aTitle").textContent = `${fmt(x)} ${U[a].s} is`;
+  $("aList").innerHTML = U.map((u, i) => i === a ? "" : `<div class="li"><span>${esc(u.n)}</span><span class="s" style="color:var(--amb);font-family:var(--mono);font-size:15px">${fmt(clean(convert(cat, x, a, i)), { sig: 10 })} ${esc(u.s)}</span></div>`).join("");
+  open("shAll");
+};
+
+/* pickers */
+let pickFn = null, pickItems = [];
+function picker(title, items, onPick) {
+  $("pTitle").textContent = title; pickItems = items; pickFn = onPick; $("pSearch").value = "";
+  drawPick(); open("shPick");
+}
+function drawPick() {
+  const q = $("pSearch").value.trim().toLowerCase();
+  $("pList").innerHTML = pickItems.filter(it => !q || (it.label + " " + it.sub).toLowerCase().includes(q))
+    .map(it => `<div class="li${it.on ? " on" : ""}" data-v="${it.v}"><span>${it.label}</span><span class="s">${it.sub}</span></div>`).join("") || `<div class="empty">Nothing matches</div>`;
+}
+$("pSearch").oninput = drawPick;
+$("pList").onclick = e => { const r = e.target.closest(".li"); if (!r) return; click(); haptic(); const fn = pickFn; close("shPick"); fn(r.dataset.v); };
+function pickUnit(side) {
+  click(); haptic();
+  const U = UNITS[uState.cat], p = uPick();
+  picker(side ? "Convert to" : "Convert from", U.map((u, i) => ({ v: i, label: esc(u.n), sub: esc(u.s), on: p[side] === i })), v => {
+    const np = p.slice(); np[side] = +v;
+    if (np[0] === np[1]) np[1 - side] = p[side];
+    setUPick(np); renderUnit();
+  });
+}
+const curItems = (on) => Object.keys(CURS).map(c => ({ v: c, label: `${flag(c)} ${c}`, sub: esc(CURS[c]), on: on(c) }));
+$("cBase").onclick = () => { click(); haptic(); picker("Convert from", curItems(c => c === cState.base), v => { cState.base = v; cState.list = cState.list.filter(c => c !== v); saveC(); refreshRates(); renderCur(); }); };
+$("cAdd").onclick = () => { click(); haptic(); picker("Add currency", curItems(c => cState.list.includes(c)).filter(it => it.v !== cState.base), v => { if (!cState.list.includes(v)) cState.list.push(v); saveC(); refreshRates(); renderCur(); }); };
+$("curList").onclick = e => {
+  const x = e.target.closest("[data-x]");
+  if (x) { click(); haptic(); cState.list = cState.list.filter(c => c !== x.dataset.x); saveC(); renderCur(); return; }
+  const r = e.target.closest(".crow"); if (!r) return;
+  // tap a currency to convert from it instead (keeps the same money)
+  click(); haptic();
+  const c = r.dataset.c, f = fields.cur, rb = rateOf(cState.base), rc = rateOf(c);
+  const amt = f.expr ? valueOf(f) : 1;
+  cState.list = cState.list.map(x => x === c ? cState.base : x); cState.base = c; saveC();
+  if (f.expr && rb && rc) { f.expr = (amt * rc / rb).toFixed(curDP(c)).replace(/\.?0+$/, "").replace("-", "−"); f.done = true; f.save(); }
+  renderCur();
+};
+$("rateSrc").onclick = () => { click(); refreshRates(true); };
+
+/* ================= history sheet ================= */
+$("tape").onclick = $("bHist").onclick = () => { click("fn"); haptic(); drawHist(); open("shHist"); };
+function drawHist() {
+  $("hList").innerHTML = hist.length ? hist.map((h, i) => `<div class="hi" data-i="${i}"><div class="t">${new Date(h.t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}${h.tab !== "calc" ? " · " + (h.tab === "cur" ? "Currency" : "Units") : ""}</div>
+    <div class="e">${esc(h.e.replace(/([+−×÷])/g, " $1 "))}</div><div class="r">= ${fmt(h.r)}</div></div>`).join("")
+    : `<div class="empty">Sums you finish with = show up here.<br>Tap one to use its answer.</div>`;
+}
+$("hList").onclick = e => {
+  const r = e.target.closest(".hi"); if (!r) return;
+  const h = hist[+r.dataset.i], f = F();
+  const ms = fmt(h.r, { raw: true }).replace("-", "−").replace("E-", "E−");
+  let s = f.done ? "" : f.expr;
+  if (/[0-9.)%]/.test(s.slice(-1))) s += "×";
+  f.expr = s + (h.r < 0 && s ? "(" + ms + ")" : ms); f.done = false; f.save();
+  click(); haptic(); close("shHist"); render();
+};
+$("hClear").onclick = () => { if (!hist.length || !confirm("Clear all history?")) return; hist = []; store.set("hist", hist); drawHist(); render(); };
+
+/* ================= settings ================= */
+function drawSettings() {
+  const tg = (k, label, sub) => `<div class="set"><div>${label}${sub ? `<small>${sub}</small>` : ""}</div><button class="tg${opts[k] ? " on" : ""}" data-o="${k}"></button></div>`;
+  $("sList").innerHTML =
+    tg("sound", "Key clicks") +
+    tg("silentOK", "Click with Silent switch on", "Off: clicks stay quiet when the phone is on silent") +
+    tg("haptics", "Haptics", "A small tap on every key") +
+    tg("official", "Official Wise rates", opts.official ? "On. Needs the WISE_TOKEN set up on GitHub." : "Off. Using Wise's website, with a free backup.") +
+    `<div class="set"><div>How to set up official rates</div><button class="btn" id="sHow">Show</button></div>` +
+    `<div class="set"><div>Update rates now<small>${esc(rates.t ? "Last update " + ago(rates.t) : "Not updated yet")} · every hour</small></div><button class="btn" id="sRef">Update</button></div>` +
+    `<div class="set"><div>Clear history</div><button class="btn" id="sHist">Clear</button></div>` +
+    `<div class="set"><div>Clear memory</div><button class="btn" id="sMem">Clear</button></div>` +
+    `<p style="color:#777;font-size:12px;padding-top:12px">Calc ${VERSION}. Rates: Wise (wise.com), backups from ExchangeRate-API (open.er-api.com) and the European Central Bank. Backup rates update once a day.</p>`;
+  $("sHow").onclick = () => { close("shSet"); open("shHow"); };
+  $("sRef").onclick = () => { refreshRates(true); toast("Updating rates"); };
+  $("sHist").onclick = () => { hist = []; store.set("hist", hist); toast("History cleared"); render(); };
+  $("sMem").onclick = () => { mem = null; store.set("mem", mem); toast("Memory cleared"); render(); };
+}
+$("sList").addEventListener("click", e => {
+  const b = e.target.closest(".tg"); if (!b) return;
+  const k = b.dataset.o; opts[k] = !opts[k]; saveO();
+  if (k === "silentOK" && navigator.audioSession) navigator.audioSession.type = opts.silentOK ? "playback" : "ambient";
+  if (k === "official") { if (opts.official) { opts.nagNever = true; saveO(); } refreshRates(true); }
+  click(); haptic(); drawSettings(); updateDot();
+});
+$("bSet").onclick = () => { click("fn"); haptic(); drawSettings(); open("shSet"); };
+function updateDot() { $("setDot").style.display = opts.official || opts.nagNever ? "none" : "block"; }
+
+/* official rates reminder: every week or so, until set up or turned off */
+function maybeNag() {
+  if (opts.official || opts.nagNever || Date.now() < opts.nagNext) return;
+  opts.nagNext = Date.now() + 7 * 86400e3; saveO();
+  setTimeout(() => { if (!document.querySelector(".sheet.on")) open("shNag"); }, 1500);
+}
+$("nLater").onclick = () => { close("shNag"); };
+$("nNever").onclick = () => { opts.nagNever = true; saveO(); updateDot(); close("shNag"); toast("You can still find it in Settings"); };
+$("nHow").onclick = () => { close("shNag"); open("shHow"); };
+
+/* ================= sheets, toast ================= */
+function open(id) { $(id).classList.add("on"); }
+function close(id) { $(id).classList.remove("on"); }
+document.querySelectorAll(".sheet").forEach(s => {
+  s.addEventListener("click", e => { if (e.target === s || e.target.closest("[data-close]")) { click("fn"); close(s.id); } });
+});
+let toastT = 0;
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 1600); }
+
+/* ================= keys ================= */
+document.querySelectorAll(".k").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.k;
+  click(k === "=" ? "eq" : b.classList.contains("op") ? "op" : "");
+  haptic();
+  press(k);
+}));
+document.addEventListener("touchstart", () => {}, { passive: true });   // lets :active show on iOS
+const KEYMAP = { "*": "×", "x": "×", "/": "÷", "-": "−", "+": "+", "Enter": "=", "=": "=", "Backspace": "bs", "Escape": "ac", "Delete": "ac", "%": "%", "(": "(", ")": ")", ".": ".", ",": "." };
+document.addEventListener("keydown", e => {
+  if (document.querySelector(".sheet.on")) { if (e.key === "Escape") document.querySelectorAll(".sheet.on").forEach(s => close(s.id)); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = /^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key];
+  if (!k) return;
+  e.preventDefault();
+  const b = document.querySelector(`.k[data-k="${CSS.escape(k)}"]`);
+  if (b) { b.classList.add("pr"); setTimeout(() => b.classList.remove("pr"), 90); }
+  click(k === "=" ? "eq" : OPS.includes(k) ? "op" : "");
+  press(k);
+});
+
+/* ================= start ================= */
+setTab(store.get("tab", "calc"));
+updateDot();
+maybeNag();
+setInterval(() => { refreshRates(); if (tab === "cur") renderCur(); }, 60e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshRates(); render(); } });
+window.addEventListener("online", () => refreshRates(true));
+refreshRates();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+window.__calc = { evaluate, tryEval, press, fields, convert, UNITS, fmt, rates, refreshRates, setTab, opts };
+</script>
+</body></html>
