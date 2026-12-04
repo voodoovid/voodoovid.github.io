@@ -21,22 +21,22 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 /* top bar */
 #top{display:flex;gap:6px;align-items:center}
 #tabs{flex:1;display:flex;gap:5px}
-#tabs button,.ib{font:600 13px -apple-system,system-ui,sans-serif;border:0;border-radius:9px;padding:8px 0;background:#222;color:#888;flex:1}
+#tabs button,.ib{font:600 16px -apple-system,system-ui,sans-serif;border:0;border-radius:9px;padding:9px 0;background:#222;color:#9a9a9a;flex:1}
 #tabs button.on{background:#3a2a10;color:var(--amb);box-shadow:inset 0 0 0 1px #6a4a16}
-.ib{flex:0 0 40px;font-size:17px;padding:5px 0;color:#bbb;position:relative}
+.ib{flex:0 0 42px;font-size:19px;padding:5px 0;color:#bbb;position:relative}
 .ib .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--amb);display:none}
 /* screen */
-#screen{flex:0 0 auto;min-height:190px;background:#0b0702;border:2px solid #333;border-radius:10px;
+#screen{flex:0 0 auto;height:min(290px,35vh);min-height:190px;background:#0b0702;border:2px solid #333;border-radius:10px;
   box-shadow:inset 0 4px 14px #000;padding:8px 10px;color:var(--amb);font-family:var(--mono);
-  text-shadow:0 0 6px #ff9a00aa;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  display:flex;flex-direction:column;overflow:hidden;position:relative}
 .view{display:none;flex-direction:column;flex:1;min-height:0}
 .view.on{display:flex}
-.flags{display:flex;justify-content:space-between;font-size:11px;height:14px;opacity:.85}
+.flags{display:flex;justify-content:space-between;font:600 12px -apple-system,system-ui,sans-serif;height:14px;opacity:.85}
 .flags span{opacity:.15}.flags span.on{opacity:1}
-#tape{font-size:12px;line-height:1.45;opacity:.5;text-align:right;min-height:52px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;margin-top:2px}
+#tape{font-size:15px;line-height:1.4;opacity:.6;text-align:right;min-height:52px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;margin-top:2px}
 #tape div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
 #tape div bdi{direction:ltr}
-.expr{font-size:21px;text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-height:28px;direction:rtl;margin-top:4px}
+.expr{font-size:25px;font-weight:600;text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-height:32px;direction:rtl;margin-top:4px}
 .expr::-webkit-scrollbar{display:none}
 .expr bdi{direction:ltr}
 .cur{display:inline-block;width:2px;height:1em;background:var(--amb);vertical-align:-2px;margin-left:2px;animation:bl 1s steps(1) infinite}
@@ -45,31 +45,29 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 #res{height:64px;margin-top:4px}
 #res.dim{opacity:.45}
 /* units */
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;font-family:-apple-system,system-ui,sans-serif;text-shadow:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:0 0 auto;border:1px solid #4a3410;background:#140d04;color:#c98d2a;font:600 12px -apple-system,system-ui,sans-serif;border-radius:20px;padding:5px 11px}
-.chips button.on{background:var(--amb);color:#120b02;border-color:var(--amb)}
-.urow{display:flex;align-items:center;gap:8px;padding:5px 0}
-.ubtn{flex:0 0 auto;max-width:46%;border:1px solid #4a3410;background:#140d04;color:var(--amb);font:600 13px -apple-system,system-ui,sans-serif;border-radius:8px;padding:7px 9px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
-.ubtn small{display:block;font-weight:400;font-size:10px;color:#a07428}
-.uval{flex:1;min-width:0;text-align:right}
-.uval .expr{margin:0;font-size:20px}
-.uval .sub{font-size:11px;opacity:.6;min-height:13px;white-space:nowrap;overflow:hidden}
-.uval svg{height:40px}
-.mid{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #3a2a10;border-bottom:1px dashed #3a2a10;margin:2px 0;padding:3px 0}
-.mini{border:0;background:none;color:#c98d2a;font:600 12px -apple-system,system-ui,sans-serif;padding:4px 6px;text-shadow:none}
-.mini.big{font-size:18px}
+#uCat{align-self:flex-start;border:1px solid #6a4a16;background:#1d1306;color:var(--amb);font:600 15px -apple-system,system-ui,sans-serif;border-radius:20px;padding:6px 14px;margin:2px 0 4px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow-y:auto;min-height:0}
+.cgrid button{border:1px solid #3a3a3a;background:#262626;color:#ddd;font:600 13px -apple-system,system-ui,sans-serif;border-radius:12px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cgrid button b{font-size:22px;font-weight:400}
+.cgrid button.on{border-color:var(--amb);color:var(--amb);background:#2a1c08}
+.mini{border:0;background:none;color:#c98d2a;font:600 13px -apple-system,system-ui,sans-serif;padding:4px 6px}
 /* currency */
-#curList{flex:1;overflow-y:auto;min-height:0;scrollbar-width:none}
-#curList::-webkit-scrollbar{display:none}
+.clist{flex:1;overflow-y:auto;min-height:0;scrollbar-width:none}
+.clist::-webkit-scrollbar{display:none}
 .crow{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #20160a}
-.crow .cc{flex:0 0 auto;font:600 14px -apple-system,system-ui,sans-serif;text-shadow:none;color:var(--amb);width:74px}
-.crow .cc small{display:block;font-weight:400;font-size:10px;color:#a07428;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:110px}
+.crow .cc{flex:0 0 auto;font:600 15px -apple-system,system-ui,sans-serif;color:var(--amb);width:78px;white-space:nowrap;overflow:visible}
+.crow .cc small{display:block;font-weight:400;font-size:11px;color:#b5843a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:110px}
 .crow .v{flex:1;min-width:0}
 .crow .v svg{height:30px}
-.crow .x{flex:0 0 26px;border:0;background:none;color:#7a5418;font-size:17px}
-.base .cc{font-size:16px}
-#rateLine{font-size:10.5px;opacity:.75;display:flex;justify-content:space-between;gap:6px;padding-top:5px;font-family:-apple-system,system-ui,sans-serif;text-shadow:none;color:#c98d2a}
+.crow .x,.crow .pin{flex:0 0 26px;border:0;background:none;color:#7a5418;font-size:17px}
+.base .cc{font-size:17px}
+.crow .pin{color:#4a3410;font-size:12px;text-align:center}
+.crow .uv{flex:1;min-width:0;text-align:right;font:600 19px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font:12px -apple-system,system-ui,sans-serif;opacity:.65;text-align:right;min-height:14px}
+.seg2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.seg2 button{font:600 13px -apple-system,system-ui,sans-serif;border:0;border-radius:8px;padding:7px 10px;background:#333;color:#ddd}
+.seg2 button.on{background:var(--amb);color:#1a0d00}
+#rateLine{font-size:12px;opacity:.75;display:flex;justify-content:space-between;gap:6px;padding-top:5px;font-family:-apple-system,system-ui,sans-serif;color:#c98d2a}
 #rateLine b{font-weight:600}
 /* badge */
 #brand{display:flex;justify-content:space-between;align-items:baseline;font:700 10px -apple-system,system-ui,sans-serif;letter-spacing:2px;color:#8a8a8a;padding:0 4px}
@@ -118,13 +116,13 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 #hap{position:absolute;left:-9999px;top:0;opacity:0;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#333;color:#eee;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
-@media (max-height:700px){#screen{min-height:160px}#res{height:50px}#tape{min-height:34px}.k{font-size:24px}#mrow .k{height:30px}}
+@media (max-height:700px){#screen{min-height:160px;height:200px}#res{height:50px}#tape{min-height:34px}.k{font-size:24px}#mrow .k{height:30px}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="top">
-    <div id="tabs"><button data-tab="calc" class="on">Calc</button><button data-tab="unit">Units</button><button data-tab="cur">Currency</button></div>
+    <div id="tabs"><button data-tab="calc" class="on">Calc</button><button data-tab="cur">Currency</button><button data-tab="unit">Units</button></div>
     <button class="ib" id="bHist" aria-label="History">≡</button>
     <button class="ib" id="bSet" aria-label="Settings">⚙<span class="dot" id="setDot"></span></button>
   </div>
@@ -137,18 +135,17 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
       <div class="expr" id="cExpr"></div>
       <div id="res"></div>
     </div>
-    <!-- units -->
-    <div class="view" id="vUnit">
-      <div class="chips" id="uCats"></div>
-      <div class="urow"><button class="ubtn" id="uFrom"></button><div class="uval"><div class="expr" id="uExpr"></div><div class="sub" id="uSub"></div></div></div>
-      <div class="mid"><button class="mini" id="uAll">Show all ▸</button><button class="mini big" id="uSwap" aria-label="Swap">⇅</button></div>
-      <div class="urow"><button class="ubtn" id="uTo"></button><div class="uval" id="uOut"></div></div>
-    </div>
     <!-- currency -->
     <div class="view" id="vCur">
-      <div class="crow base"><div class="cc" id="cBase"></div><div class="v"><div class="expr" id="kExpr"></div><div class="sub" id="kSub" style="font-size:11px;opacity:.6;text-align:right;min-height:13px"></div></div></div>
-      <div id="curList"></div>
+      <div class="crow base"><div class="cc" id="cBase"></div><div class="v"><div class="expr" id="kExpr"></div><div class="sub" id="kSub"></div></div></div>
+      <div class="clist" id="curList"></div>
       <div id="rateLine"><span id="rateSrc"></span><button class="mini" id="cAdd" style="padding:0">+ Add currency</button></div>
+    </div>
+    <!-- units -->
+    <div class="view" id="vUnit">
+      <button id="uCat"></button>
+      <div class="crow base"><div class="cc" id="uFrom"></div><div class="v"><div class="expr" id="uExpr"></div><div class="sub" id="uSub"></div></div></div>
+      <div class="clist" id="uList"></div>
     </div>
   </div>
 
@@ -181,10 +178,10 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
   <div class="list" id="pList"></div>
 </div></div>
 
-<!-- all conversions -->
-<div class="sheet" id="shAll"><div class="card">
-  <h2><span id="aTitle"></span><button data-close>Done</button></h2>
-  <div class="list" id="aList"></div>
+<!-- unit categories -->
+<div class="sheet" id="shCat"><div class="card">
+  <h2>What to convert <button data-close>Done</button></h2>
+  <div class="cgrid" id="catGrid"></div>
 </div></div>
 
 <!-- settings -->
@@ -218,7 +215,7 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 
 <script>
 "use strict";
-const VERSION = "v1.1";
+const VERSION = "v1.2";
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("calc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -534,14 +531,17 @@ const UNITS = {
 const UDEF = { Length: [4, 2], Area: [6, 2], Volume: [10, 1], Weight: [5, 2], Temperature: [0, 1], Speed: [1, 2], Time: [5, 3],
   Pressure: [6, 2], Energy: [4, 6], Power: [3, 1], Data: [4, 8], "Data speed": [2, 6], "Fuel economy": [0, 2], Angle: [0, 1],
   Cooking: [3, 8], Frequency: [4, 0], Force: [2, 0], Torque: [1, 0], Density: [1, 3] };
-let uState = store.get("units", { cat: "Length", pick: {} });
-const uPick = () => uState.pick[uState.cat] || UDEF[uState.cat];
+const UICON = { Length: "📏", Area: "⬛", Volume: "🧪", Weight: "⚖️", Temperature: "🌡️", Speed: "🏎️", Time: "⏱️", Pressure: "🎈",
+  Energy: "⚡", Power: "🔌", Data: "💾", "Data speed": "📶", "Fuel economy": "⛽", Angle: "📐", Cooking: "🥄", Frequency: "〰️",
+  Force: "💪", Torque: "🔧", Density: "🧱" };
+let uState = store.get("units", { cat: "Length" });
+if (!uState.from) { uState.from = {}; for (const c in uState.pick || {}) uState.from[c] = uState.pick[c][0]; delete uState.pick; }
+const uFrom = () => uState.from[uState.cat] ?? UDEF[uState.cat][0];
 function convert(cat, x, a, b) {
   const A = UNITS[cat][a], B = UNITS[cat][b];
   const base = A.to ? A.to(x) : x * A.f;
   return B.from ? B.from(base) : base / B.f;
 }
-function setUPick(p) { uState.pick[uState.cat] = p; store.set("units", uState); }
 
 /* ================= currencies ================= */
 const CURS = {
@@ -565,7 +565,17 @@ let rates = store.get("rates", { r: {}, src: {}, t: 0 });
 let rateNote = "", fetching = false, wiseBlocked = 0;
 const HOUR = 3600e3;
 function rateOf(c) { return c === "CAD" ? 1 : rates.r[c]; }
-function needed() { return [...new Set([cState.base, ...cState.list])].filter(c => c !== "CAD"); }
+const PIN = ["CAD", "USD", "GBP"];
+cState.list = cState.list.filter(c => !PIN.includes(c));
+const shownCurs = () => [...new Set([...PIN, ...cState.list])].filter(c => c !== cState.base);
+function needed() { return [...new Set([cState.base, ...PIN, ...cState.list])].filter(c => c !== "CAD"); }
+function setBase(c) {
+  const old = cState.base; if (c === old) return;
+  const i = cState.list.indexOf(c);
+  if (!PIN.includes(old)) { if (i >= 0) cState.list[i] = old; else cState.list.unshift(old); }
+  else if (i >= 0) cState.list.splice(i, 1);
+  cState.base = c; saveC();
+}
 async function getJSON(url, ms) {
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms || 8000);
   try { const r = await fetch(url, { signal: ac.signal, cache: "no-store" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
@@ -631,14 +641,15 @@ async function refreshRates(force) {
 }
 
 /* ================= options ================= */
-const opts = Object.assign({ sound: true, haptics: true, silentOK: false, official: false, nagNever: false, nagNext: 0 }, store.get("opts", {}));
+const opts = Object.assign({ sound: true, sndKind: "tick", haptics: true, silentOK: false, official: false, nagNever: false, nagNext: 0 }, store.get("opts", {}));
 const saveO = () => store.set("opts", opts);
+if (opts.sound === false) { opts.sndKind = "off"; opts.sound = true; saveO(); }
 if (!opts.nagNext) { opts.nagNext = Date.now() + 2 * 86400e3; saveO(); }
 
 /* ================= sound and haptics ================= */
 let ac = null;
 function audio() {
-  if (!opts.sound) return null;
+  if (opts.sndKind === "off") return null;
   try {
     if (!ac) {
       if (navigator.audioSession) navigator.audioSession.type = opts.silentOK ? "playback" : "ambient";
@@ -648,20 +659,32 @@ function audio() {
   } catch (e) { return null; }
   return ac;
 }
-function click(kind) {
+const SOUNDS = [["tick", "Soft tick"], ["pop", "Pop"], ["beep", "Beep"], ["type", "Typewriter"], ["off", "Off"]];
+function click(kind, force) {
   const a = audio(); if (!a) return;
-  const t = a.currentTime;
-  // a short plastic tick: filtered noise plus a low knock
-  const len = .035, buf = a.createBuffer(1, Math.ceil(a.sampleRate * len), a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
-  const n = a.createBufferSource(); n.buffer = buf;
-  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = kind === "eq" ? 1800 : kind === "op" ? 2600 : 3400; bp.Q.value = 1.2;
-  const g = a.createGain(); g.gain.value = .55;
-  n.connect(bp).connect(g).connect(a.destination); n.start(t);
-  const o = a.createOscillator(), og = a.createGain();
-  o.frequency.setValueAtTime(kind === "eq" ? 170 : 230, t); o.frequency.exponentialRampToValueAtTime(80, t + .05);
-  og.gain.setValueAtTime(.22, t); og.gain.exponentialRampToValueAtTime(.001, t + .06);
-  o.connect(og).connect(a.destination); o.start(t); o.stop(t + .07);
+  const t = a.currentTime + .005, k = force || opts.sndKind, low = kind === "eq" ? .8 : kind === "op" ? .9 : 1;
+  const env = (node, peak, dur) => { const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur); node.connect(g).connect(a.destination); return g; };
+  if (k === "tick") {            // a soft, short wooden tock
+    const o = a.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(1150 * low, t); o.frequency.exponentialRampToValueAtTime(700 * low, t + .03);
+    env(o, .18, .045); o.start(t); o.stop(t + .06);
+  } else if (k === "pop") {      // a rising bubble
+    const o = a.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(380 * low, t); o.frequency.exponentialRampToValueAtTime(950 * low, t + .045);
+    env(o, .22, .07); o.start(t); o.stop(t + .08);
+  } else if (k === "beep") {     // an old pocket calculator's beep
+    const o = a.createOscillator(); o.type = "square"; o.frequency.value = 2200 * low;
+    const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200;
+    o.connect(lp); const g = a.createGain(); g.gain.setValueAtTime(.05, t); g.gain.setValueAtTime(.05, t + .045); g.gain.linearRampToValueAtTime(0, t + .05);
+    lp.connect(g).connect(a.destination); o.start(t); o.stop(t + .06);
+  } else if (k === "type") {     // a typewriter key: sharp strike and a little bell-like ring
+    const len = .02, buf = a.createBuffer(1, Math.ceil(a.sampleRate * len), a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+    const n = a.createBufferSource(); n.buffer = buf;
+    const hp = a.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1500; n.connect(hp);
+    env(hp, .5, .03); n.start(t);
+    const o = a.createOscillator(); o.type = "triangle"; o.frequency.value = 520 * low; env(o, .05, .05); o.start(t); o.stop(t + .06);
+  }
 }
 function buzz() {
   haptic();
@@ -706,19 +729,19 @@ function renderCalc() {
   $("res").innerHTML = err || v === undefined && f.expr && !/[+−×÷(]$/.test(f.expr) ? errText() : segNum(v == null || !isFinite(v) ? (v == null ? 0 : undefined) : v, 12);
   $("res").className = f.done || err || !f.expr ? "" : "dim";
 }
+function uShort(y) { return isFinite(y) ? fmt(clean(y), { sig: 10 }) : "—"; }
 function renderUnit() {
-  const cat = uState.cat, [a, b] = uPick(), U = UNITS[cat], f = fields.unit;
-  $("uCats").querySelectorAll("button").forEach(x => {
-    x.classList.toggle("on", x.dataset.c === cat);
-    if (x.dataset.c === cat && x.dataset.c !== renderUnit.shown) { renderUnit.shown = cat; x.scrollIntoView({ inline: "center", block: "nearest" }); }
-  });
+  const cat = uState.cat, a = uFrom(), U = UNITS[cat], f = fields.unit;
+  $("uCat").textContent = `${UICON[cat] || ""} ${cat} ▾`;
   $("uFrom").innerHTML = `${esc(U[a].s)}<small>${esc(U[a].n)}</small>`;
-  $("uTo").innerHTML = `${esc(U[b].s)}<small>${esc(U[b].n)}</small>`;
-  $("uExpr").innerHTML = f.expr ? exprHTML(f.expr, f.done) : `<bdi><span style="opacity:.4">0</span><span class="cur"></span></bdi>`;
-  const x = valueOf(f), hasOp = /[+×÷%()]|.−/.test(f.expr) && !f.done;
-  $("uSub").textContent = hasOp && tryEval(f.expr) != null ? "= " + fmt(x) : "";
-  const y = convert(cat, x, a, b);
-  $("uOut").innerHTML = segNum(isFinite(y) ? clean(y) : undefined, 10, { sig: 10 });
+  $("uExpr").innerHTML = f.expr ? exprHTML(f.expr, f.done) : `<bdi><span style="opacity:.4">1</span><span class="cur"></span></bdi>`;
+  const hasOp = /[+×÷%()]|.−/.test(f.expr) && !f.done;
+  const x = f.expr ? valueOf(f) : 1;
+  $("uSub").textContent = hasOp && tryEval(f.expr) != null ? "= " + fmt(x) : "Tap a unit below to convert from it";
+  const top = UDEF[cat][1] === a ? UDEF[cat][0] : UDEF[cat][1];
+  const order = [top, ...U.map((_, i) => i).filter(i => i !== top)].filter(i => i !== a);
+  $("uList").innerHTML = order.map(i => `<div class="crow" data-u="${i}"><div class="cc">${esc(U[i].s)}<small>${esc(U[i].n)}</small></div>
+      <div class="uv">${esc(uShort(convert(cat, x, a, i)))}</div></div>`).join("");
 }
 function curDP(c) { return ZERO_DP.has(c) ? 0 : 2; }
 function renderCur() {
@@ -729,16 +752,16 @@ function renderCur() {
   const hasOp = /[+×÷%()]|.−/.test(f.expr) && !f.done;
   $("kSub").textContent = hasOp && tryEval(f.expr) != null ? "= " + fmt(amt) : "";
   const a = f.expr ? amt : 1, rb = rateOf(base);
-  $("curList").innerHTML = cState.list.map(c => {
+  $("curList").innerHTML = shownCurs().map(c => {
     const rc = rateOf(c);
     const v = rb && rc ? a * rc / rb : null;
     return `<div class="crow" data-c="${c}"><div class="cc">${flag(c)} ${c}<small>${esc(CURS[c] || "")}</small></div>
       <div class="v">${v == null ? segSVG("----", 8) : segNum(+v.toFixed(curDP(c)), 8, { dp: curDP(c), sig: 12 })}</div>
-      <button class="x" data-x="${c}" aria-label="Remove">×</button></div>`;
+      ${PIN.includes(c) ? '<span class="pin" aria-hidden="true">•</span>' : `<button class="x" data-x="${c}" aria-label="Remove">×</button>`}</div>`;
   }).join("") || `<div class="empty" style="color:#a07428">Tap “+ Add currency”</div>`;
   // where the rates came from
-  const srcs = [...new Set(cState.list.concat(base).filter(c => c !== "CAD").map(c => rates.src[c] && rates.src[c].s).filter(Boolean))];
-  const ts = [base, ...cState.list].filter(c => c !== "CAD" && rates.src[c]).map(c => rates.src[c].t);
+  const srcs = [...new Set(shownCurs().concat(base).filter(c => c !== "CAD").map(c => rates.src[c] && rates.src[c].s).filter(Boolean))];
+  const ts = [base, ...shownCurs()].filter(c => c !== "CAD" && rates.src[c]).map(c => rates.src[c].t);
   const when = ts.length ? Math.min(...ts) : 0;
   let txt = srcs.length ? `<b>${srcs.join(" + ")}</b> · ${ago(when)}` : "No rates yet";
   if (rateNote === "updating") txt = "Updating rates…";
@@ -766,22 +789,33 @@ function setTab(t) {
   render();
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { click("fn"); haptic(); setTab(b.dataset.tab); });
-$("uCats").innerHTML = Object.keys(UNITS).map(c => `<button data-c="${c}">${c}</button>`).join("");
-$("uCats").onclick = e => { const b = e.target.closest("button"); if (!b) return; click(); haptic(); uState.cat = b.dataset.c; store.set("units", uState); renderUnit(); };
-$("uSwap").onclick = () => {
-  click(); haptic();
-  const [a, b] = uPick(), x = valueOf(fields.unit), y = convert(uState.cat, x, a, b);
-  setUPick([b, a]);
-  if (fields.unit.expr) { fields.unit.expr = fmt(clean(y), { raw: true, sig: 10 }).replace("-", "−").replace("E-", "E−"); fields.unit.done = true; fields.unit.save(); }
-  renderUnit();
+$("catGrid").innerHTML = Object.keys(UNITS).map(c => `<button data-c="${c}"><b>${UICON[c] || ""}</b>${c}</button>`).join("");
+$("uCat").onclick = () => {
+  click("fn"); haptic();
+  $("catGrid").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.c === uState.cat));
+  open("shCat");
 };
-$("uFrom").onclick = () => pickUnit(0);
-$("uTo").onclick = () => pickUnit(1);
-$("uAll").onclick = () => {
-  const cat = uState.cat, [a] = uPick(), U = UNITS[cat], x = valueOf(fields.unit);
-  $("aTitle").textContent = `${fmt(x)} ${U[a].s} is`;
-  $("aList").innerHTML = U.map((u, i) => i === a ? "" : `<div class="li"><span>${esc(u.n)}</span><span class="s" style="color:var(--amb);font-family:var(--mono);font-size:15px">${fmt(clean(convert(cat, x, a, i)), { sig: 10 })} ${esc(u.s)}</span></div>`).join("");
-  open("shAll");
+$("catGrid").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  click(); haptic(); uState.cat = b.dataset.c; store.set("units", uState); close("shCat"); renderUnit();
+};
+$("uList").onclick = e => {
+  const r = e.target.closest(".crow"); if (!r) return;
+  // tap a unit to convert from it instead (keeps the same amount)
+  click(); haptic();
+  const i = +r.dataset.u, f = fields.unit, a = uFrom();
+  if (f.expr) {
+    const y = convert(uState.cat, valueOf(f), a, i);
+    if (isFinite(y)) { f.expr = fmt(clean(y), { raw: true, sig: 10 }).replace("-", "−").replace("E-", "E−"); f.done = true; f.save(); }
+  }
+  uState.from[uState.cat] = i; store.set("units", uState); renderUnit();
+};
+$("uFrom").onclick = () => {
+  click(); haptic();
+  const U = UNITS[uState.cat], a = uFrom();
+  picker("Convert from", U.map((u, i) => ({ v: i, label: esc(u.n), sub: esc(u.s), on: a === i })), v => {
+    uState.from[uState.cat] = +v; store.set("units", uState); renderUnit();
+  });
 };
 
 /* pickers */
@@ -797,18 +831,9 @@ function drawPick() {
 }
 $("pSearch").oninput = drawPick;
 $("pList").onclick = e => { const r = e.target.closest(".li"); if (!r) return; click(); haptic(); const fn = pickFn; close("shPick"); fn(r.dataset.v); };
-function pickUnit(side) {
-  click(); haptic();
-  const U = UNITS[uState.cat], p = uPick();
-  picker(side ? "Convert to" : "Convert from", U.map((u, i) => ({ v: i, label: esc(u.n), sub: esc(u.s), on: p[side] === i })), v => {
-    const np = p.slice(); np[side] = +v;
-    if (np[0] === np[1]) np[1 - side] = p[side];
-    setUPick(np); renderUnit();
-  });
-}
 const curItems = (on) => Object.keys(CURS).map(c => ({ v: c, label: `${flag(c)} ${c}`, sub: esc(CURS[c]), on: on(c) }));
-$("cBase").onclick = () => { click(); haptic(); picker("Convert from", curItems(c => c === cState.base), v => { cState.base = v; cState.list = cState.list.filter(c => c !== v); saveC(); refreshRates(); renderCur(); }); };
-$("cAdd").onclick = () => { click(); haptic(); picker("Add currency", curItems(c => cState.list.includes(c)).filter(it => it.v !== cState.base), v => { if (!cState.list.includes(v)) cState.list.push(v); saveC(); refreshRates(); renderCur(); }); };
+$("cBase").onclick = () => { click(); haptic(); picker("Convert from", curItems(c => c === cState.base), v => { setBase(v); refreshRates(); renderCur(); }); };
+$("cAdd").onclick = () => { click(); haptic(); picker("Add currency", curItems(c => cState.list.includes(c)).filter(it => it.v !== cState.base && !PIN.includes(it.v)), v => { if (!cState.list.includes(v)) cState.list.push(v); saveC(); refreshRates(); renderCur(); }); };
 $("curList").onclick = e => {
   const x = e.target.closest("[data-x]");
   if (x) { click(); haptic(); cState.list = cState.list.filter(c => c !== x.dataset.x); saveC(); renderCur(); return; }
@@ -817,7 +842,7 @@ $("curList").onclick = e => {
   click(); haptic();
   const c = r.dataset.c, f = fields.cur, rb = rateOf(cState.base), rc = rateOf(c);
   const amt = f.expr ? valueOf(f) : 1;
-  cState.list = cState.list.map(x => x === c ? cState.base : x); cState.base = c; saveC();
+  setBase(c);
   if (f.expr && rb && rc) { f.expr = (amt * rc / rb).toFixed(curDP(c)).replace(/\.?0+$/, "").replace("-", "−"); f.done = true; f.save(); }
   renderCur();
 };
@@ -845,8 +870,8 @@ $("hClear").onclick = () => { if (!hist.length || !confirm("Clear all history?")
 function drawSettings() {
   const tg = (k, label, sub) => `<div class="set"><div>${label}${sub ? `<small>${sub}</small>` : ""}</div><button class="tg${opts[k] ? " on" : ""}" data-o="${k}"></button></div>`;
   $("sList").innerHTML =
-    tg("sound", "Key clicks") +
-    tg("silentOK", "Click with Silent switch on", "Off: clicks stay quiet when the phone is on silent") +
+    `<div class="set" style="flex-wrap:wrap"><div>Key sound<small>Tap one to hear it</small></div><div class="seg2" id="sSnd">${SOUNDS.map(([k, n]) => `<button data-s="${k}"${opts.sndKind === k ? ' class="on"' : ""}>${n}</button>`).join("")}</div></div>` +
+    tg("silentOK", "Key sound with Silent switch on", "Off: keys stay quiet when the phone is on silent") +
     tg("haptics", "Haptics", "A small tap on every key") +
     tg("official", "Official Wise rates", opts.official ? "On. Needs the WISE_TOKEN set up on GitHub." : "Off. Using Wise's website, with a free backup.") +
     `<div class="set"><div>How to set up official rates</div><button class="btn" id="sHow">Show</button></div>` +
@@ -854,6 +879,10 @@ function drawSettings() {
     `<div class="set"><div>Clear history</div><button class="btn" id="sHist">Clear</button></div>` +
     `<div class="set"><div>Clear memory</div><button class="btn" id="sMem">Clear</button></div>` +
     `<p style="color:#777;font-size:12px;padding-top:12px">Calc ${VERSION}. Rates: Wise (wise.com), backups from ExchangeRate-API (open.er-api.com) and the European Central Bank. Backup rates update once a day.</p>`;
+  $("sSnd").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    opts.sndKind = b.dataset.s; saveO(); haptic(); click("", opts.sndKind); drawSettings();
+  };
   $("sHow").onclick = () => { close("shSet"); open("shHow"); };
   $("sRef").onclick = () => { refreshRates(true); toast("Updating rates"); };
   $("sHist").onclick = () => { hist = []; store.set("hist", hist); toast("History cleared"); render(); };
@@ -918,6 +947,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { re
 window.addEventListener("online", () => refreshRates(true));
 refreshRates();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
-window.__calc = { evaluate, tryEval, press, fields, convert, UNITS, fmt, rates, refreshRates, setTab, opts };
+window.__calc = { evaluate, tryEval, press, fields, convert, UNITS, fmt, rates, refreshRates, setTab, opts, cState, uState, setBase, shownCurs };
 </script>
 </body></html>
