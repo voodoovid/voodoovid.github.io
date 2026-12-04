@@ -1,13 +1,30 @@
 {
   "name": "J&J's Bug Ark",
   "short_name": "Bug Ark",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/bug-ark/",
+  "scope": "/bug-ark/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#17603d",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
+    {
+      "src": "/bug-ark/apple-touch-icon.png?v=2",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bug-ark/icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bug-ark/icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/bug-ark/"
 }
