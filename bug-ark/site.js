@@ -97,4 +97,23 @@ ${[0,72,144,216,288].map(a=>`<ellipse cx="720" cy="292" rx="26" ry="44" fill="#f
 
 const form=el('form'),ok=el('ok');
 form?.addEventListener('submit',e=>{e.preventDefault();const n=form.elements['name'].value.trim(),m=form.elements['email'].value.trim();ok.classList.add('show');if(!n||!/^\S+@\S+\.\S+$/.test(m)){ok.textContent='Please add your name and a valid email address.';return}ok.textContent=`Thanks, ${n}. This is a demo store, so nothing was sent; on the live site we would reply to ${m}.`;form.reset()});
+
+/* update check: every 15 s, ask for version.json; reload when a newer build is out */
+const BUILD=document.querySelector('meta[name="build"]')?.content||'';
+const upd=document.createElement('div');upd.className='upd';upd.hidden=true;upd.setAttribute('role','status');
+upd.innerHTML='<span>A new version of this page is ready.</span><button class="btn white" type="button">Update now</button>';
+document.body.appendChild(upd);
+let newBuild='';
+const busy=()=>!el('cart')?.hidden||[...document.querySelectorAll('input,textarea')].some(i=>i.value.trim()!=='');
+const go=()=>{try{const k='bugemp-reload-'+newBuild,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1)}catch(e){}
+  location.replace(location.pathname+'?b='+encodeURIComponent(newBuild)+location.hash)};
+const offer=()=>{if(!newBuild)return;if(busy())upd.hidden=false;else go()};
+upd.querySelector('button').addEventListener('click',go);
+const check=async()=>{if(document.hidden||!BUILD)return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=String((await r.json()).build||'');
+    if(v&&v!==BUILD){newBuild=v;offer()}}catch(e){}};
+setInterval(check,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+el('close')?.addEventListener('click',()=>setTimeout(offer,50));
+window.__bugUpdate={check,BUILD:()=>BUILD,pending:()=>newBuild};
 }
