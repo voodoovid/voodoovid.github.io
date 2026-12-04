@@ -1,0 +1,55 @@
+# Official Wise rates for Calc (option A). Runs every hour, but only once the repository has a
+# WISE_TOKEN secret (a read-only Wise API token). The token never leaves GitHub: the job writes only
+# the rates, to calc-rates/rates.json on the separate "calc-rates" branch (one commit, replaced each
+# hour, so main's history and the live site are untouched). Calc reads it from raw.githubusercontent.com.
+name: Calc rates
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: calc-rates
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch rates from Wise
+        env:
+          WISE_TOKEN: ${{ secrets.WISE_TOKEN }}
+        run: |
+          if [ -z "$WISE_TOKEN" ]; then echo "No WISE_TOKEN secret yet: nothing to do."; exit 0; fi
+          mkdir out
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          tok = os.environ["WISE_TOKEN"]
+          CODES = ("USD GBP EUR JPY CNY AUD NZD CHF HKD SGD SEK NOK DKK ISK MXN BRL ARS CLP COP PEN INR PKR BDT LKR KRW TWD THB "
+                   "MYR IDR PHP VND ZAR NGN KES EGP MAD TRY PLN CZK HUF RON BGN UAH ILS AED SAR QAR KWD JMD DOP CRC XCD FJD").split()
+          def get(url):
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + tok})
+              return json.load(urllib.request.urlopen(req, timeout=30))
+          rates = {}
+          try:
+              for r in get("https://api.wise.com/v1/rates"):
+                  if r.get("source") == "CAD": rates[r["target"]] = r["rate"]
+                  elif r.get("target") == "CAD" and r["source"] not in rates and r.get("rate"): rates[r["source"]] = 1 / r["rate"]
+          except Exception as e: print("all rates:", e)
+          for c in CODES:
+              if c in rates: continue
+              try:
+                  j = get(f"https://api.wise.com/v1/rates?source=CAD&target={c}")
+                  if j and j[0].get("rate"): rates[c] = j[0]["rate"]
+              except Exception as e: print(c, e)
+          if not rates: raise SystemExit("Wise gave no rates (is the token right?)")
+          out = {"source": "CAD", "time": int(time.time() * 1000), "rates": {c: rates[c] for c in sorted(rates)}}
+          json.dump(out, open("out/rates.json", "w"), indent=1)
+          print(len(rates), "rates")
+          PY
+      - name: Save to the calc-rates branch
+        run: |
+          [ -f out/rates.json ] || exit 0
+          cd out
+          git init -q -b calc-rates
+          git add rates.json
+          git -c user.name="calc-rates-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Calc rates $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" calc-rates
