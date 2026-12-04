@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipping · J&amp;J's Bug Ark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<radialGradient id="gMor" cx=".35" cy=".55" r=".8"><stop offset="0" stop-color="#9be2ff"/><stop offset=".5" stop-color="#2479ea"/><stop offset="1" stop-color="#0a2c86"/></radialGradient>
+<linearGradient id="gAtl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d2733c"/><stop offset="1" stop-color="#6d2b14"/></linearGradient>
+<linearGradient id="gHer" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ead78f"/><stop offset="1" stop-color="#a5873f"/></linearGradient>
+<linearGradient id="gStag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36d27c"/><stop offset=".4" stop-color="#e8bf35"/><stop offset=".7" stop-color="#d9513b"/><stop offset="1" stop-color="#7a3bd0"/></linearGradient>
+<radialGradient id="gOrc" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffafc"/><stop offset=".6" stop-color="#f6c3d8"/><stop offset="1" stop-color="#e483ad"/></radialGradient>
+<linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6dc74"/><stop offset="1" stop-color="#4f9a3c"/></linearGradient>
+<linearGradient id="gRoach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5622f"/><stop offset="1" stop-color="#4f240f"/></linearGradient>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3d29"/><stop offset="1" stop-color="#06190f"/></linearGradient>
+<linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#3d2716"/></linearGradient>
+<path id="lf" d="M0 0C30-24 80-22 110 0C80 22 30 24 0 0Z"/>
+</defs>
+</svg>
+
+<div class="bar">
+<nav aria-label="Main">
+<a class="logo" href="index.html" id="brand" aria-label="J&amp;J's Bug Ark, home"></a>
+<div class="links" id="links"><a href="index.html">Home</a><a href="livestock.html">Livestock</a><a href="supplies.html">Supplies</a><a href="shipping.html" aria-current="page">Shipping</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div>
+<button class="btn out" type="button" id="open">Cart <span class="count" id="count">0</span></button>
+</nav>
+</div>
+
+<main>
+<section class="band" id="shipping">
+<div class="wrap">
+<h1 class="h2">Shipping and guarantee</h1>
+<div class="ship">
+<ol class="steps">
+<li><div><h3>Order by Sunday night</h3><p>We confirm your delivery address and check that each species may lawfully be kept there before anything is packed.</p></div></li>
+<li><div><h3>We ship Monday to Wednesday</h3><p>Livestock travels overnight in insulated boxes, so no animal sits in a depot over a weekend. You get tracking the moment it leaves.</p></div></li>
+<li><div><h3>Unbox and check</h3><p>If an animal arrives dead or unwell, send a photo within two hours of delivery and we replace or refund it, your choice.</p></div></li>
+</ol>
+<div><table><thead><tr><th>Service</th><th>Rate</th></tr></thead><tbody>
+<tr><td>Overnight live shipping<small>Free on livestock orders of $150 or more</small></td><td>$39.00</td></tr>
+<tr><td>Supplies only, ground<small>Free on orders of $75 or more, 3 to 5 days</small></td><td>$8.00</td></tr>
+<tr><td>Heat or cold pack<small>Added automatically from the forecast</small></td><td>Included</td></tr>
+<tr><td>Hold at carrier location<small>Recommended in very hot or cold weather</small></td><td>Free</td></tr>
+</tbody></table></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="band">
+<div class="wrap">
+<div><b>J&amp;J's Bug Ark</b><br>Captive-bred exotic insects and supplies</div>
+<div><a href="livestock.html">Livestock</a> · <a href="supplies.html">Supplies</a> · <a href="shipping.html">Shipping</a> · <a href="faq.html">FAQ</a> · <a href="contact.html">Contact</a></div>
+<div>(555) 014-2287 · orders@bugark.example</div>
+<div style="flex-basis:100%">Demo store: prices, stock, policies and contact details are sample content, the species portraits are illustrations rather than photographs, and checkout is not connected.</div>
+</div>
+</footer>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="cart" id="cart" aria-label="Shopping cart" hidden>
+<header><h3>Your cart</h3><button class="btn out" type="button" id="close">Close</button></header>
+<div id="lines"></div>
+<div class="sum"><div><span>Subtotal</span><span id="sub"></span></div><div><span id="shipl">Shipping</span><span id="shp"></span></div><div class="tot"><span>Total</span><span id="tot"></span></div>
+<button class="btn pri" type="button" id="pay">Checkout</button><p id="cmsg" role="status"></p></div>
+</aside>
+
+<script src="site.js"></script>
+</body>
+</html>
