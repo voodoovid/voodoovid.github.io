@@ -288,7 +288,7 @@ html:has(#setPop:not([hidden])) .touch, html:has(#lvlSel:not([hidden])) .touch{v
 <script>
 (() => {
 'use strict';
-const VERSION = 'v6.2';
+const VERSION = 'v6.3';
 document.getElementById('verBar').textContent = VERSION;
 document.getElementById('verOverlay').textContent = VERSION;
 document.getElementById('verSet').textContent = VERSION;
@@ -4502,7 +4502,7 @@ function drawRoomBG() {
       ctx.fillStyle = g; ctx.fill(); ctx.clip();
       const w = Math.sin(clock * 2 + i) * 0.15;
       ctx.translate(mx + (P.x + P.w / 2 - mx) * 0.15, 150); ctx.scale(-P.face * (sx + w), sy - w); ctx.globalAlpha = 0.75;
-      drawHero('stand', P.big, 0); ctx.restore();
+      drawHero('stand', P.big, 0, 0, { pal: PAL_GREY, flame: P.form === 'fire', wings: P.form === 'wings' }); ctx.restore();   // the reflection wears what she wears: burning tail, bat wings
     });
   } else {
     ctx.fillStyle = '#14072e'; ctx.fillRect(112, 40, 160, 18);
@@ -5411,7 +5411,7 @@ function boot(data) {
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 window.__scDebug = { get P() { return P; }, get night() { return night; }, get area() { return area; }, get roomKey() { return roomKey; }, get pipe() { return pipe; }, bump: (x, y) => bumpBlock(x, y), shoot: () => shootFire(), get ents() { return ents; }, get grid() { return grid; }, get coins() { return coins; }, get lives() { return lives; }, get state() { return state; }, get level() { return levelIdx; }, get fin() { return fin; }, addCoin,
-  goLevel(i) { levelIdx = i; night = Math.floor(i / 4) + 1; checkpoint = 0; beginLife(); }, give(kind) { powerUp({ kind, x: P.x, y: P.y }); }, toPole() { P.x = (POLE_TX - 3) * TS; P.y = 9 * TS; camX = clamp(P.x - VW * 0.4, 0, COLS * TS - VW); } };   // for testing
+  goLevel(i) { levelIdx = i; night = Math.floor(i / 4) + 1; checkpoint = 0; beginLife(); }, give(kind) { powerUp({ kind, x: P.x, y: P.y }); }, room(k) { enterSecret(k); }, toPole() { P.x = (POLE_TX - 3) * TS; P.y = 9 * TS; camX = clamp(P.x - VW * 0.4, 0, COLS * TS - VW); } };   // for testing
 window.claude?.hot?.snapshot?.(() => ({ score, coins, lives, night, levelIdx }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 })();
