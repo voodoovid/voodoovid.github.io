@@ -1,0 +1,30 @@
+{
+  "name": "James' Bug Emporium",
+  "short_name": "Bug Emporium",
+  "start_url": "/bug-ark/",
+  "scope": "/bug-ark/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#17603d",
+  "icons": [
+    {
+      "src": "/bug-ark/apple-touch-icon.png?v=3",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bug-ark/icon-192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bug-ark/icon-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/bug-ark/"
+}

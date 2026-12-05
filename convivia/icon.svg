@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 240"><defs><symbol id="fl" viewBox="-20 -24 40 46" overflow="visible">
+<path d="M0-23C5.5-17 8-10 6.6-3.2 6-0.6 4.6 1.6 3.1 3.4H-3.1C-4.6 1.6-6-0.6-6.6-3.2-8-10-5.5-17 0-23Z"/>
+<path d="M3.6 3.2C6.5-3.8 12.6-7.6 17.2-4.6 20.6-2.3 19.8 3.4 16 4.4 13.4 5.1 11.3 3.4 11.8 1.2 12.1-0.2 13.7-0.8 14.6 0.1 14.4-2 12-2.8 10-1.6 7.8-0.2 6.6 2 6.1 4.1Z"/>
+<path d="M-3.6 3.2C-6.5-3.8-12.6-7.6-17.2-4.6-20.6-2.3-19.8 3.4-16 4.4-13.4 5.1-11.3 3.4-11.8 1.2-12.1-0.2-13.7-0.8-14.6 0.1-14.4-2-12-2.8-10-1.6-7.8-0.2-6.6 2-6.1 4.1Z"/>
+<rect x="-10.5" y="4.4" width="21" height="4.4" rx="1.4"/>
+<path d="M-3.2 9.6H3.2C3.6 13 5.4 16.4 8.4 18.6 5.2 19.2 2.1 17.8 0 15.2-2.1 17.8-5.2 19.2-8.4 18.6-5.4 16.4-3.6 13-3.2 9.6Z"/>
+</symbol></defs><rect width="240" height="240" rx="44" fill="#1c2f5c"/><g transform="translate(0 28)"><path d="M30 28 75 88 120 148 165 88 210 28" fill="none" stroke="#f4ecda" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g fill="#e2bd62"><use href="#fl" x="8" y="1.6" width="44" height="50.6"/><use href="#fl" x="53" y="61.6" width="44" height="50.6"/><use href="#fl" x="98" y="121.6" width="44" height="50.6"/><use href="#fl" x="143" y="61.6" width="44" height="50.6"/><use href="#fl" x="188" y="1.6" width="44" height="50.6"/></g></g></svg>

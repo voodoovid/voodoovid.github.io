@@ -1049,4 +1049,39 @@ refreshRates();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
 window.__calc = { evaluate, tryEval, press, fields, convert, UNITS, fmt, rates, refreshRates, setTab, opts, cState, uState, setBase, shownCurs };
 </script>
+<!-- Hover hints (Dec 2026 audit): every button shows a hint pop-up on hover with a mouse or trackpad -->
+<script>
+(function () {
+  var H = {"=Calc": "Calculator", "=Currency": "Currency converter", "=Units": "Unit converter", "bHist": "Show the history", "bSet": "Open Settings", "cAdd": "Add a currency", "uCat": "Choose the kind of unit", "=MC": "Clear the memory", "=MR": "Recall the memory", "=M−": "Subtract from the memory", "=M+": "Add to the memory", "kAC": "Clear", "=⌫": "Delete the last digit", "=%": "Percent", "=÷": "Divide", "=×": "Multiply", "=−": "Subtract", "=+": "Add", "=±": "Change the sign", "==": "Work out the answer", "=(": "Open bracket", "=)": "Close bracket", "=.": "Decimal point", "hClear": "Clear the history", "=Done": "Close this window", "nNever": "Stop reminding me about the Home Screen", "nLater": "Remind me later", "nHow": "Show how to add this to the Home Screen", "sHow": "Show how to add this to the Home Screen", "sRef": "Update the exchange rates now", "sHist": "Clear the history", "sMem": "Clear the memory", "#": "Enter %"};
+  var tip = document.createElement("div"); tip.id = "hoverHint"; tip.setAttribute("role", "tooltip");
+  tip.style.cssText = "position:fixed;z-index:2147483000;left:0;top:0;max-width:270px;padding:7px 11px;border-radius:9px;background:rgba(18,20,26,.95);color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);pointer-events:none;opacity:0;transition:opacity .12s;text-align:center";
+  document.body.appendChild(tip);
+  var cur = null, tm = 0;
+  function hide() { clearTimeout(tm); cur = null; tip.style.opacity = "0"; }
+  function text(b) {
+    if (b.matches("a.game")) { var h = b.querySelector("h2"); return h ? "Play " + h.textContent.trim() : ""; }
+    var t = (b.textContent || "").replace(/\s+/g, " ").trim(), t2 = t.replace(/^[^A-Za-z0-9]+\s*/, "");
+    return b.getAttribute("data-tip") || (b.id && H[b.id]) || H["=" + t] || H["=" + t2] || b.getAttribute("title") || b.getAttribute("aria-label")
+      || (/^\d+$/.test(t) && H["#"] ? H["#"].replace("%", t) : "") || (t.length && t.length <= 2 && H["*"] ? H["*"].replace("%", t) : "") || (t.length > 2 ? t : "");
+  }
+  document.addEventListener("pointerover", function (e) {
+    if (e.pointerType !== "mouse") return;
+    var b = e.target.closest && e.target.closest("button,[role=button],a.games-pill,a.game,[data-tip]");
+    if (!b) { hide(); return; }
+    if (b === cur) return;
+    var s = text(b); hide(); if (!s) return;
+    cur = b;
+    tm = setTimeout(function () {
+      if (cur !== b || !b.isConnected) return;
+      tip.textContent = s;
+      var r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      var x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = r.bottom + 8;
+      if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+      tip.style.left = x + "px"; tip.style.top = y + "px"; tip.style.opacity = "1";
+    }, 400);
+  }, true);
+  document.addEventListener("pointerout", function (e) { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
+  ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
+})();
+</script>
 </body></html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="build" content="20261204183813">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact · James' Bug Emporium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css?v=20261204183813">
+<link rel="apple-touch-icon" sizes="180x180" href="/bug-ark/apple-touch-icon.png?v=3">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="/bug-ark/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="/bug-ark/icon-192.png?v=3">
+<link rel="manifest" href="/bug-ark/manifest.webmanifest?v=3">
+<meta name="apple-mobile-web-app-title" content="Bug Emporium">
+<meta name="theme-color" content="#17603d">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<radialGradient id="gMor" cx=".35" cy=".55" r=".8"><stop offset="0" stop-color="#9be2ff"/><stop offset=".5" stop-color="#2479ea"/><stop offset="1" stop-color="#0a2c86"/></radialGradient>
+<linearGradient id="gAtl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d2733c"/><stop offset="1" stop-color="#6d2b14"/></linearGradient>
+<linearGradient id="gHer" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ead78f"/><stop offset="1" stop-color="#a5873f"/></linearGradient>
+<linearGradient id="gStag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36d27c"/><stop offset=".4" stop-color="#e8bf35"/><stop offset=".7" stop-color="#d9513b"/><stop offset="1" stop-color="#7a3bd0"/></linearGradient>
+<radialGradient id="gOrc" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffafc"/><stop offset=".6" stop-color="#f6c3d8"/><stop offset="1" stop-color="#e483ad"/></radialGradient>
+<linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6dc74"/><stop offset="1" stop-color="#4f9a3c"/></linearGradient>
+<linearGradient id="gRoach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5622f"/><stop offset="1" stop-color="#4f240f"/></linearGradient>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3d29"/><stop offset="1" stop-color="#06190f"/></linearGradient>
+<linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#3d2716"/></linearGradient>
+<path id="lf" d="M0 0C30-24 80-22 110 0C80 22 30 24 0 0Z"/>
+</defs>
+</svg>
+
+<div class="bar">
+<nav aria-label="Main">
+<a class="logo" href="index.html" id="brand" aria-label="James' Bug Emporium, home"></a>
+<div class="links" id="links"><a href="index.html">Home</a><a href="livestock.html">Livestock</a><a href="supplies.html">Supplies</a><a href="shipping.html">Shipping</a><a href="faq.html">FAQ</a><a href="contact.html" aria-current="page">Contact</a></div>
+<button class="btn out" type="button" id="open">Cart <span class="count" id="count">0</span></button>
+</nav>
+</div>
+
+<main>
+<section class="band" id="contact">
+<div class="wrap cgrid">
+<div>
+<h1 class="h2">Talk to a keeper</h1>
+<p class="lede">Special requests, trade orders and care questions. We reply within two working days.</p>
+<dl><dt>Phone</dt><dd>(555) 014-2287</dd><dt>Email</dt><dd>orders@bugemporium.example</dd><dt>Hours</dt><dd>Monday to Friday, 9:00 to 17:00</dd></dl>
+</div>
+<form id="form" novalidate>
+<label>Name<input id="f-name" name="name" required autocomplete="name"></label>
+<label>Email<input id="f-email" name="email" type="email" required autocomplete="email"></label>
+<label class="full">Enquiry<select id="f-type" name="type"><option>Species request</option><option>Trade or school order</option><option>Care question</option><option>Existing order</option></select></label>
+<label class="full">Message<textarea id="f-msg" name="msg"></textarea></label>
+<div class="full"><button class="btn pri" type="submit">Send enquiry</button></div>
+<p class="ok" id="ok" role="status"></p>
+</form>
+</div>
+</section>
+</main>
+
+<footer class="band">
+<div class="wrap">
+<div><b>James' Bug Emporium</b><br>Captive-bred exotic insects and supplies</div>
+<div><a href="livestock.html">Livestock</a> · <a href="supplies.html">Supplies</a> · <a href="shipping.html">Shipping</a> · <a href="faq.html">FAQ</a> · <a href="contact.html">Contact</a></div>
+<div>(555) 014-2287 · orders@bugemporium.example</div>
+<div style="flex-basis:100%">Demo store: prices, stock, policies and contact details are sample content, the species portraits are illustrations rather than photographs, and checkout is not connected.</div>
+</div>
+</footer>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="cart" id="cart" aria-label="Shopping cart" hidden>
+<header><h3>Your cart</h3><button class="btn out" type="button" id="close">Close</button></header>
+<div id="lines"></div>
+<div class="sum"><div><span>Subtotal</span><span id="sub"></span></div><div><span id="shipl">Shipping</span><span id="shp"></span></div><div class="tot"><span>Total</span><span id="tot"></span></div>
+<button class="btn pri" type="button" id="pay">Checkout</button><p id="cmsg" role="status"></p></div>
+</aside>
+
+<script src="site.js?v=20261204183813"></script>
+</body>
+</html>
