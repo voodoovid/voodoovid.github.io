@@ -66,7 +66,7 @@ canvas:focus-visible{box-shadow:0 0 0 3px var(--mint)}
 .purrlbl{font-size:8px; letter-spacing:.08em; color:var(--dim); margin-right:4px}
 .purrrow .tog{padding:6px 8px}
 .purrrow .tog.on{border-color:var(--mint); color:var(--mint)}
-#hidTog[aria-pressed=true]{border-color:var(--mint); color:var(--mint)}
+.hidtog[aria-pressed=true]{border-color:var(--mint); color:var(--mint)}
 .overlay h2{margin:0; font-family:var(--display); font-weight:400; font-size:clamp(20px,4vw,36px); color:var(--bulb); text-shadow:2px 2px 0 var(--red)}
 .overlay p{margin:0; font-size:clamp(7px,1.3vw,10px); line-height:1.9; color:var(--ink); max-width:46ch}
 .ticket{
@@ -104,16 +104,26 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
 .phone-land h1, .phone-land .tag, .phone-land .bar, .phone-land .rotate-hint{display:none}
 .phone-land .stage{max-width:none; padding:0; border-radius:0; background:none; box-shadow:none; animation:none}
 .phone-land canvas{border-radius:0}
+.phone-land canvas:focus-visible{box-shadow:none}
 .phone-land .overlay{inset:0; border-radius:0}
 .phone-land .touch{display:flex; position:fixed; left:0; right:0; bottom:auto; width:auto; max-width:none; box-sizing:border-box; z-index:5; pointer-events:none;
   padding:0 max(14px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px))}
 .phone-land .touch .grp{pointer-events:auto}
-.phone-land .touch button{background:rgba(43,15,69,.45); border-color:rgba(255,231,194,.35); width:56px; height:56px}
+.phone-land .touch button{background:rgba(43,15,69,.45); border-color:rgba(255,231,194,.35); width:var(--tbtn,56px); height:var(--tbtn,56px)}
+/* the touch controls fade out after a few seconds without a touch and come back on the next one (like Test Chambers) */
+.phone-land .touch{transition:opacity .45s}
+.phone-land .touch.idle{opacity:0}
+/* the main title sits on the start card when the game fills the screen; the page title is hidden there */
+.overlay p.cardtitle{display:none; margin:0; max-width:none; font-family:var(--display); font-weight:400; text-align:center; line-height:1; letter-spacing:.02em; color:var(--cream);
+  text-shadow:3px 3px 0 var(--red), 6px 6px 0 #5a1a6e; font-size:clamp(30px,6.4vw,58px)}
+.phone-land .overlay p.cardtitle{display:block}
+html:has(#setPop:not([hidden])) .touch, html:has(#lvlSel:not([hidden])) .touch{visibility:hidden}
+.phone-land .overlay#overlay{justify-content:center; gap:12px}
 .phone-land .touch button.act{background:rgba(232,48,74,.55)}
 .touch button[data-k=left],.touch button[data-k=right],.touch button[data-k=down],.touch button[data-k=climb]{font-size:18px}
 .ver{font-size:8px; color:var(--dim); opacity:.8}
 .phone-land .overlay{gap:10px; padding:8px}
-.phone-land .overlay p:not(.homehint){display:none}
+.phone-land .overlay p:not(.homehint):not(.cardtitle){display:none}
 .homehint{display:none !important}
 .ios-browser .homehint{display:block !important; color:var(--bulb) !important}
 @media (prefers-reduced-motion:reduce){ .ticket{transition:none} }
@@ -219,10 +229,10 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
   <div class="stage" id="stage">
     <canvas id="game" width="768" height="480" tabindex="0" aria-label="Welcome to Scareisdale game screen"></canvas>
     <div class="overlay" id="overlay">
+      <p class="cardtitle" role="heading" aria-level="1">Welcome to Scareisdale</p>
       <h2>Dinner in Scareisdale</h2>
       <p>A course of Pancake's dinner waits at the end of each level. Stomp monsters, bonk blocks, kick scarab shells. Mice make her big; then blocks can hold a ghost pepper (RUN throws fire, but not everything burns) or bat wings (hold jump to glide). Catnip makes her invincible.</p>
       <button class="ticket" id="startBtn">ADMIT ONE &#9656; START</button>
-      <button class="tog lookbtn" id="lookBtn2" aria-pressed="true">LOOK: NEW</button>
       <p class="homehint">For true full screen: tap Share &rarr; Add to Home Screen, then play from the icon.</p>
       <span class="ver" id="verOverlay"></span>
       <p class="keys-only" style="color:var(--dim)">Hold jump longer to jump higher. Run to jump farther.<br>Some drums go deeper, some prizes hide in thin air, and ivy (press up) climbs to shortcuts.</p>
@@ -232,7 +242,7 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
       <div class="lvlgrid" id="lvlGrid"></div>
       <div class="purrrow" id="bossRow"><span class="purrlbl">BOSSES</span></div>
       <div class="purrrow" id="purrRow"><span class="purrlbl">PURRS</span></div>
-      <div class="lvlrow"><button class="tog" id="hidTog" aria-pressed="false">SHOW HIDDEN ITEMS: OFF</button><button class="tog" id="lvlClose">CLOSE</button></div>
+      <div class="lvlrow"><button class="tog hidtog" id="hidTog" aria-pressed="false">SHOW HIDDEN ITEMS: OFF</button><button class="tog" id="lvlClose">CLOSE</button></div>
     </div>
     <div class="overlay setpop" id="setPop" hidden role="dialog" aria-label="Settings">
       <div class="sethead"><h2>Settings</h2><button class="tog" id="setDone">DONE</button></div>
@@ -240,6 +250,8 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
         <span>MUSIC</span><button class="tog musicbtn" id="setMusic" aria-pressed="false">MUSIC: ON</button>
         <span>GRAPHICS</span><button class="tog lookbtn" id="lookBtn3" aria-pressed="true">LOOK: NEW</button>
         <span>CONTROLLER</span><button class="tog" id="setPad">&#127918; BUTTON MAP</button>
+        <span>HIDDEN ITEMS</span><button class="tog hidtog" id="setHid" aria-pressed="false">SHOW HIDDEN ITEMS: OFF</button>
+        <span>LEVELS</span><button class="tog" id="setLvl">LEVELS, BOSSES &amp; PURRS &#9656;</button>
       </div>
       <p class="sethelp">Stomp monsters, bonk blocks, kick scarab shells. Hold jump to jump higher; run to jump farther. Down enters a drum or pounds mid-jump; up climbs ivy.</p>
       <span class="ver" id="verSet"></span>
@@ -267,8 +279,7 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
     <span class="keys-only"><kbd>&uarr;</kbd> climb ivy</span>
     <span class="keys-only"><kbd>P</kbd> pause</span>
     <span class="keys-only"><kbd>L</kbd> new / old look</span>
-    <button class="tog musicbtn" id="muteBtn" aria-pressed="false">MUSIC: ON</button>
-    <button class="tog lookbtn" id="lookBtn" aria-pressed="true">LOOK: NEW</button>
+    <span class="keys-only"><kbd>M</kbd> music on / off</span>
     <span class="ver" id="verBar"></span>
   </div>
 </div>
@@ -277,7 +288,7 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
 <script>
 (() => {
 'use strict';
-const VERSION = 'v6.1';
+const VERSION = 'v6.2';
 document.getElementById('verBar').textContent = VERSION;
 document.getElementById('verOverlay').textContent = VERSION;
 document.getElementById('verSet').textContent = VERSION;
@@ -291,13 +302,15 @@ function fitPhone() {
   const vv = window.visualViewport;
   const w = vv ? vv.width : window.innerWidth, h = vv ? vv.height : window.innerHeight;
   const ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
-  const on = w > h && h <= 600;
+  const on = w > h && (h <= 600 || matchMedia('(pointer:coarse)').matches);   // phones and iPads held sideways: game fills the screen
   document.documentElement.classList.toggle('phone-land', on);
   if (!on) { stageEl.style.cssText = ''; touchEl.style.top = ''; return; }
   if (window.scrollY) window.scrollTo(0, 0);
   const gw = Math.floor(Math.min(w, h * 1.6)), gh = Math.floor(gw / 1.6);
   stageEl.style.cssText = `position:fixed; width:${gw}px; left:${Math.round(ox + (w - gw) / 2)}px; top:${Math.round(oy + (h - gh) / 2)}px; z-index:4`;
-  touchEl.style.top = Math.round(oy + h - 56 - 10) + 'px';
+  const gTop = Math.round(oy + (h - gh) / 2), bs = h > 600 ? 66 : 56;
+  document.documentElement.style.setProperty('--tbtn', bs + 'px');
+  touchEl.style.top = Math.round(Math.min(oy + h, gTop + gh) - bs - (h > 600 ? 18 : 10)) + 'px';   // over the bottom of the game
 }
 window.addEventListener('resize', fitPhone);
 window.addEventListener('orientationchange', () => { fitPhone(); setTimeout(fitPhone, 350); setTimeout(fitPhone, 900); });
@@ -1787,8 +1800,6 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; }
     menu: () => !setPop.hidden ? setPop : lvlSel.hidden ? null : lvlSel, menuBack: () => !setPop.hidden ? closeSettings() : closeLevelSelect(),
     onHelp: open => { if (open && state !== 'title' && !paused) setPaused(true); },
     help: ["Playing", ["← → / Stick", "Walk"], ["A / Y", "Jump (hold to jump higher, glide with wings)"], ["B", "Run / throw fire"], ["X", "Run / throw fire (resumes when paused)"], ["↓", "Enter a drum, or pound during a jump"], ["↑", "Climb ivy"], ["Start", "Start the game / Pause"], ["Select", "This screen"]] });
-  document.getElementById('startBtn').after(GamePad.settingsButton('tog gpSet'));
-  document.getElementById('muteBtn').before(GamePad.settingsButton('tog', '🎮'));
 }
 ['pointerdown', 'touchend', 'keydown'].forEach(t => window.addEventListener(t, () => { if (state !== 'title') Snd.wake(); }, { passive: true }));
 function setPaused(v) { paused = v; if (Snd.ctx) v ? Snd.ctx.suspend() : Snd.ctx.resume(); }
@@ -1807,7 +1818,13 @@ document.querySelectorAll('#touch button').forEach(b => {
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
-const muteBtn = document.getElementById('muteBtn');
+// Touch controls fade out after 3.5 s without a touch; any touch brings them back (they still work while faded)
+{
+  let idleT = 0;
+  const wake = () => { touchEl.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => touchEl.classList.add('idle'), 3500); };
+  ['pointerdown', 'touchstart'].forEach(t => window.addEventListener(t, wake, { passive: true, capture: true }));
+  wake();
+}
 const musicBtns = [...document.querySelectorAll('.musicbtn')];
 function toggleMute() { Snd.setMuted(!Snd.muted); for (const b of musicBtns) { b.textContent = 'MUSIC: ' + (Snd.muted ? 'OFF' : 'ON'); b.setAttribute('aria-pressed', String(Snd.muted)); } }
 musicBtns.forEach(b => b.addEventListener('click', toggleMute));
@@ -2433,10 +2450,10 @@ document.getElementById('startBtn').addEventListener('click', startGame);
 const lvlSel = document.getElementById('lvlSel'), hidTog = document.getElementById('hidTog');
 let showHidden = false, lvlWasPaused = false;
 try { showHidden = localStorage.getItem('scareisdale.showHidden') === '1'; } catch (e) {}
-function syncHidTog() { hidTog.textContent = 'SHOW HIDDEN ITEMS: ' + (showHidden ? 'ON' : 'OFF'); hidTog.setAttribute('aria-pressed', String(showHidden)); }
+function syncHidTog() { for (const b of document.querySelectorAll('.hidtog')) { b.textContent = 'SHOW HIDDEN ITEMS: ' + (showHidden ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(showHidden)); } }
 syncHidTog();
 document.getElementById('lvlClose').addEventListener('click', () => closeLevelSelect());
-hidTog.addEventListener('click', () => { showHidden = !showHidden; syncHidTog(); try { localStorage.setItem('scareisdale.showHidden', showHidden ? '1' : '0'); } catch (e) {} });
+document.querySelectorAll('.hidtog').forEach(b => b.addEventListener('click', () => { showHidden = !showHidden; syncHidTog(); try { localStorage.setItem('scareisdale.showHidden', showHidden ? '1' : '0'); } catch (e) {} }));
 LEVELS.forEach((lv, i) => {
   const b = document.createElement('button'); b.className = 'tog';
   b.textContent = `${Math.floor(i / 4) + 1}-${i % 4 + 1} ${lv.name.replace(/^THE /, '')}`;
@@ -2506,15 +2523,18 @@ function closeSettings() {
 }
 document.getElementById('setBtn').addEventListener('click', e => { e.currentTarget.blur(); setPop.hidden ? openSettings() : closeSettings(); });
 document.getElementById('setDone').addEventListener('click', closeSettings);
+document.getElementById('setLvl').addEventListener('click', () => { setPop.hidden = true; openLevelSelect(); lvlFromSet = true; document.getElementById('lvlClose').textContent = '\u25C2 BACK'; });
 document.getElementById('setPad').addEventListener('click', e => { e.stopPropagation(); GamePad.showHelp(); });
 setPop.addEventListener('pointerdown', e => { if (e.target === setPop) closeSettings(); });
+let lvlFromSet = false;   // opened from Settings: closing it goes back to Settings
 function closeLevelSelect() {
   purrTestStop(); lvlSel.hidden = true;
+  if (lvlFromSet) { lvlFromSet = false; document.getElementById('lvlClose').textContent = 'CLOSE'; setPop.hidden = false; return; }
   if (state !== 'title' && !lvlWasPaused) setPaused(false);
   cv.focus({ preventScroll: true });
 }
 function pickLevel(i, atSave) {
-  purrTestStop(); lvlSel.hidden = true;
+  purrTestStop(); lvlSel.hidden = true; lvlFromSet = false; document.getElementById('lvlClose').textContent = 'CLOSE';
   if (state === 'title') { Snd.init(); document.getElementById('overlay').hidden = true; score = 0; coins = 0; lives = 3; }
   if (paused) setPaused(false);
   levelIdx = i; night = Math.floor(i / 4) + 1; checkpoint = atSave ? LEVELS[i].mid : 0; carryForm = null;
@@ -5400,7 +5420,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 <!-- Hover hints (Dec 2026 audit): every button shows a hint pop-up on hover with a mouse or trackpad -->
 <script>
 (function () {
-  var H = {"startBtn": "Start the game", "hidTog": "Show or hide the hidden items", "lvlClose": "Close the level select", "muteBtn": "Turn the music on or off", "lookBtn": "Switch between the new look and the old look", "lookBtn2": "Switch between the new look and the old look", "lookBtn3": "Switch between the new look and the old look", "setBtn": "Open Settings", "setDone": "Close Settings and go back to the game", "setMusic": "Turn the music on or off", "setPad": "Show the controller button map"};
+  var H = {"startBtn": "Start the game", "hidTog": "Show or hide the hidden items", "lvlClose": "Close the level select", "muteBtn": "Turn the music on or off", "lookBtn": "Switch between the new look and the old look", "lookBtn2": "Switch between the new look and the old look", "lookBtn3": "Switch between the new look and the old look", "setBtn": "Open Settings", "setDone": "Close Settings and go back to the game", "setMusic": "Turn the music on or off", "setPad": "Show the controller button map", "setHid": "Show or hide the hidden items and where secret drums lead", "setLvl": "Pick any level, start at a boss, or listen to the purrs"};
   var tip = document.createElement("div"); tip.id = "hoverHint"; tip.setAttribute("role", "tooltip");
   tip.style.cssText = "position:fixed;z-index:2147483000;left:0;top:0;max-width:270px;padding:7px 11px;border-radius:9px;background:rgba(18,20,26,.95);color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);pointer-events:none;opacity:0;transition:opacity .12s;text-align:center";
   document.body.appendChild(tip);
