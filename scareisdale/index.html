@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rye&display=swap">
 <style>
-/* Layout: one centered stage, a marquee-bulb frame around the game screen under a carnival-poster title */
+/* Layout: one centered stage, a plain plum frame around the game screen under a carnival-poster title */
 :root{
   --night:#120822; --plum:#2b0f45; --bulb:#ffd23f; --red:#e8304a; --cream:#ffe7c2;
   --ink:#f4eaff; --dim:#b9a3d6; --mint:#3ddc84;
@@ -45,13 +45,9 @@ h1{
   position:relative; width:100%;
   max-width:max(320px, calc((100dvh - var(--chrome, 230px) - var(--safe-top, 0px)) * 1.6));
   padding:12px; border-radius:14px;
-  background:
-    radial-gradient(circle at center, var(--bulb) 0 2.4px, rgba(255,158,74,.35) 3.2px, transparent 4.6px) 0 0/16px 16px,
-    var(--plum);
+  background:var(--plum);
   box-shadow:0 0 0 2px #5a1a6e, 0 18px 50px rgba(0,0,0,.55), 0 0 60px rgba(232,48,74,.18);
-  animation:chase 0.9s steps(2) infinite;
 }
-@keyframes chase{to{background-position:16px 0,0 0}}
 canvas{display:block; width:100%; height:auto; border-radius:4px; background:#14072e; image-rendering:pixelated; outline:none}
 canvas:focus-visible{box-shadow:0 0 0 3px var(--mint)}
 .overlay{
@@ -120,12 +116,30 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
 .phone-land .overlay p:not(.homehint){display:none}
 .homehint{display:none !important}
 .ios-browser .homehint{display:block !important; color:var(--bulb) !important}
-@media (prefers-reduced-motion:reduce){ .stage{animation:none} .ticket{transition:none} }
+@media (prefers-reduced-motion:reduce){ .ticket{transition:none} }
+/* Settings: a pill top-right (mirrors the Games pill) opens a floating pop-up over the game; it pauses play */
+.setpill{position:fixed; z-index:9999; top:calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 10px); right:calc(env(safe-area-inset-right, 0px) + 8px);
+  display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 14px 0 11px; box-sizing:border-box; border-radius:17px;
+  background:#ffd166; color:#241a05; border:2px solid #fff3c4; box-shadow:0 2px 10px rgba(0,0,0,.5);
+  font:700 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.setpill:active{transform:scale(.95)}
+.setpill:focus-visible{outline:3px solid #fff; outline-offset:2px}
+.setpop{z-index:6; background:#0e051c; justify-content:center; gap:14px}
+#setDone{font-size:10px; padding:10px 16px; border-color:var(--bulb); color:var(--bulb)}
+.stage:has(#setPop:not([hidden])) #overlay{visibility:hidden}
+.setpop .sethead{position:absolute; top:12px; left:16px; right:12px; display:flex; align-items:center; justify-content:space-between}
+.setpop .sethead h2{font-size:clamp(18px,3.4vw,30px)}
+.setrows{display:grid; grid-template-columns:auto auto; gap:12px 18px; align-items:center; margin-top:28px}
+.setrows span{font-size:clamp(8px,1.2vw,10px); color:var(--dim); letter-spacing:.08em; text-align:right}
+.setrows .tog{min-width:150px; font-size:clamp(8px,1.1vw,10px); padding:9px 12px}
+.setpop p.sethelp, .phone-land .setpop p.sethelp{display:block; max-width:56ch; color:var(--dim)}
+
 </style>
 </head>
 <body>
 <!-- Shared "back to the games menu" button: identical in every game on the site -->
 <a class="games-pill" id="gamesPill" href="../" hidden aria-label="Back to the games menu">&lsaquo; Games</a>
+<button class="setpill" id="setBtn" type="button" aria-label="Settings">&#9881; Settings</button>
 <style>
 .games-pill { position: fixed; z-index: 9999; top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 10px); left: calc(env(safe-area-inset-left, 0px) + 8px);
   display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 14px 0 11px; box-sizing: border-box; border-radius: 17px;
@@ -220,6 +234,16 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
       <div class="purrrow" id="purrRow"><span class="purrlbl">PURRS</span></div>
       <div class="lvlrow"><button class="tog" id="hidTog" aria-pressed="false">SHOW HIDDEN ITEMS: OFF</button><button class="tog" id="lvlClose">CLOSE</button></div>
     </div>
+    <div class="overlay setpop" id="setPop" hidden role="dialog" aria-label="Settings">
+      <div class="sethead"><h2>Settings</h2><button class="tog" id="setDone">DONE</button></div>
+      <div class="setrows">
+        <span>MUSIC</span><button class="tog musicbtn" id="setMusic" aria-pressed="false">MUSIC: ON</button>
+        <span>GRAPHICS</span><button class="tog lookbtn" id="lookBtn3" aria-pressed="true">LOOK: NEW</button>
+        <span>CONTROLLER</span><button class="tog" id="setPad">&#127918; BUTTON MAP</button>
+      </div>
+      <p class="sethelp">Stomp monsters, bonk blocks, kick scarab shells. Hold jump to jump higher; run to jump farther. Down enters a drum or pounds mid-jump; up climbs ivy.</p>
+      <span class="ver" id="verSet"></span>
+    </div>
   </div>
 
   <div class="touch" id="touch">
@@ -243,7 +267,7 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
     <span class="keys-only"><kbd>&uarr;</kbd> climb ivy</span>
     <span class="keys-only"><kbd>P</kbd> pause</span>
     <span class="keys-only"><kbd>L</kbd> new / old look</span>
-    <button class="tog" id="muteBtn" aria-pressed="false">MUSIC: ON</button>
+    <button class="tog musicbtn" id="muteBtn" aria-pressed="false">MUSIC: ON</button>
     <button class="tog lookbtn" id="lookBtn" aria-pressed="true">LOOK: NEW</button>
     <span class="ver" id="verBar"></span>
   </div>
@@ -253,9 +277,10 @@ html.phone-land, html.phone-land body{height:100%; overflow:hidden; touch-action
 <script>
 (() => {
 'use strict';
-const VERSION = 'v6.0';
+const VERSION = 'v6.1';
 document.getElementById('verBar').textContent = VERSION;
 document.getElementById('verOverlay').textContent = VERSION;
+document.getElementById('verSet').textContent = VERSION;
 const TS = 16, VW = 384, VH = 240, ROWS = 15;
 
 // Fit the game to a phone held sideways. Uses the visual viewport (the area not covered by browser bars)
@@ -1739,6 +1764,8 @@ function press(k, down) {
 window.addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
   if (k) { e.preventDefault(); if (!e.repeat) press(k, true); }
+  if (e.code === 'Escape' && !setPop.hidden) { closeSettings(); return; }     // Esc closes Settings
+  if (!setPop.hidden && (e.code === 'KeyP' || e.code === 'Enter')) return;
   if (e.code === 'Escape' && !lvlSel.hidden) { closeLevelSelect(); return; }   // Esc closes the level select
   if (e.code === 'KeyP' || e.code === 'Escape') { if (state !== 'title' && lvlSel.hidden) setPaused(!paused); }
   if (e.code === 'KeyM' && !e.metaKey && !e.ctrlKey) toggleMute();
@@ -1757,7 +1784,7 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; }
     x: d => { if (d && paused) { setPaused(false); xResumed = true; return; } if (!d && xResumed) { xResumed = false; return; } window.dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { key: 'j', code: 'KeyJ' })); },
     start: d => { if (!d) return; if (state === 'title') { Snd.wake(); tap({ key: 'Enter', code: 'Enter' }); } else tap({ key: 'p', code: 'KeyP' }); } },
     autoStart: () => { if (state === 'title') { Snd.wake(); tap({ key: 'Enter', code: 'Enter' }); } },
-    menu: () => lvlSel.hidden ? null : lvlSel, menuBack: () => closeLevelSelect(),
+    menu: () => !setPop.hidden ? setPop : lvlSel.hidden ? null : lvlSel, menuBack: () => !setPop.hidden ? closeSettings() : closeLevelSelect(),
     onHelp: open => { if (open && state !== 'title' && !paused) setPaused(true); },
     help: ["Playing", ["← → / Stick", "Walk"], ["A / Y", "Jump (hold to jump higher, glide with wings)"], ["B", "Run / throw fire"], ["X", "Run / throw fire (resumes when paused)"], ["↓", "Enter a drum, or pound during a jump"], ["↑", "Climb ivy"], ["Start", "Start the game / Pause"], ["Select", "This screen"]] });
   document.getElementById('startBtn').after(GamePad.settingsButton('tog gpSet'));
@@ -1781,8 +1808,9 @@ document.querySelectorAll('#touch button').forEach(b => {
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
 const muteBtn = document.getElementById('muteBtn');
-function toggleMute() { Snd.setMuted(!Snd.muted); muteBtn.textContent = 'MUSIC: ' + (Snd.muted ? 'OFF' : 'ON'); muteBtn.setAttribute('aria-pressed', String(Snd.muted)); }
-muteBtn.addEventListener('click', toggleMute);
+const musicBtns = [...document.querySelectorAll('.musicbtn')];
+function toggleMute() { Snd.setMuted(!Snd.muted); for (const b of musicBtns) { b.textContent = 'MUSIC: ' + (Snd.muted ? 'OFF' : 'ON'); b.setAttribute('aria-pressed', String(Snd.muted)); } }
+musicBtns.forEach(b => b.addEventListener('click', toggleMute));
 cv.addEventListener('pointerdown', () => { if (paused) setPaused(false); });
 
 // ---------- world ----------
@@ -2462,6 +2490,24 @@ function openLevelSelect() {
   if (state !== 'title' && !paused) setPaused(true);
   lvlSel.hidden = false; for (const k in keys) keys[k] = false;
 }
+// Settings pop-up (the ⚙ Settings pill): Music, Look, controller button map; pauses play while open
+const setPop = document.getElementById('setPop');
+let setWasPaused = false;
+function openSettings() {
+  if (!lvlSel.hidden) closeLevelSelect();
+  setWasPaused = paused;
+  if (state !== 'title' && !paused) setPaused(true);
+  setPop.hidden = false; for (const k in keys) keys[k] = false;
+}
+function closeSettings() {
+  setPop.hidden = true;
+  if (state !== 'title' && !setWasPaused) setPaused(false);
+  cv.focus({ preventScroll: true });
+}
+document.getElementById('setBtn').addEventListener('click', e => { e.currentTarget.blur(); setPop.hidden ? openSettings() : closeSettings(); });
+document.getElementById('setDone').addEventListener('click', closeSettings);
+document.getElementById('setPad').addEventListener('click', e => { e.stopPropagation(); GamePad.showHelp(); });
+setPop.addEventListener('pointerdown', e => { if (e.target === setPop) closeSettings(); });
 function closeLevelSelect() {
   purrTestStop(); lvlSel.hidden = true;
   if (state !== 'title' && !lvlWasPaused) setPaused(false);
@@ -5354,7 +5400,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 <!-- Hover hints (Dec 2026 audit): every button shows a hint pop-up on hover with a mouse or trackpad -->
 <script>
 (function () {
-  var H = {"startBtn": "Start the game", "hidTog": "Show or hide the hidden items", "lvlClose": "Close the level select", "muteBtn": "Turn the music on or off", "lookBtn": "Switch between the new look and the old look", "lookBtn2": "Switch between the new look and the old look"};
+  var H = {"startBtn": "Start the game", "hidTog": "Show or hide the hidden items", "lvlClose": "Close the level select", "muteBtn": "Turn the music on or off", "lookBtn": "Switch between the new look and the old look", "lookBtn2": "Switch between the new look and the old look", "lookBtn3": "Switch between the new look and the old look", "setBtn": "Open Settings", "setDone": "Close Settings and go back to the game", "setMusic": "Turn the music on or off", "setPad": "Show the controller button map"};
   var tip = document.createElement("div"); tip.id = "hoverHint"; tip.setAttribute("role", "tooltip");
   tip.style.cssText = "position:fixed;z-index:2147483000;left:0;top:0;max-width:270px;padding:7px 11px;border-radius:9px;background:rgba(18,20,26,.95);color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);pointer-events:none;opacity:0;transition:opacity .12s;text-align:center";
   document.body.appendChild(tip);
