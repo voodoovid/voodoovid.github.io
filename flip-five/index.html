@@ -909,7 +909,7 @@ dialog::backdrop { background: var(--scrim); }
 <script>
 (() => {
 "use strict";
-const VERSION = "v2.49";
+const VERSION = "v2.50";
 
 // ---------- Words ----------
 // ANSWERS: the words New word picks from: Wordle's original 2,309 answers plus every later answer the NYT has used (a GitHub job adds new ones: .github/scripts/add_wordle_answers.py). EXTRA: every other word Wordle accepts as a guess.
@@ -2204,6 +2204,41 @@ import * as THREE from "../lib/three.module.min.js";
   }
   layout();
   window.__flaps = { tiles, scene, renderer, setView };
+})();
+</script>
+<!-- Hover hints (Dec 2026 audit): every button shows a hint pop-up on hover with a mouse or trackpad -->
+<script>
+(function () {
+  var H = {"btnHelp": "How to play", "btnStats": "Your statistics", "btnMusic": "Turn the music on or off", "btnOpts": "Open Settings", "strict": "Must keep greens: found letters stay in place", "btnNew": "Start a new word", "btnNew2": "Start a new word", "btnDaily": "Play today’s Wordle", "btnDaily2": "Play today’s Wordle", "=Close": "Close this window", "btnManualHelp": "Open the Manual", "btnManual": "Open the Manual", "btnReset": "Reset your statistics (asks first)", "btnResetYes": "Yes, erase the statistics", "btnResetNo": "Keep the statistics", "optStrict": "Must keep greens: on or off", "optYellow": "Must use yellows: on or off", "optMusic": "Music: on or off", "optSfx": "Sound effects: on or off", "optView": "3D board: on or off", "=Light": "Always use the light look", "=Dark": "Always use the dark look", "=System": "Follow the device’s light or dark setting", "optContrast": "High contrast colours: on or off", "btnGiveUp": "Give up and show the word (asks first)", "btnGiveYes": "Show the word", "btnGiveNo": "Keep playing", "*": "Type %"};
+  var tip = document.createElement("div"); tip.id = "hoverHint"; tip.setAttribute("role", "tooltip");
+  tip.style.cssText = "position:fixed;z-index:2147483000;left:0;top:0;max-width:270px;padding:7px 11px;border-radius:9px;background:rgba(18,20,26,.95);color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);pointer-events:none;opacity:0;transition:opacity .12s;text-align:center";
+  document.body.appendChild(tip);
+  var cur = null, tm = 0;
+  function hide() { clearTimeout(tm); cur = null; tip.style.opacity = "0"; }
+  function text(b) {
+    if (b.matches("a.game")) { var h = b.querySelector("h2"); return h ? "Play " + h.textContent.trim() : ""; }
+    var t = (b.textContent || "").replace(/\s+/g, " ").trim(), t2 = t.replace(/^[^A-Za-z0-9]+\s*/, "");
+    return b.getAttribute("data-tip") || (b.id && H[b.id]) || H["=" + t] || H["=" + t2] || b.getAttribute("title") || b.getAttribute("aria-label")
+      || (/^\d+$/.test(t) && H["#"] ? H["#"].replace("%", t) : "") || (t.length && t.length <= 2 && H["*"] ? H["*"].replace("%", t) : "") || (t.length > 2 ? t : "");
+  }
+  document.addEventListener("pointerover", function (e) {
+    if (e.pointerType !== "mouse") return;
+    var b = e.target.closest && e.target.closest("button,[role=button],a.games-pill,a.game,[data-tip]");
+    if (!b) { hide(); return; }
+    if (b === cur) return;
+    var s = text(b); hide(); if (!s) return;
+    cur = b;
+    tm = setTimeout(function () {
+      if (cur !== b || !b.isConnected) return;
+      tip.textContent = s;
+      var r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      var x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = r.bottom + 8;
+      if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+      tip.style.left = x + "px"; tip.style.top = y + "px"; tip.style.opacity = "1";
+    }, 400);
+  }, true);
+  document.addEventListener("pointerout", function (e) { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
+  ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
 </body>
