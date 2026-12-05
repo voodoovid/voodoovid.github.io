@@ -1,13 +1,14 @@
 /* Convivia site. Everything a later editor needs to change is in the three lists below. */
-const VERSION = '1.0';
+const VERSION = '1.1';
 
-/* The five singers. Replace name / part, and add photo: 'photos/name.jpg' to show a picture. */
+/* The five singers (names from the church's 2025 concert listing; not yet matched to the photos).
+   Each portrait is cropped from the church's group photo. part: 'Soprano' etc. adds a line under the name. */
 const VOICES = [
-  { name: 'Name to come', part: 'Voice' },
-  { name: 'Name to come', part: 'Voice' },
-  { name: 'Name to come', part: 'Voice' },
-  { name: 'Name to come', part: 'Voice' },
-  { name: 'Name to come', part: 'Voice' }
+  { name: 'Debra K.S. Anderson', photo: 'photos/voice1.jpg' },
+  { name: 'Alexandra Lesk Blomerus', photo: 'photos/voice2.jpg' },
+  { name: 'Sandra Campbell', photo: 'photos/voice3.jpg' },
+  { name: 'Claire Sauvé', photo: 'photos/voice4.jpg' },
+  { name: 'Vivian Meng', photo: 'photos/voice5.jpg' }
 ];
 
 /* Music. To use a real recording, add src: 'audio/file.mp3' to a track (notes are then ignored).
@@ -34,7 +35,7 @@ const VIDEOS = [
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const VSVG = '<svg viewBox="0 0 240 190" aria-hidden="true"><use href="#vmark"/></svg>';
+const VSVG = '<svg viewBox="0 0 240 190" aria-hidden="true"><use href="#vmarkS"/></svg>';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 const ICON = { play: '<svg viewBox="0 0 20 20"><path d="M5 2.5v15l13-7.5z"/></svg>', stop: '<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12"/></svg>' };
 
@@ -42,9 +43,10 @@ document.querySelectorAll('[data-wordmark]').forEach(e => { e.innerHTML = 'CON' 
 $('ver').textContent = 'v' + VERSION;
 
 $('voicesGrid').innerHTML = VOICES.map((v, i) => `<div class="voice">${v.photo
-  ? `<figure class="ph arch" style="background:none"><img src="${esc(v.photo)}" alt="${esc(v.name)}" style="width:100%;height:100%;object-fit:cover"></figure>`
-  : `<figure class="ph arch" role="img" aria-label="Placeholder for a portrait"><span class="num">${ROMAN[i]}</span><figcaption>Portrait</figcaption></figure>`}
-  <b>${esc(v.name)}</b><small>${esc(v.part)}</small></div>`).join('');
+  ? `<span class="roundel"><img src="${esc(v.photo)}" alt="${esc(v.name)}" width="480" height="480" loading="eager"></span>`
+  : `<span class="roundel" role="img" aria-label="Portrait to come"><span class="num">${ROMAN[i]}</span></span>`}
+  <svg class="fl" viewBox="-20 -24 40 46" aria-hidden="true"><use href="#fl" x="-20" y="-24" width="40" height="46"/></svg>
+  <b>${esc(v.name)}</b>${v.part ? `<small>${esc(v.part)}</small>` : ''}</div>`).join('');
 
 /* ---------- music ---------- */
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
@@ -136,6 +138,7 @@ const openVid = i => { const v = VIDEOS[i]; stop(); lastFocus = document.activeE
   $('popFrame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   $('shade').hidden = $('pop').hidden = false; $('popClose').focus(); };
 const closeVid = () => { if ($('pop').hidden) return; $('popFrame').innerHTML = ''; $('shade').hidden = $('pop').hidden = true; lastFocus?.focus?.(); };
+document.querySelectorAll('[data-vid]').forEach(b => b.addEventListener('click', () => openVid(+b.dataset.vid)));
 $('vids').addEventListener('click', e => { const b = e.target.closest('.vid'); if (b) openVid(+b.dataset.i); });
 $('popClose').addEventListener('click', closeVid); $('shade').addEventListener('click', closeVid);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVid(); });
