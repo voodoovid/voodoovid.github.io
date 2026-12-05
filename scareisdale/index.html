@@ -133,6 +133,8 @@ html:has(#setPop:not([hidden])) .touch, html:has(#lvlSel:not([hidden])) .touch{v
   background:#ffd166; color:#241a05; border:2px solid #fff3c4; box-shadow:0 2px 10px rgba(0,0,0,.5);
   font:700 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent}
 .setpill:active{transform:scale(.95)}
+/* the pill steps aside while Settings or the level select is open, so it never sits on their DONE / CLOSE */
+html:has(#setPop:not([hidden])) .setpill, html:has(#lvlSel:not([hidden])) .setpill{display:none}
 .setpill:focus-visible{outline:3px solid #fff; outline-offset:2px}
 .setpop{z-index:6; background:#0e051c; justify-content:center; gap:14px}
 #setDone{font-size:10px; padding:10px 16px; border-color:var(--bulb); color:var(--bulb)}
@@ -278,7 +280,7 @@ html:has(#setPop:not([hidden])) .touch, html:has(#lvlSel:not([hidden])) .touch{v
     <span class="keys-only"><kbd>&darr;</kbd> enter drum / pounce</span>
     <span class="keys-only"><kbd>&uarr;</kbd> climb ivy</span>
     <span class="keys-only"><kbd>P</kbd> pause</span>
-    <span class="keys-only"><kbd>L</kbd> new / old look</span>
+    <span class="keys-only"><kbd>&#8984;L</kbd> or <kbd>L</kbd> new / old look</span>
     <span class="keys-only"><kbd>M</kbd> music on / off</span>
     <span class="ver" id="verBar"></span>
   </div>
@@ -288,7 +290,7 @@ html:has(#setPop:not([hidden])) .touch, html:has(#lvlSel:not([hidden])) .touch{v
 <script>
 (() => {
 'use strict';
-const VERSION = 'v6.3';
+const VERSION = 'v6.4';
 document.getElementById('verBar').textContent = VERSION;
 document.getElementById('verOverlay').textContent = VERSION;
 document.getElementById('verSet').textContent = VERSION;
@@ -5222,7 +5224,11 @@ const lookBtns = [...document.querySelectorAll('.lookbtn')];
 function syncLook() { for (const b of lookBtns) { b.textContent = 'LOOK: ' + (FX.on ? 'NEW' : 'OLD'); b.setAttribute('aria-pressed', FX.on ? 'true' : 'false'); } }
 function toggleLook() { FX.on = !FX.on; if (FX.on) FX.fresh(); syncLook(); try { localStorage.setItem('scareisdale.look', FX.on ? 'new' : 'old'); } catch (e) {} }
 lookBtns.forEach(b => b.addEventListener('click', () => { toggleLook(); b.blur(); }));
-window.addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) toggleLook(); });
+window.addEventListener('keydown', e => {
+  if (e.code !== 'KeyL' || e.altKey || e.shiftKey) return;
+  if (e.metaKey || e.ctrlKey) { e.preventDefault(); if (!e.repeat) toggleLook(); return; }   // Cmd-L / Ctrl-L: new / old look
+  if (!e.repeat) toggleLook();
+}, true);
 syncLook();
 function render() {
   ctx.setTransform(S, 0, 0, S, 0, 0); ctx.imageSmoothingEnabled = false;
@@ -5420,7 +5426,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 <!-- Hover hints (Dec 2026 audit): every button shows a hint pop-up on hover with a mouse or trackpad -->
 <script>
 (function () {
-  var H = {"startBtn": "Start the game", "hidTog": "Show or hide the hidden items", "lvlClose": "Close the level select", "muteBtn": "Turn the music on or off", "lookBtn": "Switch between the new look and the old look", "lookBtn2": "Switch between the new look and the old look", "lookBtn3": "Switch between the new look and the old look", "setBtn": "Open Settings", "setDone": "Close Settings and go back to the game", "setMusic": "Turn the music on or off", "setPad": "Show the controller button map", "setHid": "Show or hide the hidden items and where secret drums lead", "setLvl": "Pick any level, start at a boss, or listen to the purrs"};
+  var H = {"startBtn": "Start the game", "hidTog": "Show or hide the hidden items", "lvlClose": "Close the level select", "muteBtn": "Turn the music on or off", "lookBtn": "Switch between the new look and the old look", "lookBtn2": "Switch between the new look and the old look", "lookBtn3": "Switch between the new look and the old look (Cmd-L)", "setBtn": "Open Settings", "setDone": "Close Settings and go back to the game", "setMusic": "Turn the music on or off", "setPad": "Show the controller button map", "setHid": "Show or hide the hidden items and where secret drums lead", "setLvl": "Pick any level, start at a boss, or listen to the purrs"};
   var tip = document.createElement("div"); tip.id = "hoverHint"; tip.setAttribute("role", "tooltip");
   tip.style.cssText = "position:fixed;z-index:2147483000;left:0;top:0;max-width:270px;padding:7px 11px;border-radius:9px;background:rgba(18,20,26,.95);color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);pointer-events:none;opacity:0;transition:opacity .12s;text-align:center";
   document.body.appendChild(tip);
