@@ -21,7 +21,7 @@ export function createFilm(THREE, renderer) {
   function noise2(seed) { const r = rng(seed), P = new Float32Array(4096); for (let i = 0; i < 4096; i++) P[i] = r(); const at = (x, y) => P[((y & 63) << 6) | (x & 63)]; return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return mix(mix(at(xi, yi), at(xi + 1, yi), a), mix(at(xi, yi + 1), at(xi + 1, yi + 1), a), b); }; }
 
   /* ---------- quality ---------- */
-  const QUALS = { high: { cap: 1600, mirror: 0.5, taps: 56, shadow: 2048, rain: 1, msaa: 4 }, medium: { cap: 1280, mirror: 0.4, taps: 32, shadow: 1024, rain: 0.6, msaa: 4 }, low: { cap: 1024, mirror: 0.33, taps: 18, shadow: 0, rain: 0.4, msaa: 2 } };
+  const QUALS = { high: { cap: 1600, mirror: 0.5, taps: 56, shadow: 2048, rain: 1, msaa: 4, ao: 16 }, medium: { cap: 1280, mirror: 0.4, taps: 32, shadow: 1024, rain: 0.6, msaa: 4, ao: 10 }, low: { cap: 1024, mirror: 0.33, taps: 18, shadow: 0, rain: 0.4, msaa: 2, ao: 0 } };
   const ORDER = ["high", "medium", "low"];
   let qName = "high", Q = QUALS.high, W = 0, H = 0, ema = 0, slowFor = 0, perfT = 0;
   const onQuality = [];
@@ -29,6 +29,7 @@ export function createFilm(THREE, renderer) {
   /* ---------- the lens ---------- */
   const U = { tRefl: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uMirror: { value: 0 } };
   const RT = (w, h, o) => new THREE.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), Object.assign({ type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, o));
+  let rtAo1 = null, rtAo2 = null, rtLit = null;
   let rtMain = null, rtRefl = null, rtDof = null, rtS1 = null, rtS2 = null, rtWarm = null; const NB = 6, down = [], up = [];
   const fsScene = new THREE.Scene(), fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsTri = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); fsTri.frustumCulled = false; fsScene.add(fsTri);
   const VS = "varying vec2 uv_; void main(){ uv_ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }";
@@ -58,21 +59,47 @@ export function createFilm(THREE, renderer) {
       float g = (h(gl_FragCoord.xy + fract(uT * 7.13) * 91.) + h(gl_FragCoord.xy * 1.3 + fract(uT * 3.71) * 57.) - 1.); col += g * grain * (1. - l * .6);
       gl_FragColor = vec4(col, 1.); }`, { tC: { value: null }, tB: { value: null }, tS: { value: null }, uT: U.uT, expo: { value: 1.05 }, glow: { value: 0.085 }, streak: { value: 0.1 }, vig: { value: 0.62 }, grain: { value: 0.032 }, punch: { value: 0.28 }, tint: { value: new THREE.Vector3(1, 1, 1) } });
 
+  /* v8.67: contact shadows (ambient occlusion). Worked out from the depth picture at half size: where a surface has other surfaces close
+     in front of it (corners, under furniture, where a wall meets the floor) it is darkened. Bright things (lamps, the sign) are left alone. */
+  const mAo = pass(`uniform sampler2D tD; uniform vec2 px, tanH; uniform float near, far, rad, seed, strength;
+    float lin(float d){ float z = d * 2. - 1.; return 2. * near * far / (far + near - z * (far - near)); }
+    vec3 vp(vec2 q){ float z = lin(texture2D(tD, q).x); return vec3((q * 2. - 1.) * tanH * z, -z); }
+    void main(){ float d = texture2D(tD, uv_).x; if (d >= .99995) { gl_FragColor = vec4(1.); return; }
+      vec3 p = vp(uv_); vec3 x1 = vp(uv_ + vec2(px.x, 0.)) - p, x0 = p - vp(uv_ - vec2(px.x, 0.)), y1 = vp(uv_ + vec2(0., px.y)) - p, y0 = p - vp(uv_ - vec2(0., px.y));
+      vec3 dx = abs(x1.z) < abs(x0.z) ? x1 : x0, dy = abs(y1.z) < abs(y0.z) ? y1 : y0; vec3 n = normalize(cross(dx, dy));
+      float z = -p.z, rUv = min(rad / (z * tanH.y * 2.), .11), asp = tanH.x / tanH.y;
+      float rot = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)) + seed)) * 6.2832, occ = 0.;
+      for (int i = 0; i < AOT; i++) { float fi = (float(i) + .5) / float(AOT), a = float(i) * 2.39996 + rot; vec2 o = vec2(cos(a) / asp, sin(a)) * sqrt(fi) * rUv;
+        vec3 v = vp(uv_ + o) - p; float dd = dot(v, v); occ += max(0., dot(n, v) * inversesqrt(dd + 1e-6) - .13) * max(0., 1. - dd / (rad * rad)); }
+      float fade = 1. - smoothstep(30., 60., z);
+      gl_FragColor = vec4(1. - clamp(occ / float(AOT) * strength, 0., 1.) * fade); }`, { tD: { value: null }, px: { value: new THREE.Vector2() }, tanH: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 400 }, rad: { value: 0.7 }, seed: { value: 0 }, strength: { value: 2.3 } }, { AOT: 16 });
+  const mAoBlur = pass(`uniform sampler2D t, tD; uniform vec2 px; uniform float near, far;
+    float lin(float d){ float z = d * 2. - 1.; return 2. * near * far / (far + near - z * (far - near)); }
+    void main(){ float z0 = lin(texture2D(tD, uv_).x), c = 0., ws = 0.;
+      for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) { vec2 q = uv_ + vec2(float(x), float(y)) * px; float z = lin(texture2D(tD, q).x), w = max(0., 1. - abs(z - z0) / (.05 * z0 + .02)) + 1e-4; c += texture2D(t, q).r * w; ws += w; }
+      gl_FragColor = vec4(c / ws); }`, { t: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: 0.1 }, far: { value: 400 } });
+  const mAoApply = pass(`uniform sampler2D tC, tA; uniform float amount;
+    void main(){ vec3 c = texture2D(tC, uv_).rgb; float a = texture2D(tA, uv_).r, l = max(c.r, max(c.g, c.b)); a = mix(a, 1., smoothstep(.9, 2.6, l));
+      gl_FragColor = vec4(c * mix(vec3(1.), vec3(a, a, mix(a, 1., .06)), amount), 1.); }`, { tC: { value: null }, tA: { value: null }, amount: { value: 1 } });
+
   function alloc(cw, ch) {
     const k = Math.min(1, Q.cap / Math.max(cw, 1)), w = Math.max(64, Math.round(cw * k)), h = Math.max(36, Math.round(ch * k));
     if (rtMain && w === W && h === H) return;
-    for (const r of [rtMain, rtRefl, rtDof, rtS1, rtS2, ...down, ...up]) if (r) { if (r.depthTexture) r.depthTexture.dispose(); r.dispose(); }
+    for (const r of [rtMain, rtRefl, rtDof, rtS1, rtS2, rtAo1, rtAo2, rtLit, ...down, ...up]) if (r) { if (r.depthTexture) r.depthTexture.dispose(); r.dispose(); }
     W = w; H = h; down.length = up.length = 0;
     rtMain = RT(W, H, { depthBuffer: true, samples: Q.msaa, depthTexture: new THREE.DepthTexture(W, H) }); rtRefl = RT(W * Q.mirror, H * Q.mirror, { depthBuffer: true }); rtDof = RT(W, H);
     for (let i = 0; i < NB; i++) { down.push(RT(W >> (i + 1), H >> (i + 1))); up.push(RT(W >> (i + 1), H >> (i + 1))); }
     rtS1 = RT(W >> 2, H >> 2); rtS2 = RT(W >> 2, H >> 2); if (!rtWarm) rtWarm = RT(8, 8);
     U.tRefl.value = rtRefl.texture; U.uRes.value.set(W, H);
+    rtAo1 = rtAo2 = rtLit = null;
+    if (Q.ao) { rtAo1 = RT(W >> 1, H >> 1); rtAo2 = RT(W >> 1, H >> 1); rtLit = RT(W, H); mAo.uniforms.tD.value = mAoBlur.uniforms.tD.value = rtMain.depthTexture; mAo.uniforms.px.value.set(2 / W, 2 / H); mAoBlur.uniforms.px.value.set(2 / W, 2 / H); mAoBlur.uniforms.t.value = rtAo1.texture; mAoApply.uniforms.tC.value = rtMain.texture; mAoApply.uniforms.tA.value = rtAo2.texture; }
     mDof.uniforms.tC.value = rtMain.texture; mDof.uniforms.tD.value = rtMain.depthTexture; mDof.uniforms.px.value.set(1 / W, 1 / H); mDof.uniforms.K.value = mDof.uniforms.maxR.value = 17 * H / 720;
     mFinal.uniforms.tC.value = rtDof.texture; mFinal.uniforms.tS.value = rtS2.texture;
   }
   function setQuality(name) {
     if (!QUALS[name]) name = "high"; if (name === qName && rtMain) return;
     qName = name; Q = QUALS[name]; if (mDof.defines.TAPS !== Q.taps) { mDof.defines.TAPS = Q.taps; mDof.needsUpdate = true; }
+    if (Q.ao && mAo.defines.AOT !== Q.ao) { mAo.defines.AOT = Q.ao; mAo.needsUpdate = true; }
     W = H = 0; ema = 0; slowFor = 0; perfT = 0; for (const f of onQuality) f(Q, name);
   }
   // called once a frame with the real frame time: if the film cannot keep up, it steps the quality down (never up) and says so
@@ -100,6 +127,12 @@ export function createFilm(THREE, renderer) {
     renderer.shadowMap.enabled = Q.shadow > 0;
     renderer.setRenderTarget(rtMain); renderer.clear(); renderer.render(scene, camera);
     renderer.shadowMap.enabled = wasShadow; U.uMirror.value = 0;
+    const aoAmt = o.ao == null ? 1 : o.ao, aoOn = !!(Q.ao && rtLit && aoAmt > 0);
+    if (aoOn) {
+      const a = mAo.uniforms, th = Math.tan((camera.fov || 50) * PI / 360); a.tanH.value.set(th * (camera.aspect || W / H), th); a.near.value = mAoBlur.uniforms.near.value = camera.near; a.far.value = mAoBlur.uniforms.far.value = camera.far; a.seed.value = ((o.t || 0) * 24 % 64) / 64;
+      run(mAo, rtAo1); run(mAoBlur, rtAo2); mAoApply.uniforms.amount.value = Math.min(1, aoAmt); run(mAoApply, rtLit);
+    }
+    mDof.uniforms.tC.value = aoOn ? rtLit.texture : rtMain.texture;
     const d = mDof.uniforms; d.near.value = camera.near; d.far.value = camera.far; d.focus.value = Math.max(0.15, o.focus || 5); d.K.value = 17 * H / 720 * (o.blur == null ? 1 : o.blur); d.seed.value = ((o.t || 0) * 24 % 64) / 64;
     run(mDof, rtDof);
     mPre.uniforms.t.value = rtDof.texture; mPre.uniforms.px.value.set(1 / W, 1 / H); run(mPre, down[0]);
@@ -280,9 +313,16 @@ export function createFilm(THREE, renderer) {
     const steel = std({ color: 0x6a7178, roughness: 0.32, metalness: 0.85, envMapIntensity: 1.1 }), bar = std({ color: 0xb8bcc0, roughness: 0.2, metalness: 1 });
     box(world, frameM, 0.08, 2.36, 0.3, -0.96, 1.18, -0.2); box(world, frameM, 0.08, 2.36, 0.3, 0.96, 1.18, -0.2); box(world, frameM, 2.0, 0.1, 0.3, 0, 2.31, -0.2);
     const doorGlass = new THREE.MeshPhysicalMaterial({ color: 0x0a1210, roughness: 0.06, transparent: true, opacity: 0.2, envMapIntensity: 1.4, depthWrite: false });
+    // v8.67: rain on the door glass: beads and a few runs, as a height field turned into a normal map, drawn only where there is water
+    const BN = 512, bH = new Float32Array(BN * BN), bdrop = (cx, cy, r, h) => { for (let y = Math.max(0, cy - r | 0); y <= Math.min(BN - 1, cy + r); y++) for (let x = Math.max(0, cx - r | 0); x <= Math.min(BN - 1, cx + r); x++) { const d = Math.hypot(x - cx, y - cy) / r; if (d < 1) { const v = Math.sqrt(1 - d * d) * h, i = y * BN + x; if (v > bH[i]) bH[i] = v; } } };
+    for (let i = 0; i < 620; i++) bdrop(R() * BN, R() * BN, 0.8 + R() * R() * 2.6, 0.5 + R() * 0.5);
+    for (let i = 0; i < 8; i++) { let x = R() * BN, y = R() * BN * 0.7; const len = 40 + R() * 140, r = 0.9 + R() * 0.8; for (let k = 0; k < len; k += 1.2) { x += (R() - 0.5) * 0.9; bdrop(x, y + k, r * (0.75 + 0.25 * k / len), 0.45); } bdrop(x, y + len, r * 2.1, 1); }
+    const beadN = normalTex(BN, (x, y) => bH[y * BN + x] * 2.2, 1.0), beadA = canvasTex(BN, BN, (g) => { const im = g.createImageData(BN, BN); for (let i = 0; i < BN * BN; i++) { const v = Math.min(255, bH[i] * 520); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); }, false); beadA.repeat.set(1, 1); beadN.repeat.set(1, 1);
+    const beadM = new THREE.MeshPhysicalMaterial({ color: 0x9fb0b8, roughness: 0.04, metalness: 0, envMap: env, envMapIntensity: 3, normalMap: beadN, normalScale: new THREE.Vector2(1.6, 1.6), alphaMap: beadA, alphaTest: 0.4, transparent: true, opacity: 0.62, depthWrite: true, side: THREE.DoubleSide }), beads = [];
     const leaf = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * 0.915, 0, -0.2); world.add(g); const x = -s * 0.455;     // the leaf's own centre, measured from its hinge
       box(g, steel, 0.9, 0.52, 0.05, x, 0.29, 0); box(g, steel, 0.9, 0.2, 0.05, x, 2.16, 0); box(g, steel, 0.14, 1.52, 0.05, x - 0.38, 1.3, 0); box(g, steel, 0.14, 1.52, 0.05, x + 0.38, 1.3, 0);
       const gl = new THREE.Mesh(BOX, doorGlass); gl.scale.set(0.64, 1.52, 0.02); gl.position.set(x, 1.3, 0); g.add(gl);
+      const bd = new THREE.Mesh(QUAD, beadM); bd.scale.set(0.64, 1.52, 1); bd.position.set(x, 1.3, 0.0115); bd.renderOrder = 3; g.add(bd); beads.push(bd);
       const bx = -s * 0.8; for (const z of [0.07, -0.07]) { cyl(g, bar, 0.016, 0.016, 0.5, bx, 1.1, z, 10); box(g, steel, 0.03, 0.03, 0.06, bx, 1.3, z * 0.6); box(g, steel, 0.03, 0.03, 0.06, bx, 0.9, z * 0.6); }
       g.userData.bar = new V3(bx, 1.1, 0.07); return g; });
     box(world, std({ color: 0x08090a, roughness: 0.6 }), 1.84, 0.025, 0.34, 0, 0.0125, -0.2);
@@ -507,6 +547,7 @@ export function createFilm(THREE, renderer) {
       flyer.material = isDay ? flyerDayM : flyerM; for (const pv of tabPivs) pv.visible = !isDay; flyer.rotation.z = isDay ? -0.09 : 0.035;
       van.position.y = isDay ? -0.1 : 0; van.rotation.z = isDay ? 0.022 : 0; vanBodyM.color.copy(N.van); if (isDay) vanBodyM.color.multiplyScalar(0.82); vanBodyM.roughness = isDay ? 0.7 : 0.32; vanBodyM.clearcoat = isDay ? 0.1 : 1;
       for (const m of [vanLogoM, ...vanLogoM.userData.more]) { m.opacity = isDay ? 0.6 : 1; m.color.setScalar(isDay ? 0.9 : 1); }
+      for (const b of beads) b.visible = !isDay;
       doorGlass.opacity = isDay ? 0.2 : 0.2; doorGlass.roughness = isDay ? 0.45 : 0.06; if (isDay) doorGlass.color.set(0x3d3a30); else doorGlass.color.copy(N.glass);
       if (isDay) { tubeM.color.setRGB(.25, .26, .25); tubeL.intensity = 0; signL.intensity = 0; hazL.intensity = 0; for (const m of haz) m.color.setRGB(.12, .06, .02); ledM.color.setRGB(0, 0, 0); }
     }
