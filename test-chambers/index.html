@@ -714,7 +714,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.67";
+const VERSION = "v8.68";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -11269,6 +11269,11 @@ const Cut = (() => {
     S.sheet.needsUpdate = true;
   }
   const lookAtCam = (px, py, pz, lx, ly, lz) => { cam.pos.set(px, py, pz); const dx = lx - px, dy = ly - py, dz = lz - pz, l = Math.hypot(dx, dy, dz) || 1; cam.yaw = Math.atan2(-dx, -dz); cam.pitch = Math.asin(dy / l); cam.roll = 0; return l; };
+  // v8.68: the signing is filmed close on the pen's point, low over the paper, so no hand is in shot; `up` (0 to 1) lifts the camera to the view of the whole sheet
+  function nfDeskCam(lx, zc, up, wx, wy, wz, ax, ay, az, wfov, hx, hy) {
+    const l = lookAtCam(mix(lx - 0.078 + hx * 0.06, wx, up), mix(1.138 + hy * 0.06, wy, up), mix(zc + 0.024, wz, up), mix(lx - 0.002, ax, up), mix(1.068, ay, up), mix(zc + 0.012, az, up));
+    return [mix(32, wfov, up), mix(0.3, 0.6, up), l * mix(1.0, 0.93, up)];
+  }
   function nfPen(tx, tz, lift, cp) {      // the pen with its tip at a point on the sheet, the left fist round it, the right hand flat on the desk
     const ty = 1.068 + lift; cDir.set(-0.4, 0.86, -0.3).normalize();                 // the pen leans back toward the writer, and a little to their left
     S.pen.position.set(tx + cDir.x * 0.07, ty + cDir.y * 0.07, tz + cDir.z * 0.07); S.pen.quaternion.setFromUnitVectors(cUP, cDir);
@@ -11294,10 +11299,9 @@ const Cut = (() => {
       const a = tipW(596, 902), b = tipW(696, 902); let tx, tz, lift = 0;
       if (t < ET.t0) { tx = a[0]; tz = a[1]; lift = 0.03 * (1 - ss((t - (ET.t0 - 0.5)) / 0.45)); }
       else if (f2 < 1) { const q = tipW(596 + f2 * 100, 902 + Math.sin(f2 * 30) * 5); tx = q[0]; tz = q[1]; }
-      else { tx = b[0]; tz = b[1]; lift = 0.03 * ss((t - ET.t1) / 0.5); }
+      else { tx = b[0]; tz = b[1]; lift = 0.14 * ss((t - ET.t1) / 0.4); }
       nfPen(tx, tz, lift, cp);
-      const u = ss(t / tLobby), wide = lintOn || sevenOn ? 1 : 0; lookAtCam(mix(2.1, 2.13, u) + hx * 0.4 - 0.04 * wide, mix(1.58, 1.54, u) + hy * 0.4 + 0.05 * wide, mix(-5.36, -5.35, u) + 0.07 * wide, 2.37, 1.066, -5.36 + 0.13 * wide); fov = wide ? 50 : 40; blur = 0.6; expo = 0.34;
-      focus = Math.hypot(cam.pos.x - tx, cam.pos.y - 1.07, cam.pos.z - tz) * 0.9;
+      const wide = lintOn || sevenOn ? 1 : 0, dc = nfDeskCam(tipW(0, 902)[0], mix(a[1], b[1], f2), ss((t - ET.t1 - 0.3) / 0.8), 2.13 + hx * 0.4 - 0.04 * wide, 1.54 + hy * 0.4 + 0.05 * wide, -5.35 + 0.07 * wide, 2.37, 1.066, -5.36 + 0.13 * wide, wide ? 50 : 40, hx, hy); fov = dc[0]; blur = dc[1]; focus = dc[2]; expo = 0.34;
     } else if (t < tDoor) {                        // 2: the lobby by day: round from the desk to the door, the sun lying in through the dirty glass
       const q = t - tLobby; pathAt(q, P2, KEYS_O); walk = ss((q - 1.4) / 0.6) * (1 - ss((q - 6.4) / 0.6)); ph = q * 5.2;
       cam.pos.set(P2[0] + Math.cos(ph) * 0.005 * walk + hx, P2[1] + Math.sin(ph * 2) * 0.008 * walk + hy, P2[2]); cam.yaw = P2[3]; cam.pitch = P2[4]; cam.roll = Math.cos(ph) * 0.0012 * walk;
@@ -11315,13 +11319,13 @@ const Cut = (() => {
       expo = mix(5, 1.25, ss(q / 2.6)); white = 1 - ss(q / 1.3);
       if (t > tSign) { const z = t - tSign; sign = z < .12 ? 0 : z < .22 ? 1 : z < .4 ? 0 : z < .5 ? 1 : z < .66 ? 0 : 1; if (sign !== (sigOn ? 1 : 0)) { sigOn = !!sign; fx.flick(); } } else sigOn = false;
     }
-    C.root.visible = show; if (show) poseCourier(C, cp);
+    C.root.visible = false; if (show) poseCourier(C, cp);
     if (sevenOn) {                                 // v8.60 (crate-seven-plan.md 4.4): Crate Seven left with you. On the desk by the sheet while you sign out; outside, on the tarmac by the van's back doors
       if (!NF.c7) { NF.c7 = [0, 1].map(k => { const c = makeCube(); v5Dress({ seven: true }, c); c.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); (k ? X.world : s.sc).add(c.group); return c; });
         NF.c7[0].group.position.set(SEVEN_AT[0], SEVEN_AT[1], SEVEN_AT[2]); NF.c7[0].group.rotation.y = -0.22; NF.c7[1].group.position.set(SEVEN_VAN[0], SEVEN_VAN[1], SEVEN_VAN[2]); NF.c7[1].group.rotation.y = -1.05; }
       NF.c7[0].group.visible = inside; NF.c7[1].group.visible = !inside;
     }
-    X.leaf[1].rotation.y = -1.42 * dk; if (t >= tLobby) { s.pen.position.set(2.56, 1.062, -5.2); s.pen.rotation.set(PI / 2, 0, -0.5); }
+    X.leaf[1].rotation.y = -1.42 * dk; if (t >= tLobby) { s.pen.position.set(2.56, 1.062, -5.2); s.pen.rotation.set(PI / 2, 0, -0.5); } s.pen.visible = !(t < tLobby && t > ET.t1 + 0.45);
     if (walk > 0.5) { const n = Math.floor(ph / PI); if (n !== nfStepN) { nfStepN = n; fx.foot("grit"); } }      // v8.60: years of dust and dead leaves on the lino
     if (toneS) vol(toneS, 0, 0.3);
     if (lintOn) {                                  // Lint: on the desk while you sign (he signs too), then along for the walk to the door, at the corner of your eye
@@ -11394,7 +11398,7 @@ const Cut = (() => {
       const gr = ss((q - 0.4) / 0.45) * (1 - ss((q - 1.95) / 0.35));
       X.leaf[1].rotation.y = -1.42 * dk; X.leaf[1].updateMatrixWorld(true); cW2.copy(X.leaf[1].userData.bar); X.leaf[1].localToWorld(cW2);
       if (gr > 0.01) cp.lg = { at: cDir.set(cp.x - 0.2, 1.0, cp.z - 0.3).lerp(cW2, gr).clone(), axis: [0, 1, 0] };
-      const dn = ss((q - 0.15) / 0.55) * (1 - ss((q - 1.5) / 0.9)); cam.pos.set(cp.x + hx, 1.62 + Math.sin(cp.ph * 2) * 0.008 * cp.w + hy, cp.z - 0.1); cam.yaw = 0.05 * dn; cam.pitch = -0.02 - 0.5 * dn; cam.roll = 0;
+      const dn = ss((q - 0.15) / 0.55) * (1 - ss((q - 1.5) / 0.9)); cam.pos.set(cp.x + hx, 1.62 + Math.sin(cp.ph * 2) * 0.008 * cp.w + hy, cp.z - 0.1); cam.yaw = 0.05 * dn; cam.pitch = -0.02 - 0.07 * dn; cam.roll = 0;
       fov = 52; focus = mix(2.2, 0.75, dn); blur = 0.9; expo = 1.0; inside = ss((q - 1.9) / 0.9);
       see = cW.set(cp.x, 1.5, cp.z); turn = 1; led = 1;
       if (nfCue < 3 && q >= 0.95) { nfCue = 3; fx.creak(); }
@@ -11417,10 +11421,10 @@ const Cut = (() => {
       else if (f1 < 1) { const p = tipW(SIGPTS[m][0], SIGPTS[m][1]); tx = p[0]; tz = p[1]; }
       else if (q < 3.5) { const u = ss((q - 3.2) / 0.3); tx = mix(pe[0], t0[0], u); tz = mix(pe[1], t0[1], u); lift = Math.sin(u * PI) * 0.02 + 0.004; }
       else if (f2 < 1) { const p = tipW(452 + f2 * 100, 902 + Math.sin(f2 * 30) * 5); tx = p[0]; tz = p[1]; }
-      else { const p = tipW(552, 902); tx = p[0]; tz = p[1]; lift = 0.03 * ss((q - 4.5) / 0.5); }
+      else { const p = tipW(552, 902); tx = p[0]; tz = p[1]; lift = 0.14 * ss((q - 4.5) / 0.45); }
       nfPen(tx, tz, lift, cp);
-      const u = ss(q / 6.0); lookAtCam(mix(2.1, 2.13, u) + hx * 0.4, mix(1.6, 1.54, u) + hy * 0.4, mix(-5.4, -5.41, u), 2.37, 1.066, -5.43); fov = 40; blur = 0.6;
-      focus = Math.hypot(cam.pos.x - tx, cam.pos.y - 1.07, cam.pos.z - tz) * 0.9;
+      const zc = q < 3.2 ? mix(p0[1], pe[1], f1) : q < 3.5 ? mix(pe[1], t0[1], ss((q - 3.2) / 0.3)) : mix(t0[1], tipW(552, 902)[1], f2);
+      const dc = nfDeskCam(tipW(0, 902)[0], zc, ss((q - 4.85) / 0.9), 2.13 + hx * 0.4, 1.54 + hy * 0.4, -5.41, 2.37, 1.066, -5.43, 40, hx, hy); fov = dc[0]; blur = dc[1]; focus = dc[2];
     } else {                                       // 5 and 6: the lift down, and the corridor, through your own eyes
       inside = 1; fov = 58; wet = false;
       const ride = t > NT.swap + 0.5 && t < NT.ding - 0.4;
@@ -11456,9 +11460,10 @@ const Cut = (() => {
       if (cue < 3 && t >= NT.swap + 0.6) { cue = 3; speak(2); }
     }
     // the courier, and the sound of their feet
-    C.root.visible = show; if (show) { poseCourier(C, cp); if (steps) { const n = Math.floor(cp.ph / PI); if (n !== nfStepN) { nfStepN = n; fx.foot(wet ? "wet" : "lino"); } } }
+    C.root.visible = false; if (show) { poseCourier(C, cp); if (steps) { const n = Math.floor(cp.ph / PI); if (n !== nfStepN) { nfStepN = n; fx.foot(wet ? "wet" : "lino"); } } }
     X.leaf[1].rotation.y = t >= NT.door && t < NT.sheet ? -1.42 * dk : 0;
     if (t < NT.sheet) { s.pen.position.set(2.5, 1.062, -5.13); s.pen.rotation.set(PI / 2, 0, 0.5); }
+    s.pen.visible = !(t >= NT.sheet + 4.95 && t < NT.lift);
     // lights, air and sound
     if (up) {
       X.update(t, { see, turn, led });
