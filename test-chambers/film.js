@@ -370,7 +370,7 @@ export function createFilm(THREE, renderer) {
       g.fillStyle = "#17191b"; g.textAlign = "center"; g.textBaseline = "alphabetic";
       g.font = "900 96px Helvetica, Arial, sans-serif"; g.fillText("PAID", 256, 122); g.font = "900 70px Helvetica, Arial, sans-serif"; g.fillText("VOLUNTEERS", 256, 198); g.font = "900 96px Helvetica, Arial, sans-serif"; g.fillText("WANTED", 256, 292);
       g.fillRect(48, 316, 416, 6);
-      g.font = "600 30px Helvetica, Arial, sans-serif"; ["Help with a simple study.", "No experience needed.", "Light refreshments provided (cake)."].forEach((s, i) => g.fillText(s, 256, 372 + i * 44));
+      g.font = "600 30px Helvetica, Arial, sans-serif"; ["Help with a simple study.", "No experience needed.", "Light refreshments (cake) provided."].forEach((s, i) => g.fillText(s, 256, 372 + i * 44));
       g.font = "800 32px Helvetica, Arial, sans-serif"; g.fillText("ASK AT THE FRONT DOOR", 256, 530); g.font = "600 26px Helvetica, Arial, sans-serif"; g.fillText("Open all hours", 256, 568);
       g.strokeStyle = "#17191b"; g.lineWidth = 2; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(0, 604); g.lineTo(512, 604); g.stroke(); g.setLineDash([]);
       g.font = "700 17px Helvetica, Arial, sans-serif"; for (let i = 0; i < 8; i++) { g.save(); g.translate(i * 64 + 38, 664); g.rotate(-PI / 2); g.fillText("FRONT DOOR", 0, 0); g.restore(); }

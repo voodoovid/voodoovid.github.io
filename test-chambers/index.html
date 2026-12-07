@@ -714,7 +714,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.68";
+const VERSION = "v8.69";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -10600,7 +10600,7 @@ const Cut = (() => {
       g.fillStyle = "#17191b"; g.textAlign = "center"; g.textBaseline = "alphabetic";
       g.font = "900 96px Helvetica, Arial, sans-serif"; g.fillText("PAID", 256, 122); g.font = "900 70px Helvetica, Arial, sans-serif"; g.fillText("VOLUNTEERS", 256, 198); g.font = "900 96px Helvetica, Arial, sans-serif"; g.fillText("WANTED", 256, 292);
       g.fillRect(48, 316, 416, 6);
-      g.font = "600 30px Helvetica, Arial, sans-serif"; ["Help with a simple study.", "No experience needed.", "Light refreshments provided (cake)."].forEach((s, i) => g.fillText(s, 256, 372 + i * 44));
+      g.font = "600 30px Helvetica, Arial, sans-serif"; ["Help with a simple study.", "No experience needed.", "Light refreshments (cake) provided."].forEach((s, i) => g.fillText(s, 256, 372 + i * 44));
       g.font = "800 32px Helvetica, Arial, sans-serif"; g.fillText("ASK AT THE FRONT DOOR", 256, 530); g.font = "600 26px Helvetica, Arial, sans-serif"; g.fillText("Open all hours", 256, 568);
       g.strokeStyle = "#17191b"; g.lineWidth = 2; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(0, 604); g.lineTo(512, 604); g.stroke();
       for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(i * 64, 604); g.lineTo(i * 64, 724); g.stroke(); } g.setLineDash([]);
@@ -11243,7 +11243,10 @@ const Cut = (() => {
     stopWalk(); t = 0; endT = skipT = -1; cue = 0; doorSaid = 0; floorNo = -1; banks = 0; hush(); S.gTop.visible = true; S.gHall.visible = false; if (mode === "end") { setDay(); sigLast = -1; } else setNight(); camera.fov = 58; camera.updateProjectionMatrix();
   }
   function nfWarm() {            // draw each part of the film once into a tiny picture, so its shaders are compiled before Play is pressed
-    const F = NF.Film, was = [S.gTop.visible, S.gHall.visible, S.sc.environment]; nfQuality();
+    const F = NF.Film, was = [S.gTop.visible, S.gHall.visible, S.sc.environment], unc = []; nfQuality();
+    // v8.69: nothing is skipped for being out of the warm-up cameras' view, and every picture is sent to the graphics card now: the first play stuttered when the camera first turned to things it had not drawn yet
+    S.sc.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; unc.push(o); }
+      for (const m of o.material ? [].concat(o.material) : []) for (const k of ["map", "normalMap", "alphaMap", "bumpMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"]) { const tx = m[k]; if (tx && tx.isTexture && tx.image && !tx.isRenderTargetTexture) { try { renderer.initTexture(tx); } catch (e) {} } } });
     try {
       nfShow(true); NF.shadows(true); NF.C.root.visible = true; poseCourier(NF.C, { x: 0, z: 3, yaw: 0 }); camera.position.set(0, 1.6, 9); camera.lookAt(0, 1.5, 0); camera.updateMatrixWorld(true);
       S.gTop.visible = true; S.gHall.visible = false; F.render(S.sc, camera, { t: 0, flip: NF.flip, hide: NF.hide, mirror: true, focus: 6, warm: true });
@@ -11252,7 +11255,7 @@ const Cut = (() => {
       F.render(S.sc, camera, { t: 0, flip: NF.flip, hide: NF.hide, mirror: true, focus: 6, warm: true }); F.render(S.sc, camera, { t: 0, flip: NF.flip, hide: NF.hide, mirror: false, focus: 6, warm: true });
       S.gHall.visible = false; S.gTop.visible = true; NF.X.world.visible = NF.X.still.visible = true; nfDay(true); NF.shadows(true, true); camera.position.set(0, 1.6, 9); camera.lookAt(0, 1.5, 0); camera.updateMatrixWorld(true);      // v8.50: and the daylight of the closing film
       F.render(S.sc, camera, { t: 0, flip: NF.flip, hide: NF.hide, mirror: false, focus: 6, warm: true }); NF.shadows(false, true); camera.position.set(0, 1.6, -9); camera.lookAt(0, 1.4, -3); camera.updateMatrixWorld(true); F.render(S.sc, camera, { t: 0, flip: NF.flip, hide: NF.hide, mirror: true, focus: 6, warm: true }); nfDay(false);
-    } finally { nfShow(false); S.gTop.visible = was[0]; S.gHall.visible = was[1]; S.sc.environment = was[2]; el.classList.remove("film2"); }
+    } finally { for (const o of unc) o.frustumCulled = true; nfShow(false); S.gTop.visible = was[0]; S.gHall.visible = was[1]; S.sc.environment = was[2]; el.classList.remove("film2"); }
   }
   function drawSigIn(f1, f2) {   // signing IN: your name on the next free line, and the time in its TIME IN box
     const c = S.sheet.image, g = c.getContext("2d"); g.drawImage(S.sheetBase, 0, 0); g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = "#1b2a6b";
