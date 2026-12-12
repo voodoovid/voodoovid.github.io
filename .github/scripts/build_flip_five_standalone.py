@@ -50,6 +50,8 @@ def inline_fonts(html):
 
 def main():
     html = SRC.read_text(encoding="utf-8")
+    # the site's update check has no meaning in a downloaded file
+    html = re.sub(r'<!-- Update check:[^\n]*\n<script src="\.\./lib/update\.js"></script>\n', "", html)
 
     imp = 'import * as THREE from "../lib/three.module.min.js";'
     assert html.count(imp) == 1, "three.js import line not found"

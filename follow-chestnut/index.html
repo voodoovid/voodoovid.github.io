@@ -818,7 +818,7 @@ const LEVELS = [
 // Level groups shown in the level picker: [first level index, name]
 const WORLDS = [[0, "Garden Paths"], [8, "Planks and Plates"], [16, "Twilight Hops"], [22, "Long Way Round"], [28, "Crumbling Isles"], [34, "Night Garden"]];
 
-const VERSION = "v1.27";
+const VERSION = "v1.28";
 const KEY = "followchestnut.";
 const $ = id => document.getElementById(id);
 const store = {
@@ -2034,5 +2034,8 @@ window.__fc = { G, LEVELS, tapTile, go, selectTool, loadLevel, simulate };   // 
   ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
+<script>window.__updBusy = function () { return false; };   // the game in progress is saved on the device, so a reload loses nothing</script>
+<!-- Update check: asks for version.json every 15 s and when the page is shown again (lib/update.js) -->
+<script src="../lib/update.js"></script>
 </body>
 </html>

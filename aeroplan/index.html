@@ -182,7 +182,7 @@ dialog .df { padding: 10px 14px; border-top: 1px solid var(--line); display: fle
 
 <script>
 "use strict";
-const VERSION = "v1.4";
+const VERSION = "v1.5";
 document.getElementById("ver").textContent = VERSION;
 
 /* ---------- Rules (Aeroplan, travel from Jan 1 2026; all editable in Settings) ----------
@@ -667,5 +667,7 @@ render();
   ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
+<!-- Update check: asks for version.json every 15 s and when the page is shown again (lib/update.js) -->
+<script src="../lib/update.js"></script>
 </body>
 </html>

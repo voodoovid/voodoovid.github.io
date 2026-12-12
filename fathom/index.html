@@ -221,7 +221,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 <script>
 (() => {
 "use strict";
-const VERSION = "v1.15";
+const VERSION = "v1.16";
 const ROUNDS = 7, ROUND_SECS = 25, WRONG_PENALTY = 3, M_PER_POINT = 4;
 const $ = id => document.getElementById(id);
 const KEY = "fathom.";
@@ -1231,5 +1231,8 @@ window.__fathom = { G, Sea, TABLES, lookup, tierOf, dailyCats, fetchDay, startDa
   ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
+<script>window.__updBusy = function () { return false; };   // the game in progress is saved on the device, so a reload loses nothing</script>
+<!-- Update check: asks for version.json every 15 s and when the page is shown again (lib/update.js) -->
+<script src="../lib/update.js"></script>
 </body>
 </html>
