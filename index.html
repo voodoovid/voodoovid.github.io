@@ -262,7 +262,7 @@ hr { border: 0; border-top: 2px dashed var(--chalk-dim); margin: 22px 0 26px; }
 </div>
 <script src="lib/gamepad.js"></script>
 <script>
-const SITE_VERSION = "v1.32";
+const SITE_VERSION = "v1.33";
 // Lock the screen: no rubber-band bounce or drag when swiping, unless the page really needs to scroll (phones)
 document.documentElement.style.overscrollBehavior = "none"; document.body.style.overscrollBehavior = "none";
 document.addEventListener("touchmove", e => {
@@ -317,7 +317,8 @@ const status = document.getElementById("offlineStatus");
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(async () => {
     const keys = await caches.keys();
-    const cache = keys.length ? await caches.open(keys[0]) : null;
+    const mine = keys.find(k => k.startsWith("voodoovid-games-"));   // other apps on this address keep caches too
+    const cache = mine ? await caches.open(mine) : null;
     const ok = cache && (await Promise.all(["hangman/", "scareisdale/", "ponchos-adventure/", "flip-five/", "follow-chestnut/", "fathom/", "ponchos-pills/", "mind-the-gap/", "test-chambers/"].map(p => cache.match(p)))).every(Boolean);
     status.textContent = ok ? "Ready to play offline: all games are saved on this device." : "Open this page once more while online to finish saving the games.";
     status.classList.toggle("ready", !!ok);
