@@ -959,7 +959,7 @@ dialog::backdrop { background: var(--scrim); }
 <script>
 (() => {
 "use strict";
-const VERSION = "v2.50";
+const VERSION = "v2.51";
 
 // ---------- Words ----------
 // ANSWERS: the words New word picks from: Wordle's original 2,309 answers plus every later answer the NYT has used (a GitHub job adds new ones: .github/scripts/add_wordle_answers.py). EXTRA: every other word Wordle accepts as a guess.
@@ -2291,5 +2291,6 @@ import * as THREE from "data:text/javascript;base64,LyoqCiAqIEBsaWNlbnNlCiAqIENv
   ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
+<script>window.__updBusy = function () { return false; };   // the game in progress is saved on the device, so a reload loses nothing</script>
 </body>
 </html>
