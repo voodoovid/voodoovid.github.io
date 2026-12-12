@@ -1,5 +1,5 @@
 /* Convivia site. Everything a later editor needs to change is in the three lists below. */
-const VERSION = '1.1';
+const VERSION = '1.2';
 
 /* The five singers (names from the church's 2025 concert listing; not yet matched to the photos).
    Each portrait is cropped from the church's group photo. part: 'Soprano' etc. adds a line under the name. */
@@ -165,3 +165,6 @@ setInterval(check, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 window.__convivia = { play, stop, openVid, closeVid, VERSION };
 }
+
+// The site's service worker: the page opens offline after one visit (videos still need a connection)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});

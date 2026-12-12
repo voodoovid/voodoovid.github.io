@@ -284,7 +284,7 @@ body.lightskin #app:before{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 "use strict";
-const VERSION = "v1.5";
+const VERSION = "v1.6";
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("calc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -1084,4 +1084,6 @@ window.__calc = { evaluate, tryEval, press, fields, convert, UNITS, fmt, rates, 
   ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
+<!-- Update check: asks for version.json every 15 s and when the page is shown again (lib/update.js) -->
+<script src="../lib/update.js"></script>
 </body></html>

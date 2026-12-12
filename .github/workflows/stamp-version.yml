@@ -1,0 +1,44 @@
+name: Stamp version
+# Keeps version.json in step with the site's files, so open copies of a game notice a new release
+# and update themselves (lib/update.js). Runs after every push and after the jobs that commit by themselves.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Daily Wordle", "Flip Five standalone", "Test Chambers voice", "Fathom daily dives", "Vendor libraries"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: stamp-version
+  cancel-in-progress: false
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Stamp
+        run: python3 .github/scripts/stamp_version.py
+      - name: Commit if changed
+        id: commit
+        run: |
+          git add version.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Stamp version.json"
+          git pull --rebase origin main
+          python3 .github/scripts/stamp_version.py
+          git add version.json
+          git diff --cached --quiet || git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Stamp version.json"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # A push made by this workflow does not always start a Pages build by itself, so ask for one.
+      - name: Ask Pages to rebuild
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

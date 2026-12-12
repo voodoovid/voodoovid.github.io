@@ -290,7 +290,7 @@ html:has(#setPop:not([hidden])) .setpill, html:has(#lvlSel:not([hidden])) .setpi
 <script>
 (() => {
 'use strict';
-const VERSION = 'v6.4';
+const VERSION = 'v6.5';
 document.getElementById('verBar').textContent = VERSION;
 document.getElementById('verOverlay').textContent = VERSION;
 document.getElementById('verSet').textContent = VERSION;
@@ -5458,5 +5458,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
   ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
+<!-- Update check: asks for version.json every 15 s and when the page is shown again (lib/update.js) -->
+<script src="../lib/update.js"></script>
 </body>
 </html>

@@ -98,6 +98,11 @@ ${[0,72,144,216,288].map(a=>`<ellipse cx="720" cy="292" rx="26" ry="44" fill="#f
 const form=el('form'),ok=el('ok');
 form?.addEventListener('submit',e=>{e.preventDefault();const n=form.elements['name'].value.trim(),m=form.elements['email'].value.trim();ok.classList.add('show');if(!n||!/^\S+@\S+\.\S+$/.test(m)){ok.textContent='Please add your name and a valid email address.';return}ok.textContent=`Thanks, ${n}. This is a demo store, so nothing was sent; on the live site we would reply to ${m}.`;form.reset()});
 
+/* version label in the footer, and the site's service worker so the store opens offline after one visit */
+const VERSION='v1.1';
+{const f=document.querySelector('footer .wrap');if(f){const d=document.createElement('div');d.id='ver';d.style.cssText='flex-basis:100%;opacity:.7;font-size:12px';d.textContent='Version '+VERSION;f.appendChild(d)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+
 /* update check: every 15 s, ask for version.json; reload when a newer build is out */
 const BUILD=document.querySelector('meta[name="build"]')?.content||'';
 const upd=document.createElement('div');upd.className='upd';upd.hidden=true;upd.setAttribute('role','status');

@@ -262,7 +262,7 @@ hr { border: 0; border-top: 2px dashed var(--chalk-dim); margin: 22px 0 26px; }
 </div>
 <script src="lib/gamepad.js"></script>
 <script>
-const SITE_VERSION = "v1.31";
+const SITE_VERSION = "v1.32";
 // Lock the screen: no rubber-band bounce or drag when swiping, unless the page really needs to scroll (phones)
 document.documentElement.style.overscrollBehavior = "none"; document.body.style.overscrollBehavior = "none";
 document.addEventListener("touchmove", e => {
@@ -361,5 +361,8 @@ if ("serviceWorker" in navigator) {
   ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
 })();
 </script>
+<script>window.__updBusy = function () { return false; };</script>
+<!-- Update check: asks for version.json every 15 s and when the page is shown again (lib/update.js) -->
+<script src="lib/update.js"></script>
 </body>
 </html>
