@@ -297,6 +297,7 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
 .chbtn span { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 4px; font-weight: 700; }
 .chbtn[disabled] { opacity: .35; cursor: default; }
 .chbtn.cur { border-color: var(--orange); }
+.chbtn.fresh b::after { content: " \2022"; color: #ffd166; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 6px; text-align: center; }
 .stats div { border: 1px solid rgba(255,255,255,.16); padding: 10px 6px; }
 .stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
@@ -529,6 +530,8 @@ kbd { font: 700 11px var(--font); padding: 1px 6px; border: 1px solid rgba(255,2
             <div class="mgrp">Game</div>
             <div class="opt">Portal limit <button id="oChal" type="button">Off</button></div>
             <div class="opt">Unlock all (beta) <button id="oUnlock" type="button" data-tip="Beta testing only: every chamber can be picked from Chambers, whatever you have reached. This switch will be removed before release.">Off</button></div>
+            <div class="opt">New or changed rooms only (beta) <button id="oFresh" type="button" data-tip="Beta testing only: finishing a room takes you to the next room you have never finished, or that was reworked since you last finished it. Every other room is skipped, and a chamber with skipped rooms gives no medal. This switch will be removed before release.">Off</button></div>
+            <div class="opt" id="rowFresh" hidden><span id="freshNote">First of them</span> <button id="oFreshGo" type="button" data-tip="Beta testing only: go straight to the first room you have never finished, or that was reworked since you last finished it.">Go</button></div>
             <div class="opt">Saved progress <button id="oReset" type="button">Reset</button></div>
           </div>
         </div>
@@ -714,7 +717,7 @@ import { createFilm } from "./film.js";      // v8.49: the film lens and the fil
 import { GLYPHS as HAND_GLYPHS, handWrite, handBlock, handWidth } from "./hand.js";      // v8.19: hand-lettering                                   // v8.6: the furniture kit for the dens (test page: showroom.html)
 await RAPIER.init();
 
-const VERSION = "v8.70";
+const VERSION = "v8.71";
 // v8.5: test-chambers/?itemtest runs the hidden Item Test room on its own, with its own saves (nothing found there counts in the real game)
 const KT_TEST = /[?&]kittest\b/.test(location.search);      // v8.41: the room kit's test rooms
 const FT_TEST = /[?&]firetest\b/.test(location.search);     // v8.47: the fire engine's test room (its own saves)
@@ -6775,7 +6778,7 @@ const H_PL = [HX, HY, HX], H_CUBE = [0.35, 0.35, 0.35];
 const AXN = ["x", "y", "z"];
 const player = { p: new V3(), v: new V3(), ground: false, yaw: 0, pitch: 0, hp: 100 };
 const inp = { fwd: 0, right: 0, jumpQ: false, lookX: 0, lookY: 0 };
-const opts = Object.assign({ music: true, sfx: true, voice: true, sens: 1, invert: false, invertStick: false, scrollInv: false, quality: "auto", challenge: false, hand: "left", amb: true, unlockAll: false }, store.get("opts", {}));
+const opts = Object.assign({ music: true, sfx: true, voice: true, sens: 1, invert: false, invertStick: false, scrollInv: false, quality: "auto", challenge: false, hand: "left", amb: true, unlockAll: false, onlyFresh: false }, store.get("opts", {}));
 let state = "title";            // title | play | paused | dead | done
 let levelIdx = 0;
 const run = { time: 0, portals: 0, top: 0, deadT: 0, idle: 0, hinted: 0, fell: false, said: {} };
@@ -8731,7 +8734,12 @@ function completeLevel() {
   // v8.4: Crate Seven is checked BEFORE the next-room branch. Crate Seven is not the last room of its chamber, so leaving it always took nextPart(),
   // which never looked at the crate and always said the "left it on the button" line, even with the crate in your hands
   const S7 = sevenStatus();
-  if (ROOM[levelIdx].part < ROOM[levelIdx].parts - 1 && !window.__tcSolo) { nextPart(S7); return; }
+  markPlayed(levelIdx);         // v8.71 (beta): the version you last finished this room in
+  if (ROOM[levelIdx].part < ROOM[levelIdx].parts - 1 && !window.__tcSolo) {
+    if (opts.onlyFresh && !IT_TEST) { const n = nextFresh(levelIdx);      // v8.71 (beta): skip on to the next new or changed room
+      if (n != null && n !== levelIdx + 1) { sfx.complete(); if (holding) dropCube(true); sadosShutUp(); store.set("room", n); toast("Beta · skipping on to " + ROOM_NAMES[n], 2600); freshGo(n); return; }
+      if (n == null) toast("Beta · no new or changed rooms left", 2600); }
+    nextPart(S7); return; }
   const took7 = S7.took7, away7 = S7.away7; if (took7) v5Seven();
   { const c7 = world.lv.sevenBack && world.cubes.find(c => c.seven); world.sevenOut = !!(c7 && ((holding && holding.seven) || c7.p.distanceTo(player.p) < 4)); if (world.sevenOut) store.set("sevenOut", 1); }      // v8.60: you walked out of the last door with Crate Seven
   state = "done"; sfx.complete(); if (holding) dropCube();
@@ -8743,12 +8751,12 @@ function completeLevel() {
   $("dTitle").textContent = lastCh ? (world.lv.end ? "The End" : world.lv.back ? "To be continued" : "Testing complete") : world.lv.back ? "Section clear" : "Chamber complete";
   $("dTime").textContent = m + ":" + String(s).padStart(2, "0"); $("dPortals").textContent = run.portals; $("dSpeed").textContent = run.top.toFixed(1);
   const [parT, parP] = chamberPar(CH), medal = (run.time <= parT ? 1 : 0) + (run.portals <= parP ? 1 : 0) + 1, best = store.get("best", {});
-  if (!run.ventSkip && !(best[CH] >= medal)) { best[CH] = medal; store.set("best", best); }       // v8.14: a run that skipped a room through a vent gets no medal
+  if (!run.ventSkip && !freshRun && !(best[CH] >= medal)) { best[CH] = medal; store.set("best", best); }       // v8.14: a run that skipped a room through a vent gets no medal
   // v8.55: the redesigned card. A medal disc, time and portals against par, then one chip per thing this chamber holds or awarded
   { const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), chip = (cls, txt, tip) => '<span class="' + cls + '" data-tip="' + esc(tip) + '">' + txt + "</span>";
-    const disc = $("dDisc"); disc.className = "ddisc " + (run.ventSkip ? "m0" : "m" + medal);
-    $("dMedal").textContent = run.ventSkip ? "NO MEDAL" : MEDAL[medal];
-    $("dMedalSub").textContent = run.ventSkip ? "A ROOM SKIPPED BY VENT" : medal === 3 ? "BOTH PARS BEATEN" : medal === 2 ? "ONE PAR BEATEN" : "CHAMBER FINISHED";
+    const disc = $("dDisc"); disc.className = "ddisc " + (run.ventSkip || freshRun ? "m0" : "m" + medal);
+    $("dMedal").textContent = run.ventSkip || freshRun ? "NO MEDAL" : MEDAL[medal];
+    $("dMedalSub").textContent = run.ventSkip ? "A ROOM SKIPPED BY VENT" : freshRun ? "ROOMS SKIPPED (BETA)" : medal === 3 ? "BOTH PARS BEATEN" : medal === 2 ? "ONE PAR BEATEN" : "CHAMBER FINISHED";
     const tOk = run.time <= parT, pOk = run.portals <= parP;
     $("dParT").className = tOk ? "ok" : ""; $("dParT").textContent = (tOk ? "\u2713 " : "") + "par " + fmtT(parT);
     $("dParP").className = pOk ? "ok" : ""; $("dParP").textContent = (pOk ? "\u2713 " : "") + "par " + parP;
@@ -9607,7 +9615,7 @@ function refreshTitle() {
   $("playSub").textContent = r > 0 ? "Continue at chamber " + String(R.c + 1).padStart(2, "0") + (R.part ? ", part " + (R.part + 1) : "") : "Start with chamber 01";
 }
 function beginLevel(i, quiet) {
-  ensureAudio(); sadosShutUp(); hideOv(); store.set("room", i); startLevel(i, quiet); $("hud").hidden = false; if (window.__pillFit) __pillFit(); showOv(null); syncTouch(); lockPointer();
+  freshRun = false; ensureAudio(); sadosShutUp(); hideOv(); store.set("room", i); startLevel(i, quiet); $("hud").hidden = false; if (window.__pillFit) __pillFit(); showOv(null); syncTouch(); lockPointer();
   if (i === 0 && !store.get("taught", 0)) { store.set("taught", 1); toast(isTouch ? "Left thumb walks · right thumb looks · BLUE / ORANGE fire portals" : "WASD walk · mouse looks · click = blue · right click = orange"); }
 }
 function pause() {
@@ -9635,8 +9643,10 @@ function buildChambers() {
   CHAMBERS.forEach((ch, c) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chbtn" + (c === ROOM[levelIdx].c && state !== "title" ? " cur" : "");
     const md = store.get("best", {})[c] || 0, bd = store.get("badges", []).includes(c);
+    const fr = opts.onlyFresh ? ROOM_NAMES.slice(FIRST[c], FIRST[c] + ch.length - 1).filter(n => freshNew(n) || freshChanged(n)) : [];      // v8.71 (beta)
+    if (fr.length) b.classList.add("fresh");
     b.innerHTML = "<b>" + String(c + 1).padStart(2, "0") + (md || bd ? '<em class="m' + md + '">' + (bd ? "&#9733; " : "") + (md ? MEDAL[md][0] : "") + "</em>" : "") + "</b><span>" + (c <= pr ? CH_NAMES[c] : "Locked") + "</span>";
-    b.dataset.tip = c <= pr ? "Play chamber " + (c + 1) + ": " + ROOM_NAMES.slice(FIRST[c], FIRST[c] + ch.length - 1).join(", then ") + (md ? ". Best: " + MEDAL[md].toLowerCase() : "") + (bd ? ". Key card found" : ". Key card not found yet") + (() => { const F = findsOf(c); return F.all.length ? ". Finds " + F.got.length + " of " + F.all.length : ""; })() : "Locked: finish chamber " + c + " first";
+    b.dataset.tip = c <= pr ? "Play chamber " + (c + 1) + ": " + ROOM_NAMES.slice(FIRST[c], FIRST[c] + ch.length - 1).join(", then ") + (md ? ". Best: " + MEDAL[md].toLowerCase() : "") + (bd ? ". Key card found" : ". Key card not found yet") + (() => { const F = findsOf(c); return F.all.length ? ". Finds " + F.got.length + " of " + F.all.length : ""; })() + (fr.length ? ". New or changed (beta): " + fr.join(", ") : "") : "Locked: finish chamber " + c + " first";
     if (c > pr) b.disabled = true; else b.addEventListener("click", () => beginLevel(FIRST[c]));
     g.appendChild(b);
   });
@@ -9690,6 +9700,7 @@ click("bPauseOpt", () => { optsFrom = "ovPause"; syncOpts(); showOv("ovOptions")
 click("bPauseCh", () => { chFrom = "ovPause"; buildChambers(); showOv("ovChambers"); });
 click("bPauseMenu", () => { goTitle(); });
 click("bNext", () => {           // the lift down to the next chamber, then straight in
+  if (opts.onlyFresh && !IT_TEST) { const n = nextFresh(levelIdx); if (n != null && n !== FIRST[ROOM[levelIdx].c + 1]) { freshGo(n); return; } }      // v8.71 (beta)
   const i = FIRST[ROOM[levelIdx].c + 1];
   if (window.__tcNoLift) { beginLevel(i); return; }
   ensureAudio(); hideOv(); state = "lift"; $("fade").classList.add("on");
@@ -9704,11 +9715,51 @@ click("bPause", pause);
 click("bFull", toggleFull); click("oFull", toggleFull);
 click("oReset", () => showOv("ovReset"));
 click("bResetNo", () => { syncOpts(); showOv("ovOptions"); });
-click("bResetYes", () => { for (const k of ["progress5", "finished5", "room", "best", "badges", "saidBadge", "tipDone", "saidFirst", "taught", "seenOpening", "story", "parcel", "lint", "sevenOut", "lintFound", "stickersOn", "stkIntro", "finds", "keys", "power", "bopen", "stickers", "sticker", "saidFind", "clocks", "log_pages", "log_tapes", "ventSkip", "saidSafe", "bonusNew"]) { try { localStorage.removeItem(SPFX + k); } catch (e) {} } GunSticker.apply(); Bonus.dot(); optsFrom = "ovTitle"; goTitle(); toast("Progress reset"); });
+click("bResetYes", () => { for (const k of ["progress5", "finished5", "room", "best", "badges", "saidBadge", "tipDone", "saidFirst", "taught", "seenOpening", "story", "parcel", "lint", "sevenOut", "lintFound", "stickersOn", "stkIntro", "finds", "keys", "power", "bopen", "stickers", "sticker", "saidFind", "clocks", "log_pages", "log_tapes", "ventSkip", "saidSafe", "bonusNew", "played"]) { try { localStorage.removeItem(SPFX + k); } catch (e) {} } played = {}; GunSticker.apply(); Bonus.dot(); optsFrom = "ovTitle"; goTitle(); toast("Progress reset"); });
 if (store.get("progress5", null) === null) store.set("progress5", Math.min(Math.floor(store.get("progress4", 0) / 2), CHAMBERS.length - 1));     // v4.3 groups rooms into chambers: keep roughly how far you had got
+// ------------------------------------------------------------------ v8.71 (beta) "New or changed rooms only" (Settings > Game), the same idea as BlinkFold's switch
+// FRESH_CHANGED: room NAME -> the version in which that room last had a MAJOR change (a new or reworked puzzle; not wording, dens, finds, looks or films).
+// When you rework a room, add or update its line here with the version you are releasing; nothing else is needed. Names, not numbers, so reorders keep it.
+// `played` (saved): room name -> the version you last FINISHED it in (markPlayed, from completeLevel). A room counts when you never finished it,
+// or it is listed here and you last finished it in an older version. Rooms of chambers finished before v8.71 start as "v0" (version unknown).
+const FRESH_CHANGED = {
+  "Delivery": "v8.57", "Drop Box": "v8.57", "Freefall": "v8.57", "Lift": "v8.57", "Special Delivery": "v8.57", "Redirect": "v8.57", "Sentry Duty": "v8.57",
+  "Air Mail": "v8.57", "Borrowed Cover": "v8.57", "Friendly Fire": "v8.57", "Skylight": "v8.57", "Field Trip": "v8.57", "Two Keys": "v8.57",
+  "Mirror Test": "v8.57", "Dead Drop": "v8.57", "Gantry": "v8.57",                                                       // run order batch 2
+  "Walkway": "v8.45", "Updraft": "v8.45", "The Last Word": "v8.45", "Gauntlet": "v8.45",                                    // Batch J step 5
+  "Long Jump": "v8.59", "Rebound": "v8.59", "Second Wind": "v8.59", "Press": "v8.59", "Short Notice": "v8.59", "Moving Target": "v8.59", "Terminal Velocity": "v8.59",
+  "Crate Seven": "v8.60", "Water Feature": "v8.60", "Pilot Light": "v8.60",
+  "Prism": "v8.61", "Hot Seat": "v8.61", "Heavy Hat": "v8.61", "Lift Off": "v8.61", "Live Wire": "v8.61", "Paperweight": "v8.61",
+  "Hall Of Mirrors": "v8.62", "Out Of Order": "v8.62", "Corridor Nine": "v8.62", "Sorting Hall": "v8.62", "The Argument": "v8.62", "The Last Order": "v8.62",
+  "Cold Storage": "v8.63"
+};
+const vnum = v => String(v || "").replace(/^v/, "").split(".").map(n => +n || 0);
+const vless = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
+let played = store.get("played", null);
+if (!played || typeof played !== "object") { played = {}; const upTo = store.get("finished5", 0) ? CHAMBERS.length : store.get("progress5", 0);
+  ROOM_NAMES.forEach((n, i) => { if (ROOM[i].c < upTo) played[n] = "v0"; }); store.set("played", played); }
+let freshRun = false;                   // this chamber run skipped a room (no medal on its card)
+const freshNew = n => !played[n], freshChanged = n => !!FRESH_CHANGED[n] && !!played[n] && vless(played[n], FRESH_CHANGED[n]);
+const freshList = () => ROOM_NAMES.map((n, i) => i).filter(i => freshNew(ROOM_NAMES[i]) || freshChanged(ROOM_NAMES[i]));
+const nextFresh = after => { const n = freshList().find(i => i > after); return n == null ? null : n; };
+function markPlayed(i) { played[ROOM_NAMES[i]] = VERSION; store.set("played", played); }
+function freshGo(n, label) {             // to room n: the lift (or on foot backstage), like Next chamber
+  const go = () => { beginLevel(n); freshRun = n !== FIRST[ROOM[n].c]; };
+  if (window.__tcNoLift) { go(); return; }
+  ensureAudio(); hideOv(); state = "lift"; inp.fwd = inp.right = 0; resetSticks(); $("fade").classList.add("on");
+  if (isOff(n) && n !== BS_FIRST) { sfx.door(true); setTimeout(() => { go(); requestAnimationFrame(() => $("fade").classList.remove("on")); }, 700); return; }
+  setTimeout(() => Lift.ride(go, label || "Chamber " + String(ROOM[n].c + 1).padStart(2, "0") + " · " + ROOM_NAMES[n], n), 330);
+}
+function syncFresh() {
+  const on = !!opts.onlyFresh, L = freshList(), f = L.length ? L[0] : null, b = $("oFresh");
+  b.textContent = on ? "On" : "Off"; b.classList.toggle("on", on);
+  $("rowFresh").hidden = !on;
+  $("freshNote").textContent = f == null ? "None left: every room finished in its latest version" : "First of " + L.length + ": " + ROOM_NAMES[f] + " (chamber " + (ROOM[f].c + 1) + (ROOM[f].parts > 1 ? ", part " + (ROOM[f].part + 1) : "") + ")";
+  $("oFreshGo").disabled = f == null;
+}
 function syncOpts() {
   const on = (id, v) => { const b = $(id); b.textContent = v ? "On" : "Off"; b.classList.toggle("on", !!v); };
-  on("oChal", opts.challenge); on("oUnlock", opts.unlockAll); on("oMusic", opts.music); on("oSfx", opts.sfx); on("oAmb", opts.amb !== false); on("oVoice", opts.voice); on("oInvert", opts.invert); on("oInvStick", opts.invertStick); { const b = $("oScroll"); b.textContent = opts.scrollInv ? "Back" : "Forward"; b.classList.toggle("on", !!opts.scrollInv); }
+  syncFresh(); on("oChal", opts.challenge); on("oUnlock", opts.unlockAll); on("oMusic", opts.music); on("oSfx", opts.sfx); on("oAmb", opts.amb !== false); on("oVoice", opts.voice); on("oInvert", opts.invert); on("oInvStick", opts.invertStick); { const b = $("oScroll"); b.textContent = opts.scrollInv ? "Back" : "Forward"; b.classList.toggle("on", !!opts.scrollInv); }
   $("oSens").value = opts.sens; $("oQuality").textContent = { auto: "Auto", high: "High", low: "Low" }[opts.quality];
   $("oFull").textContent = inFull() ? "Exit" : "Enter";
   $("oHand").textContent = opts.hand === "right" ? "Right" : "Left";
@@ -9724,6 +9775,8 @@ click("oInvStick", () => { opts.invertStick = !opts.invertStick; saveOpts(); syn
 click("oHand", () => { opts.hand = opts.hand === "right" ? "left" : "right"; applyHand(); saveOpts(); syncOpts(); });
 click("oScroll", () => { opts.scrollInv = !opts.scrollInv; saveOpts(); syncOpts(); });
 click("oChal", () => { if (!opts.challenge && !store.get("finished5", 0)) { toast("Finish the game once to unlock challenge mode"); return; } opts.challenge = !opts.challenge; saveOpts(); syncOpts(); });
+click("oFresh", () => { opts.onlyFresh = !opts.onlyFresh; saveOpts(); syncOpts(); const n = freshList().length; toast(opts.onlyFresh ? (n ? "Beta: only new or changed rooms · " + n + " to play" : "Beta: no new or changed rooms left") : "Every room in order again"); });      // v8.71, temporary, beta testing only
+click("oFreshGo", () => { const L = freshList(); if (L.length) freshGo(L[0]); });
 click("oUnlock", () => { opts.unlockAll = !opts.unlockAll; saveOpts(); syncOpts(); toast(opts.unlockAll ? "All levels unlocked (beta)" : "Levels locked by your progress again"); });      // v8.42, temporary, beta testing only
 click("oQuality", () => { opts.quality = { auto: "high", high: "low", low: "auto" }[opts.quality]; applyQuality(); saveOpts(); syncOpts(); });
 $("oSens").addEventListener("input", e => { opts.sens = parseFloat(e.target.value); saveOpts(); });
