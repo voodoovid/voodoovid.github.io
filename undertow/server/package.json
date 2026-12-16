@@ -1,0 +1,14 @@
+{
+  "name": "undertow-sms",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Real two-way text messages for Undertow (Cloudflare Worker + Twilio)",
+  "scripts": {
+    "dev": "wrangler dev --var FAKE_SMS:1 --var ALLOWED_NUMBERS:+15550000001 --var ALLOWED_ORIGINS:http://localhost:8765",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
