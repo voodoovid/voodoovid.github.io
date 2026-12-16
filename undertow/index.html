@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Undertow">
+<meta name="theme-color" content="#070b14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Undertow</title>
+<style>
+:root{--bg:#070b14;--p1:#0f1728;--p2:#16213a;--ln:#243352;--tx:#e6ecf7;--mu:#8c9bb8;--ac:#3ec6b4;--am:#f4b942;--bad:#ef5b5b;--ok:#3fcf7a;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--p2);border-radius:10px;padding:9px 14px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#03201c;font-weight:700}
+button.bad{border-color:var(--bad);color:var(--bad);background:transparent}
+input,textarea,select{font:inherit;color:var(--tx);background:#0a1120;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+a{color:var(--ac)}
+#bar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 8px) 12px 8px;border-bottom:1px solid var(--ln);background:#060912}
+#bar .logo{font-weight:800;letter-spacing:.3em;font-size:.95rem}
+#bar .logo i{font-style:normal;color:var(--ac)}
+#clock{font:600 .8rem/1.1 ui-monospace,Menlo,monospace;color:var(--mu)}
+#fastChip{display:none;font-size:.7rem;font-weight:800;color:#03201c;background:var(--am);border-radius:99px;padding:2px 8px}
+body.fast #fastChip{display:inline-block}
+#skipBtn{display:none;padding:4px 10px;font-size:.78rem}
+body.fast #skipBtn,body.test #skipBtn{display:inline-block}
+#bar .sp{flex:1}
+#ver{font-size:.68rem;color:var(--mu)}
+#setBtn{padding:4px 10px;font-size:1rem;background:transparent;border:0}
+#main{flex:1;overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;display:none;padding:12px 12px 24px}
+.view.on{display:block}
+.view.flex{display:none;flex-direction:column;padding:0}
+.view.flex.on{display:flex}
+#tabs{flex:none;display:flex;border-top:1px solid var(--ln);background:#060912;padding-bottom:var(--sab)}
+#tabs button{flex:1;border:0;background:transparent;border-radius:0;padding:7px 2px 6px;font-size:.66rem;color:var(--mu);position:relative;display:flex;flex-direction:column;align-items:center;gap:1px}
+#tabs button .ic{font-size:1.25rem;line-height:1.2;filter:grayscale(1)}
+#tabs button.on{color:var(--ac)}
+#tabs button.on .ic{filter:none}
+.bdg{position:absolute;top:3px;left:55%;min-width:17px;height:17px;border-radius:99px;background:var(--bad);color:#fff;font-size:.66rem;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
+.bdg.on{display:flex}
+h2.vt{font-size:1.25rem;margin:4px 2px 10px}
+.list{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;gap:10px;align-items:center;padding:11px 10px;border-radius:12px;background:var(--p1);border:1px solid transparent;cursor:pointer;text-align:left;width:100%}
+.row:hover{border-color:var(--ln)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#06101c}
+.row .m{flex:1;min-width:0}
+.row .m b{display:block}
+.row .m span{display:block;color:var(--mu);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{flex:none;font-size:.72rem;color:var(--mu);align-self:flex-start}
+.row.unread .m b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-left:7px;vertical-align:middle}
+.empty{color:var(--mu);text-align:center;padding:40px 18px}
+/* thread */
+.th-h{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--ln);background:var(--p1)}
+.th-h .back{padding:4px 10px}
+.th-h b{flex:1}
+.th-b{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:82%;padding:8px 12px;border-radius:18px;background:var(--p2);align-self:flex-start;white-space:pre-wrap;word-wrap:break-word}
+.bub.out{align-self:flex-end;background:#1f6f66;color:#eafffb}
+.bub .tide{display:block;font-style:italic;color:var(--mu);font-size:.82rem;margin-top:2px}
+.bub .num{display:block;font-size:.68rem;color:var(--mu);margin-bottom:2px}
+.ts{align-self:center;font-size:.7rem;color:var(--mu);margin:6px 0 2px}
+.att{display:block;margin-top:6px}
+.att img{display:block;width:220px;max-width:100%;border-radius:12px;cursor:zoom-in}
+.chip{display:inline-block;margin-top:6px;padding:5px 10px;border-radius:99px;background:#0a1120;border:1px solid var(--ln);color:var(--ac);font-size:.85rem;cursor:pointer}
+.choices{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-end;justify-content:flex-end;margin-top:2px}
+.choices button{border-color:var(--ac);color:var(--ac);background:transparent;border-radius:99px;padding:6px 12px;font-size:.88rem}
+.typing{align-self:flex-start;color:var(--mu);font-size:.85rem;padding:4px 10px}
+.comp{flex:none;display:flex;gap:8px;padding:8px 10px calc(8px);border-top:1px solid var(--ln);background:var(--p1)}
+.comp input{border-radius:99px}
+.comp button{border-radius:99px}
+/* mail */
+.ml-h{padding:12px 14px;border-bottom:1px solid var(--ln)}
+.ml-h h3{margin:0 0 4px}
+.ml-h small{color:var(--mu)}
+.ml-b{padding:14px;white-space:pre-wrap;line-height:1.55}
+.ml-r{padding:10px 14px 24px;display:flex;flex-direction:column;gap:8px}
+.ml-r textarea{min-height:110px}
+.ml-sep{border:0;border-top:1px dashed var(--ln);margin:6px 14px}
+/* phone */
+.seg{display:flex;gap:4px;background:var(--p1);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;padding:7px 4px;font-size:.85rem;border-radius:9px;color:var(--mu)}
+.seg button.on{background:var(--p2);color:var(--tx)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:8px auto}
+.pad button{height:64px;border-radius:50%;font-size:1.6rem;font-weight:300;width:64px;justify-self:center}
+.dial{text-align:center;font:300 2rem ui-monospace,Menlo,monospace;min-height:48px;letter-spacing:.06em}
+.callbtn{display:block;margin:14px auto;width:64px;height:64px;border-radius:50%;background:var(--ok);border:0;font-size:1.6rem;color:#032}
+.vm{background:var(--p1);border-radius:12px;padding:12px;margin-bottom:8px}
+.vm p{margin:6px 0 0;white-space:pre-wrap;color:#cfd8ea}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(2,5,10,.82);display:none;align-items:center;justify-content:center;padding:calc(var(--sat) + 12px) 12px calc(var(--sab) + 12px)}
+.ov.on{display:flex}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:18px;width:100%;max-width:520px;max-height:100%;overflow:auto;padding:16px}
+.card h3{margin:0 0 10px}
+.card .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card .hd h3{flex:1;margin:0}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
+.srow label{flex:1}
+.srow small{display:block;color:var(--mu)}
+.srow input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+/* call */
+#call .card{text-align:center;background:linear-gradient(#0f1a2e,#070b14)}
+#call .who{font-size:1.6rem;font-weight:700;margin-top:18px}
+#call .st{color:var(--mu);margin-bottom:12px}
+#call .lines{text-align:left;min-height:120px;max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0}
+#call .ln{padding:8px 12px;border-radius:14px;background:var(--p2)}
+#call .ln.y{background:#1f6f66;align-self:flex-end}
+#call .acts{display:flex;justify-content:center;gap:40px;margin:14px 0 6px}
+#call .acts button{width:68px;height:68px;border-radius:50%;border:0;font-size:1.5rem}
+.acc{background:var(--ok);color:#032}.dec{background:var(--bad);color:#fff}
+.ivr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+/* banner */
+#ban{position:fixed;left:10px;right:10px;top:calc(var(--sat) + 8px);z-index:60;background:rgba(22,33,58,.97);border:1px solid var(--ln);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;transform:translateY(-140%);transition:transform .3s;cursor:pointer;max-width:520px;margin:0 auto}
+#ban.on{transform:none}
+#ban .m{flex:1;min-width:0}
+#ban .m span{display:block;color:var(--mu);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* browser */
+.br-bar{flex:none;display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--ln);background:var(--p1);align-items:center}
+.br-bar input{flex:1;border-radius:99px;padding:7px 12px;font-size:.9rem}
+.br-bar button{padding:6px 10px;font-size:.85rem}
+.br-bar button.on{border-color:var(--am);color:var(--am)}
+.br-page{flex:1;overflow:auto;background:#fff;color:#1a1a1a}
+.br-src{flex:1;overflow:auto;background:#0b1020;color:#b9c6e0;margin:0;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;display:none}
+.br-src .cm{color:#7fd88a}
+.br-src.on{display:block}
+.site{padding:14px;min-height:100%}
+.site a{color:#1a5bd8;text-decoration:underline;cursor:pointer}
+.site table{border-collapse:collapse;width:100%;font-size:.86rem;margin:8px 0}
+.site th,.site td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left;vertical-align:top}
+.site input{background:#fff;color:#111;border:1px solid #aaa;border-radius:6px;width:auto;flex:1}
+.site form{display:flex;gap:6px;margin:10px 0}
+.site button{background:#eee;color:#111;border:1px solid #aaa;border-radius:6px;padding:8px 12px}
+.site img.ph{display:block;width:100%;max-width:520px;border-radius:4px;cursor:zoom-in}
+.site figure{margin:12px 0}
+.site figcaption{font-size:.8rem;color:#555;margin-top:4px}
+.st-seek{font-family:Arial,Helvetica,sans-serif}
+.sk-logo{font:700 2.4rem Georgia,serif;color:#2756b3;text-align:center;margin:20px 0 6px;letter-spacing:-.02em}
+.sk-r{margin:14px 0}.sk-r small{display:block;color:#1b7a3a;font-size:.8rem}.sk-r p{margin:2px 0;color:#444;font-size:.9rem}
+.sk-none{color:#666}
+.st-ledger{font-family:Georgia,"Times New Roman",serif;background:#f6f1e6}
+.lg-mast{text-align:center;border-bottom:3px double #222;padding-bottom:8px;margin-bottom:12px}
+.lg-name{font:700 1.7rem/1.1 "Old English Text MT",Georgia,serif}
+.lg-mast.small{font-size:1.1rem;font-weight:700;text-align:left}
+.lg-sub{font-size:.8rem;color:#444}
+.lead h2{font-size:1.4rem;line-height:1.2}
+.lg-cols article{border-top:1px solid #bbb;padding-top:6px}.lg-cols h3{margin:6px 0 2px;font-size:1rem}
+.lg-h{font-size:1.6rem;line-height:1.15;margin:4px 0}
+.lg-by{color:#555;font-size:.85rem}.lg-p{line-height:1.6}
+.lg-ad{border:1px solid #999;padding:8px;margin:8px 0;font-size:.92rem;background:#fffdf7}
+.lg-foot{margin-top:20px;font-size:.75rem;color:#666;border-top:1px solid #bbb;padding-top:8px}
+.st-qn{font-family:"Courier New",monospace;background:#fbfaf7}
+.qn-top{border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:10px}.qn-top a{font-weight:700;font-size:1.3rem;color:#0e5a52}.qn-top span{display:block;color:#777;font-size:.8rem}
+.qn-post{border-bottom:1px dotted #ccc;padding:6px 0}.qn-d{color:#888;font-size:.8rem}.qn-err{color:#b3261e}
+.st-salt{font-family:Arial,Helvetica,sans-serif;padding:0;background:#fff}
+.sm-top{background:#0b3b4a;color:#fff;padding:12px 14px}.sm-top b{letter-spacing:.2em}.sm-top span{letter-spacing:.2em;font-size:.75rem;margin-left:6px;opacity:.8}
+.sm-top nav{margin-top:6px;font-size:.85rem;display:flex;gap:12px;flex-wrap:wrap}.sm-top nav a{color:#bfe9ff}
+.sm-body{padding:14px}.sm-foot{padding:12px 14px;color:#888;font-size:.75rem;border-top:1px solid #ddd}
+.crew li{margin:3px 0}.memo{background:#f2f2f2;border-left:4px solid #888;padding:8px 10px;font-style:italic}
+.ops{font-family:"Courier New",monospace;background:#111;color:#c8f7c5;padding:12px;border-radius:4px}.ops a{color:#8fd3ff}.ops th,.ops td{border-color:#333}
+.dr-ok{color:#56e07a;font-weight:700}.dr-bad{color:#ff6b6b;font-weight:700}.dr-small{font-size:.8rem;color:#8a8}
+.st-harbour{font-family:Arial,Helvetica,sans-serif;background:#eef4f7}
+.hb-top{font-weight:700;letter-spacing:.08em;color:#0b4a6f;border-bottom:2px solid #0b4a6f;padding-bottom:6px}
+.hb-now{display:flex;justify-content:space-between;align-items:center;background:#0b4a6f;color:#fff;border-radius:8px;padding:12px;margin:12px 0}
+.hb-now small{display:block;opacity:.7;font-size:.7rem}.hb-now b{display:block;font-size:1.5rem}.hb-now span{font-size:.8rem;opacity:.8}.hb-clock{font:700 1.4rem "Courier New",monospace}
+.hb-small{font-size:.78rem;color:#555}
+.st-town{font-family:Arial,Helvetica,sans-serif}.tw-top{background:#2f5d3a;color:#fff;padding:10px;font-weight:700;letter-spacing:.06em;margin:-14px -14px 12px}.tw-small{font-size:.78rem;color:#666}
+.pk-res{background:#f5f5f5;border:1px solid #ccc;padding:10px;border-radius:6px}
+.st-tm{font-family:Georgia,serif;background:#f4f1ea}.tm-logo{font:700 1.8rem Georgia,serif;letter-spacing:.2em;color:#5b4636;text-align:center;margin-top:10px}.tm-sub{text-align:center;color:#7a6a5a;margin-top:0}
+.tm-bar{background:#5b4636;color:#fff;padding:6px 10px;font:.78rem Arial,sans-serif;margin:-14px -14px 0}.tm-bar a{color:#ffe2b0}
+.st-salt .tm-bar{margin:0}
+.tm-q{background:#fff;border:1px solid #c9b9a3;padding:8px;border-radius:6px}.tm-small{font-size:.8rem;color:#7a6a5a}.tm-l li{margin:6px 0}
+.st-ref{font-family:Arial,Helvetica,sans-serif}.ref-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}.ref-g div{border:1px solid #ddd;border-radius:6px;padding:6px;text-align:center}.ref-g b{display:block;font-size:1.2rem}.ref-g span{font:700 1.1rem monospace;letter-spacing:.1em}
+.ref-t td{text-align:center;font-size:1.2rem;font-weight:700}
+.st-plain{font-family:Arial,Helvetica,sans-serif}
+.nf{font-family:Arial,sans-serif;color:#555;text-align:center;padding:50px 20px}
+.bm{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--ln);background:var(--p1)}
+.bm button{font-size:.75rem;padding:4px 9px;border-radius:99px}
+/* audio */
+.aud{background:#0f1728;color:#e6ecf7;border-radius:12px;padding:10px;margin:10px 0;font-family:-apple-system,sans-serif}
+.aud-h{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:6px}.aud-t{color:#8c9bb8;font:.8rem ui-monospace,monospace}
+.aud canvas{width:100%;border-radius:8px;display:block}
+.aud-b{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.aud-b button{background:#16213a;color:#e6ecf7;border:1px solid #243352;border-radius:8px;padding:6px 10px;font-size:.85rem}
+.aud-b button.on{border-color:#f4b942;color:#f4b942}
+.aud-pk{font:.8rem ui-monospace,monospace;color:#f4b942;margin-top:6px}
+.aud-pos{width:100%;margin-top:8px;padding:0;accent-color:#3ec6b4}
+/* photos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tile{background:var(--p1);border-radius:12px;padding:6px;cursor:pointer;border:1px solid var(--ln)}
+.tile img{width:100%;border-radius:8px;display:block;aspect-ratio:4/3;object-fit:cover}
+.tile b{display:block;font-size:.8rem;margin-top:4px}
+.tile.au{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:120px;font-size:2rem}
+#pv{background:#000;padding:0;flex-direction:column;align-items:stretch}
+#pv .pvh{display:flex;gap:6px;padding:calc(var(--sat) + 8px) 10px 8px;align-items:center;background:rgba(0,0,0,.6)}
+#pv .pvh b{flex:1}
+#pvBox{flex:1;overflow:hidden;position:relative;touch-action:none}
+#pvImg{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+#pvInfo{position:absolute;left:10px;bottom:calc(var(--sab) + 10px);background:rgba(0,0,0,.75);border-radius:10px;padding:8px 12px;font-size:.8rem;display:none;color:#ddd}
+#pvInfo.on{display:block}
+#pv .pvf{padding:8px 10px calc(var(--sab) + 8px);display:flex;gap:8px;justify-content:center;background:rgba(0,0,0,.6)}
+/* notebook */
+textarea#notes{min-height:55vh;font:15px/1.5 ui-monospace,Menlo,monospace}
+.clue{background:var(--p1);border-left:3px solid var(--am);border-radius:8px;padding:9px 11px;margin-bottom:8px}
+.clue small{display:block;color:var(--mu);font-size:.72rem}
+.clue button{float:right;font-size:.72rem;padding:3px 8px;margin-left:6px}
+.pp{display:flex;gap:10px;background:var(--p1);border-radius:12px;padding:10px;margin-bottom:8px;align-items:center}
+.pp small{display:block;color:var(--mu)}
+.lead{background:var(--p1);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.lead.done{opacity:.5}
+.lead p{margin:6px 0 0;color:#cfd8ea;font-size:.9rem;padding-left:10px;border-left:2px solid var(--ac)}
+.lead button{margin-top:6px;font-size:.8rem;padding:5px 10px}
+#board{position:relative;width:1100px;height:900px;background:#3a2c20;background-image:radial-gradient(#4a3828 1px,transparent 1px);background-size:14px 14px;border-radius:12px;touch-action:none}
+.bwrap{overflow:auto;border-radius:12px;height:68vh}
+.bcard{position:absolute;width:170px;background:#f4ecd2;color:#222;border-radius:4px;padding:8px 8px 10px;font-size:.78rem;box-shadow:0 4px 10px rgba(0,0,0,.4);cursor:grab;touch-action:none}
+.bcard::before{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#c0392b;box-shadow:0 2px 2px rgba(0,0,0,.4)}
+.bcard b{display:block;font-size:.85rem}
+.bcard.per{background:#dfe9f5}
+/* intro */
+#intro .card{max-width:560px}
+.tag{color:var(--ac);letter-spacing:.2em;font-size:.75rem;font-weight:700}
+.big{font-size:2.3rem;font-weight:800;letter-spacing:.32em;margin:6px 0}
+.fine{font-size:.8rem;color:var(--mu)}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--ln);border-radius:12px;margin:6px 0;cursor:pointer}
+.radio input{width:20px;height:20px;margin-top:3px;accent-color:var(--ac)}
+.radio small{display:block;color:var(--mu)}
+#endc .card{text-align:center}
+#endc .stat{display:flex;justify-content:space-between;border-top:1px solid var(--ln);padding:7px 2px;font-size:.9rem;text-align:left}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 80px);transform:translateX(-50%);background:#16213a;border:1px solid var(--ln);border-radius:99px;padding:8px 16px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;font-size:.9rem;max-width:90%}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="logo">UNDER<i>TOW</i></span>
+  <span id="fastChip" data-tip="Fast mode: one game hour every 30 seconds">FAST</span>
+  <span class="sp"></span>
+  <span id="clock" data-tip="The time in the game"></span>
+  <button id="skipBtn" data-tip="Jump to the next thing that is going to happen">Skip &raquo;</button>
+  <span id="ver"></span>
+  <button id="setBtn" aria-label="Settings">&#9881;</button>
+</div>
+<div id="main">
+  <section class="view on" id="v-msg"></section>
+  <section class="view flex" id="v-thread"></section>
+  <section class="view" id="v-mail"></section>
+  <section class="view flex" id="v-mailr"></section>
+  <section class="view" id="v-phone"></section>
+  <section class="view flex" id="v-web"></section>
+  <section class="view" id="v-media"></section>
+  <section class="view" id="v-note"></section>
+</div>
+<nav id="tabs">
+  <button data-v="msg" id="t-msg"><span class="ic">&#128172;</span>Messages<span class="bdg" id="b-msg"></span></button>
+  <button data-v="mail" id="t-mail"><span class="ic">&#9993;&#65039;</span>Mail<span class="bdg" id="b-mail"></span></button>
+  <button data-v="phone" id="t-phone"><span class="ic">&#128222;</span>Phone<span class="bdg" id="b-phone"></span></button>
+  <button data-v="web" id="t-web"><span class="ic">&#127760;</span>Browser</button>
+  <button data-v="media" id="t-media"><span class="ic">&#128444;&#65039;</span>Media<span class="bdg" id="b-media"></span></button>
+  <button data-v="note" id="t-note"><span class="ic">&#128211;</span>Notebook<span class="bdg" id="b-note"></span></button>
+</nav>
+
+<div id="ban"><div class="av" id="banAv"></div><div class="m"><b id="banT"></b><span id="banS"></span></div></div>
+<div id="toast"></div>
+
+<div class="ov" id="intro"><div class="card" id="introCard"></div></div>
+<div class="ov" id="call"><div class="card" id="callCard"></div></div>
+<div class="ov" id="pv"><div class="pvh"><b id="pvT"></b><button id="pvI" data-tip="Photo details">Info</button><button id="pvX" data-tip="Close the photo">Done</button></div><div id="pvBox"><img id="pvImg" alt=""><div id="pvInfo"></div></div><div class="pvf"><button id="pvM" data-tip="Zoom out">&minus;</button><button id="pvR" data-tip="Fit the whole photo">Fit</button><button id="pvP" data-tip="Zoom in">+</button></div></div>
+<div class="ov" id="sets"><div class="card" id="setCard"></div></div>
+<div class="ov" id="endc"><div class="card" id="endCard"></div></div>
+
+<script src="story.js"></script>
+<script src="sites.js"></script>
+<script src="media.js"></script>
+<script>
+(function () {
+"use strict";
+const VERSION = "v1.0";
+const KEY = "undertow.save.v1";
+const H = 3600e3, D = 864e5, FAST = 120;   // fast: 1 game hour = 30 real seconds
+const ST = window.UT_STORY, SI = window.UT_SITES, ME = window.UT_MEDIA, P = ST.PEOPLE;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+function hash(s) { let x = 0x811c9dc5; s = "ut1:" + s; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, "0"); }
+$("ver").textContent = VERSION;
+
+// ---------------- state ----------------
+let S = null;
+function fresh() {
+  return { v: 1, ver: VERSION, name: "", epoch: 0, started: 0, clk: { ra: 0, ga: 0, sp: 1 }, opts: { fast: false, quiet: true, qs: 22, qe: 8, voice: false, sound: true, notif: false, test: false },
+    f: {}, a: {}, solved: {}, trust: { mara: 0, dex: 0 }, due: {}, fired: {}, items: [], seq: 0, notes: "", clues: [], board: {}, people: [], photos: [], audio: [],
+    br: { url: "seek.search", back: [] }, visited: [], leaks: 0, hints: {}, ending: null, wx: null };
+}
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return null; }
+let saveT = 0;
+let resetting = false;
+function save(now) { if (resetting) return; clearTimeout(saveT); const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }; now ? w() : (saveT = setTimeout(w, 150)); }
+
+// ---------------- clock ----------------
+const gnow = () => S.clk.ga + (Date.now() - S.clk.ra) * S.clk.sp;
+function setSpeed(sp) { S.clk.ga = gnow(); S.clk.ra = Date.now(); S.clk.sp = sp; }
+function skipTo(g) { const n = gnow(); if (g > n) S.clk.ga += g - n; }
+const gdate = g => new Date(S.epoch + g);
+const fmtTime = (g, n24) => { const d = gdate(g); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const fmtDay = g => gdate(g).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const dayName = g => gdate(g).toLocaleDateString(undefined, { weekday: "long" });
+function fmtWhen(g) { const n = gnow(), d = gdate(g), t = fmtTime(g); if (gdate(n).toDateString() === d.toDateString()) return t; if (n - g < 6 * D) return d.toLocaleDateString(undefined, { weekday: "short" }) + " " + t; return fmtDay(g) + " " + t; }
+function nextMidnight(g) { const d = gdate(g); d.setHours(24, 0, 0, 0); return d.getTime() - S.epoch; }
+function inQuiet(g) { if (!S.opts.quiet || S.clk.sp !== 1) return false; const h = gdate(g).getHours(), a = S.opts.qs, b = S.opts.qe; return a > b ? (h >= a || h < b) : (h >= a && h < b); }
+function quietEnd(g) { let t = g; for (let i = 0; i < 48 && inQuiet(t); i++) { const d = gdate(t); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); t = d.getTime() - S.epoch; } return Math.max(g, t); }
+
+// tide: semi-diurnal, 12.42 h, anchored to a fixed real moment
+const TP = 12.42 * H, T0 = Date.UTC(2026, 0, 1, 3, 17);
+function tide(g) {
+  const t = S.epoch + g, ph = ((t - T0) % TP + TP) % TP / TP, h = 2.6 + 1.9 * Math.cos(2 * Math.PI * ph), fromHigh = ph * TP, toHigh = TP - fromHigh, low = Math.abs(fromHigh - TP / 2), w = 40 * 6e4;
+  let word = ph < .5 ? "falling" : "rising";
+  if (fromHigh < w || toHigh < w) word = "high slack"; else if (low < w) word = "low slack";
+  return { h, word };
+}
+const OPP = { rising: "falling", falling: "rising", "high slack": "low slack", "low slack": "high slack" };
+function rnd(n) { let x = Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; }
+function buoy(at) {
+  const k = Math.round((S.epoch + at) / H), r = rnd(k), r2 = rnd(k + 7), wx = S.wx;
+  let vis = 1.6 + r * 8.2;
+  if (wx) { if (Math.abs(at - wx.a) < H / 2) vis = 4.2; else if (Math.abs(at - wx.b) < H / 2) vis = 12.6; else if (Math.abs(at - wx.a) <= 5 * H) vis = 2.2 + r * 2.9; else if (Math.abs(at - wx.b) <= 5 * H) vis = 9.6 + r * 2.4; }
+  const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return { vis: Math.round(vis * 10) / 10, wind: dirs[Math.floor(r2 * 8)] + " " + (4 + Math.floor(r2 * 18)) + " kn", sea: 7.4 + rnd(k + 3) * 1.6 };
+}
+
+// ---------------- story API ----------------
+let liveCtx = { at: 0, live: false };
+function placeIn(t) { for (const [k, re] of ST.PLACES) if (re.test(t)) return k; return null; }
+const api = {
+  get S() { return S; }, get name() { return S.name || "friend"; },
+  now: gnow, fmtDay, fmtTime, dayName, nextMidnight, tide, buoy, placeIn, dayStart: g => nextMidnight(g) - D,
+  has: f => !!S.f[f], flag(f, v) { if (!S.f[f]) { S.f[f] = v === undefined ? true : v; (S.ft = S.ft || {})[f] = liveCtx.at || gnow(); save(); } },
+  asking: who => Object.keys(S.a).some(k => ST.ASKS[k] && ST.ASKS[k].who === who),
+  ask(id) { if (!S.solved[id] && !(id in S.a)) S.a[id] = gnow(); },
+  trust(w, d) { S.trust[w] = (S.trust[w] || 0) + d; },
+  leak() { S.leaks++; api.flag("leak1"); if (S.leaks >= 2) api.flag("leak2"); },
+  compromise(who) { if (!S.f.compromised) { S.compAt = gnow(); api.flag("compromised"); api.leak(); api.leak(); api.trust("mara", -2); } },
+  check: (t, hs) => hs.includes(hash(norm(t))),
+  clue(text) { if (!S.clues.some(c => c.t === text)) { S.clues.push({ t: text, at: gnow() }); badge("note", 1); } },
+  person(id) { if (!S.people.includes(id)) S.people.push(id); },
+  addPhoto(id) { if (!S.photos.includes(id)) { S.photos.push(id); badge("media", 1); } },
+  addAudio(id) { if (!S.audio.includes(id)) { S.audio.push(id); badge("media", 1); } },
+  sms(who, text, o) { push(Object.assign({ ch: "sms", who, text }, o || {})); },
+  mail(who, subj, text, o) { push(Object.assign({ ch: "mail", who, subj, text }, o || {})); },
+  call(who, lines, o) { incoming(who, lines, o || {}); },
+  ending(id, sec) { if (!S.ending) { S.ending = { id, at: gnow(), real: Date.now() + (liveCtx.live ? (sec || 10) * 1000 : 1500) }; save(); } }
+};
+
+function push(o) {
+  const d = o.delay || 0;
+  const it = { id: ++S.seq, ch: o.ch, who: o.who, text: o.text, subj: o.subj, at: liveCtx.at + d * 1000, dir: o.dir || "in",
+    showAt: liveCtx.live ? Date.now() + d * 1000 : 0, read: o.dir === "out", num: o.num, sign: o.sign, att: o.att, choices: o.choices, reply: o.reply, audio: o.audio };
+  if (o.tide) { const w = tide(liveCtx.at).word; it.tide = o.tide === "fake" ? OPP[w] : w; }
+  if (o.att) o.att.forEach(a => { if (a.t === "photo") api.addPhoto(a.id); if (a.t === "audio") api.addAudio(a.id); });
+  S.items.push(it); save();
+  return it;
+}
+
+// ---------------- engine ----------------
+function condOk(b) { return (b.need || []).every(f => S.f[f] || S.fired[f]) && !(b.not || []).some(f => S.f[f]); }
+function tick() {
+  if (!S || !S.started) return;
+  const n = gnow();
+  let changed = false;
+  for (let pass = 0; pass < 6; pass++) {
+    let any = false;
+    for (const b of ST.BEATS) {
+      if (S.fired[b.id]) continue;
+      if (!condOk(b)) { if (b.not && (b.not || []).some(f => S.f[f]) && S.due[b.id]) delete S.due[b.id]; continue; }
+      if (S.due[b.id] == null) { const t = b.at ? b.at(S) : metAt(b) + (b.delay || 0) * H; if (t == null) continue; S.due[b.id] = t; }
+      const due = quietEnd(S.due[b.id]);
+      if (n >= due) {
+        S.fired[b.id] = due; liveCtx = { at: due, live: (n - due) / S.clk.sp < 90e3 };
+        try { b.run(api); } catch (e) { console.error("beat", b.id, e); }
+        any = changed = true;
+      }
+    }
+    if (!any) break;
+  }
+  liveCtx = { at: n, live: true };
+  for (const k of Object.keys(S.a)) { const q = ST.ASKS[k]; if (q && q.until && S.f[q.until]) { delete S.a[k]; changed = true; } }
+  for (const l of ST.LEADS) { const k = "lead_" + l.id; if (!S.hints[k] && l.open(S) && !l.done(S)) { S.hints[k] = n; changed = true; } }
+  deliver();
+  if (S.ending && !S.ending.shown && Date.now() >= S.ending.real) { S.ending.shown = true; save(); showEnding(); }
+  if (changed) { save(); render(); }
+  clock();
+}
+function metAt(b) { const ft = S.ft || {}; let m = 0; for (const f of b.need || []) m = Math.max(m, ft[f] != null ? ft[f] : (S.fired[f] != null ? S.fired[f] : gnow())); return m; }
+function nextEvent() {
+  const n = gnow(); let m = Infinity;
+  for (const b of ST.BEATS) { if (S.fired[b.id] || !condOk(b)) continue; let t = S.due[b.id]; if (t == null) t = b.at ? b.at(S) : metAt(b) + (b.delay || 0) * H; if (t != null && t > n) m = Math.min(m, quietEnd(t)); }
+  return m;
+}
+
+// Notifications for items whose time has come
+const notified = new Set();
+function deliver() {
+  const now = Date.now();
+  let fresh = false;
+  for (const it of S.items) {
+    if (it.dir === "out" || it.read || notified.has(it.id)) continue;
+    if (it.showAt && it.showAt > now) continue;
+    notified.add(it.id);
+    if (!it.seenNote) { it.seenNote = true; fresh = true; if (bootDone) notify(it); }
+  }
+  if (fresh) { save(); render(); }
+}
+function visible(it) { return !it.showAt || it.showAt <= Date.now(); }
+
+// ---------------- UI: helpers ----------------
+function av(who) { const p = P[who] || {}; return `<div class="av" style="background:${p.color || "#8c9bb8"}">${esc((p.name || "?")[0])}</div>`; }
+function rich(t) {
+  return esc(t).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, a, u) => `<span class="chip" data-go="${u}">${a}</span>`);
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2400); }
+function badge() { renderBadges(); }
+let cur = "msg", thread = null, mailOpen = null;
+function show(v) {
+  if (v !== cur) stopPlayers();
+  cur = v;
+  document.querySelectorAll(".view").forEach(e => e.classList.toggle("on", e.id === "v-" + v));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "thread" && b.dataset.v === "msg") || (v === "mailr" && b.dataset.v === "mail")));
+  render();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (b.dataset.v === "media") S.mediaSeen = S.photos.length + S.audio.length; if (b.dataset.v === "note") S.noteSeen = S.clues.length; show(b.dataset.v); save(); });
+
+function renderBadges() {
+  if (!S) return;
+  const vis = S.items.filter(i => i.dir === "in" && visible(i) && !i.read);
+  const set = (id, n) => { const e = $("b-" + id); e.textContent = n; e.classList.toggle("on", n > 0); };
+  set("msg", vis.filter(i => i.ch === "sms").length);
+  set("mail", vis.filter(i => i.ch === "mail").length);
+  set("phone", vis.filter(i => i.ch === "vm" || i.ch === "missed").length);
+  set("media", Math.max(0, S.photos.length + S.audio.length - (S.mediaSeen || 0)));
+  set("note", Math.max(0, S.clues.length - (S.noteSeen || 0)));
+}
+
+function render() {
+  if (!S || !S.started) return;
+  renderBadges();
+  if (cur === "msg") renderMsgs();
+  else if (cur === "thread") renderThread();
+  else if (cur === "mail") renderMail();
+  else if (cur === "mailr") renderMailR();
+  else if (cur === "phone") { if (!(phoneTab === "vm" && players.length)) renderPhone(); }
+  else if (cur === "web") { if (webDirty || !$("v-web").dataset.ok) renderWeb(); }
+  else if (cur === "media") renderMedia();
+  else if (cur === "note") renderNote();
+}
+
+// ---------------- Messages ----------------
+function smsThreads() {
+  const m = {};
+  for (const it of S.items) if (it.ch === "sms" && visible(it)) (m[it.who] = m[it.who] || []).push(it);
+  return Object.entries(m).map(([who, l]) => ({ who, l: l.sort((a, b) => a.at - b.at || a.id - b.id) })).sort((a, b) => b.l[b.l.length - 1].at - a.l[a.l.length - 1].at);
+}
+function renderMsgs() {
+  const t = smsThreads();
+  $("v-msg").innerHTML = `<h2 class="vt">Messages</h2>` + (t.length ? `<div class="list">${t.map(x => { const last = x.l[x.l.length - 1], un = x.l.some(i => !i.read && i.dir === "in"); return `<button class="row${un ? " unread" : ""}" data-th="${x.who}">${av(x.who)}<div class="m"><b>${esc(P[x.who].name)}</b><span>${last.att && !last.text ? "Photo" : esc(last.text)}</span></div><span class="tm">${fmtWhen(last.at)}</span></button>`; }).join("")}</div>` : `<div class="empty">Nothing yet. Someone will be in touch.</div>`);
+  $("v-msg").querySelectorAll("[data-th]").forEach(b => b.onclick = () => { thread = b.dataset.th; show("thread"); });
+}
+let typingFor = 0;
+function renderThread() {
+  const who = thread, p = P[who], v = $("v-thread");
+  const l = S.items.filter(i => i.ch === "sms" && i.who === who).sort((a, b) => a.at - b.at || a.id - b.id);
+  const shown = l.filter(visible), pending = l.some(i => !visible(i));
+  shown.forEach(i => i.read = true);
+  let html = "", lastT = -1e15;
+  for (const i of shown) {
+    if (i.at - lastT > 30 * 6e4) html += `<div class="ts">${fmtWhen(i.at)}</div>`; lastT = i.at;
+    html += `<div class="bub${i.dir === "out" ? " out" : ""}">${i.num && who === "mara" ? `<span class="num">from ${i.num}</span>` : ""}${i.text ? rich(i.text) : ""}${i.sign ? "\n&mdash; " + esc(i.sign) : ""}${(i.att || []).map(attHtml).join("")}${i.tide ? `<span class="tide">&mdash; ${i.tide}</span>` : ""}</div>`;
+    if (i.choices && !i.chosen) html += `<div class="choices">${i.choices.map(c => `<button data-ch="${c.id}" data-it="${i.id}">${esc(c.label)}</button>`).join("")}</div>`;
+  }
+  if (pending) html += `<div class="typing">${esc(p.name)} is typing&hellip;</div>`;
+  const keep = v.querySelector(".comp input"), val = keep ? keep.value : "", foc = document.activeElement === keep;
+  const canReply = who !== "warden";
+  v.innerHTML = `<div class="th-h"><button class="back" data-tip="Back to Messages">&lsaquo;</button>${av(who)}<b>${esc(p.name)}${p.num && p.num !== p.name ? ` <small style="color:var(--mu);font-weight:400">${p.num}</small>` : ""}</b></div><div class="th-b">${html}</div>` +
+    (canReply ? `<form class="comp"><input placeholder="Message" autocomplete="off" enterkeyhint="send"><button class="pri" data-tip="Send">Send</button></form>` : "");
+  const b = v.querySelector(".th-b"); b.scrollTop = b.scrollHeight;
+  v.querySelector(".back").onclick = () => show("msg");
+  wireAtt(v);
+  v.querySelectorAll("[data-ch]").forEach(x => x.onclick = () => choose(+x.dataset.it, x.dataset.ch));
+  const f = v.querySelector(".comp");
+  if (f) { const inp = f.querySelector("input"); inp.value = val; if (foc) inp.focus(); f.onsubmit = e => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; inp.value = ""; sendReply("sms", who, t); }; }
+  save();
+  if (pending) { clearTimeout(typingFor); typingFor = setTimeout(() => cur === "thread" && renderThread(), 700); }
+  renderBadges();
+}
+function attHtml(a) {
+  if (a.t === "photo") return `<span class="att"><img data-ph="${a.id}" src="${photoUrl(a.id)}" alt="${esc(ME.PHOTOS[a.id].title)}"></span>`;
+  if (a.t === "audio") return `<span class="chip" data-au="${a.id}">&#9654; ${esc(ME.AUDIO[a.id].title)}</span>`;
+  if (a.t === "link") return `<span class="chip" data-go="${a.url}">&#127760; ${esc(a.url)}</span>`;
+  return "";
+}
+function wireAtt(root) {
+  root.querySelectorAll("[data-ph]").forEach(e => e.onclick = () => openPhoto(e.dataset.ph));
+  root.querySelectorAll("[data-go]").forEach(e => e.onclick = () => browse(e.dataset.go));
+  root.querySelectorAll("[data-au]").forEach(e => e.onclick = () => openAudio(e.dataset.au));
+}
+function choose(itemId, cid) {
+  const it = S.items.find(i => i.id === itemId); if (!it || it.chosen) return;
+  it.chosen = cid; const c = it.choices.find(c => c.id === cid);
+  liveCtx = { at: gnow(), live: true };
+  push({ ch: it.ch, who: it.who, text: c.label.replace(/^"|"$/g, ""), dir: "out", subj: it.subj ? "Re: " + it.subj : undefined });
+  try { ST.CHOICES[cid](api); } catch (e) { console.error(e); }
+  save(); render(); setTimeout(tick, 50);
+}
+function sendReply(ch, who, text) {
+  liveCtx = { at: gnow(), live: true };
+  push({ ch, who, text, dir: "out", subj: ch === "mail" ? "Re: " + (mailOpen && S.items.find(i => i.id === mailOpen) || {}).subj : undefined });
+  let done = false;
+  for (const id of Object.keys(S.a)) {
+    const q = ST.ASKS[id]; if (!q || q.who !== who) continue;
+    const n = norm(text), ws = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(w => hash(w));
+    const ok = q.test ? q.test(text, api) : ((q.ans || []).includes(hash(n)) || (q.words || []).some(h => ws.includes(h)));
+    if (ok) { delete S.a[id]; S.solved[id] = gnow(); try { q.right(api, text); } catch (e) { console.error(e); } done = true; break; }
+  }
+  if (!done) done = ST.onReply(who, text, api);
+  if (!done) {
+    const id = Object.keys(S.a).find(k => ST.ASKS[k] && ST.ASKS[k].who === who);
+    if (id) { const q = ST.ASKS[id], k = (S.hints["w_" + id] = (S.hints["w_" + id] || 0) + 1); const w = q.wrong[(k - 1) % q.wrong.length]; ch === "mail" ? api.mail(who, "Re:", w, { delay: 3 }) : api.sms(who, w, { delay: 3, tide: who === "mara" }); }
+  }
+  save(); render(); setTimeout(tick, 50);
+}
+
+// ---------------- Mail ----------------
+function renderMail() {
+  const l = S.items.filter(i => i.ch === "mail" && i.dir === "in" && visible(i)).sort((a, b) => b.at - a.at);
+  $("v-mail").innerHTML = `<h2 class="vt">Mail</h2>` + (l.length ? `<div class="list">${l.map(i => `<button class="row${i.read ? "" : " unread"}" data-m="${i.id}">${av(i.who)}<div class="m"><b>${esc(P[i.who].name)}</b><span>${esc(i.subj)}</span></div><span class="tm">${fmtWhen(i.at)}</span></button>`).join("")}</div>` : `<div class="empty">No mail.</div>`);
+  $("v-mail").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mailOpen = +b.dataset.m; show("mailr"); });
+}
+function renderMailR() {
+  const it = S.items.find(i => i.id === mailOpen); if (!it) return show("mail");
+  it.read = true;
+  const p = P[it.who], sent = S.items.filter(i => i.ch === "mail" && i.dir === "out" && i.who === it.who && i.at >= it.at && i.replyTo === it.id);
+  const canReply = it.who !== "tidemark";
+  const v = $("v-mailr");
+  v.innerHTML = `<div class="th-h"><button class="back" data-tip="Back to Mail">&lsaquo;</button><b>Mail</b></div><div style="flex:1;overflow:auto">
+<div class="ml-h"><h3>${esc(it.subj)}</h3><small>${esc(p.full)} &lt;${esc(p.mail || "")}&gt;<br>${fmtDay(it.at)} ${fmtTime(it.at)}</small></div>
+<div class="ml-b">${rich(it.text)}${(it.att || []).map(attHtml).join("")}</div>
+${it.choices && !it.chosen ? `<div class="ml-r"><div class="choices" style="align-self:flex-start;justify-content:flex-start">${it.choices.map(c => `<button data-ch="${c.id}">${esc(c.label)}</button>`).join("")}</div></div>` : ""}
+${sent.map(s => `<hr class="ml-sep"><div class="ml-b" style="color:#9fe6dc">You wrote, ${fmtWhen(s.at)}:\n${esc(s.text)}</div>`).join("")}
+${canReply ? `<div class="ml-r"><textarea placeholder="Write a reply to ${esc(p.name)}"></textarea><button class="pri" data-tip="Send the reply">Send reply</button></div>` : ""}</div>`;
+  v.querySelector(".back").onclick = () => show("mail");
+  wireAtt(v);
+  v.querySelectorAll("[data-ch]").forEach(x => x.onclick = () => choose(it.id, x.dataset.ch));
+  const ta = v.querySelector("textarea");
+  if (ta) v.querySelector(".ml-r:last-child .pri").onclick = () => { const t = ta.value.trim(); if (!t) return; ta.value = ""; sendMail(it, t); };
+  save(); renderBadges();
+}
+function sendMail(it, text) {
+  liveCtx = { at: gnow(), live: true };
+  const o = push({ ch: "mail", who: it.who, text, dir: "out", subj: "Re: " + it.subj }); o.replyTo = it.id;
+  let done = false;
+  for (const id of Object.keys(S.a)) {
+    const q = ST.ASKS[id]; if (!q || q.who !== it.who) continue;
+    const ws = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(w => hash(w));
+    const ok = q.test ? q.test(text, api) : ((q.ans || []).includes(hash(norm(text))) || (q.words || []).some(h => ws.includes(h)));
+    if (ok) { delete S.a[id]; S.solved[id] = gnow(); try { q.right(api, text); } catch (e) { console.error(e); } done = true; break; }
+  }
+  if (!done) done = ST.onReply(it.who, text, api);
+  if (!done) { const id = Object.keys(S.a).find(k => ST.ASKS[k] && ST.ASKS[k].who === it.who); if (id) { const q = ST.ASKS[id], k = (S.hints["w_" + id] = (S.hints["w_" + id] || 0) + 1); api.mail(it.who, "Re: " + it.subj, q.wrong[(k - 1) % q.wrong.length], { delay: 3 }); } }
+  toast("Sent"); save(); render(); setTimeout(tick, 50);
+}
+
+// ---------------- Phone ----------------
+let phoneTab = "recent", dialed = "";
+function renderPhone() {
+  const v = $("v-phone"); stopPlayers();
+  const seg = `<div class="seg">${[["recent", "Recents"], ["vm", "Voicemail"], ["pad", "Keypad"], ["ppl", "Contacts"]].map(([k, t]) => `<button data-pt="${k}" class="${phoneTab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  let body = "";
+  if (phoneTab === "recent") {
+    const l = S.items.filter(i => (i.ch === "callin" || i.ch === "callout" || i.ch === "missed") && visible(i)).sort((a, b) => b.at - a.at);
+    l.forEach(i => { if (i.ch === "missed") i.read = true; });
+    body = l.length ? `<div class="list">${l.map(i => `<button class="row" data-cl="${i.id}">${av(i.who)}<div class="m"><b style="${i.ch === "missed" ? "color:var(--bad)" : ""}">${esc(P[i.who] ? P[i.who].name : i.num)}</b><span>${i.ch === "missed" ? "Missed call" : i.ch === "callout" ? "Outgoing" : "Answered"}</span></div><span class="tm">${fmtWhen(i.at)}</span></button>`).join("")}</div>` : `<div class="empty">No calls.</div>`;
+  } else if (phoneTab === "vm") {
+    const l = S.items.filter(i => i.ch === "vm" && visible(i)).sort((a, b) => b.at - a.at);
+    body = l.length ? l.map(i => { i.read = true; return `<div class="vm"><b>${esc(P[i.who].name)}</b> <small style="color:var(--mu)">${fmtWhen(i.at)}</small><p>${esc(i.text)}</p>${i.audio ? `<div data-player="${i.audio}"></div>` : ""}</div>`; }).join("") : `<div class="empty">No voicemail.</div>`;
+  } else if (phoneTab === "pad") {
+    body = `<div class="dial">${esc(fmtNum(dialed)) || "&nbsp;"}</div><div class="pad">${"123456789*0#".split("").map(k => `<button data-k="${k}" data-tip="Press ${k}">${k}</button>`).join("")}</div><button class="callbtn" data-tip="Call this number">&#128222;</button><div style="text-align:center"><button id="padDel" data-tip="Delete the last digit">Delete</button></div>`;
+  } else {
+    const known = S.people.filter(id => P[id].num);
+    body = known.length ? `<div class="list">${known.map(id => `<button class="row" data-dial="${P[id].num}">${av(id)}<div class="m"><b>${esc(P[id].full)}</b><span>${P[id].num}</span></div></button>`).join("")}</div>` : `<div class="empty">No contacts with a number yet.</div>`;
+    body += `<p class="fine" style="margin-top:14px">Numbers you find anywhere can be dialled on the keypad.</p>`;
+  }
+  v.innerHTML = `<h2 class="vt">Phone</h2>` + seg + body;
+  v.querySelectorAll("[data-pt]").forEach(b => b.onclick = () => { phoneTab = b.dataset.pt; renderPhone(); });
+  v.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (dialed.length < 12) dialed += b.dataset.k; ME.SFX.key(b.dataset.k); renderPhone(); });
+  const del = $("padDel"); if (del) del.onclick = () => { dialed = dialed.slice(0, -1); renderPhone(); };
+  const cb = v.querySelector(".callbtn"); if (cb) cb.onclick = () => dialOut(dialed);
+  v.querySelectorAll("[data-dial]").forEach(b => b.onclick = () => { dialed = b.dataset.dial.replace(/\D/g, ""); phoneTab = "pad"; renderPhone(); });
+  v.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { const i = S.items.find(x => x.id === +b.dataset.cl); if (i && i.lines) showTranscript(i); });
+  v.querySelectorAll("[data-player]").forEach(e => players.push(ME.player(e, e.dataset.player)));
+  save(); renderBadges();
+}
+const fmtNum = d => d.length === 7 ? d.slice(0, 3) + "-" + d.slice(3) : d;
+let players = [];
+function stopPlayers() { players.forEach(p => p.stop()); players = []; }
+
+// incoming call
+let ringing = null, ringTO = 0;
+function incoming(who, lines, o) {
+  const at = liveCtx.at;
+  const canRing = liveCtx.live && !o.noAnswer && !document.hidden && !ringing && !callOn;
+  if (!canRing) { missed(who, lines, o, at); return; }
+  ringing = { who, lines, o, at };
+  ME.ring(S.opts.sound);
+  const p = P[who];
+  $("callCard").innerHTML = `${av(who).replace('class="av"', 'class="av" style="width:84px;height:84px;font-size:2rem;margin:10px auto;background:' + p.color + '"')}<div class="who">${esc(p.full)}</div><div class="st">${esc(p.num || "")} &middot; incoming call</div><div class="acts"><button class="dec" id="cDec" data-tip="Decline">&#10005;</button><button class="acc" id="cAcc" data-tip="Answer">&#128222;</button></div>`;
+  $("call").classList.add("on");
+  $("cAcc").onclick = answer; $("cDec").onclick = () => { endRing(); missed(who, lines, o, at); save(); render(); };
+  ringTO = setTimeout(() => { if (ringing) { endRing(); missed(who, lines, o, at); save(); render(); } }, 30000);
+  if (document.hidden) notifyRaw(p.full, "Incoming call");
+}
+function endRing() { clearTimeout(ringTO); ME.ring(false); ringing = null; $("call").classList.remove("on"); }
+function missed(who, lines, o, at) {
+  liveCtx.at = at;
+  if (!o.noAnswer) push({ ch: "missed", who, text: "" });
+  const it = push({ ch: "vm", who, text: o.vm || lines.map(l => l[1]).join(" "), audio: o.audio });
+  if (o.audio) S.audio.includes(o.audio) || S.audio.push(o.audio);
+  return it;
+}
+let callOn = false;
+function answer() {
+  const r = ringing; endRing(); if (!r) return;
+  liveCtx = { at: r.at, live: true };
+  const it = push({ ch: "callin", who: r.who, text: "" }); it.lines = r.lines; it.read = true;
+  playLines(r.who, r.lines, null);
+}
+function playLines(who, lines, after) {
+  callOn = true;
+  const p = P[who] || { full: who, color: "#8c9bb8" };
+  $("callCard").innerHTML = `<div class="who">${esc(p.full)}</div><div class="st" id="cSt">connected</div><div class="lines" id="cLines"></div><div class="ivr" id="cIvr"></div><div class="acts"><button class="dec" id="cEnd" data-tip="Hang up">&#10005;</button></div>`;
+  $("call").classList.add("on");
+  let i = 0, t0 = Date.now(), stop = false;
+  const box = $("cLines");
+  const end = () => { stop = true; callOn = false; try { speechSynthesis.cancel(); } catch (e) {} $("call").classList.remove("on"); save(); render(); };
+  $("cEnd").onclick = end;
+  function next() {
+    if (stop) return;
+    if (i >= lines.length) { $("cSt").textContent = "call ended"; if (after) after(box, end); else setTimeout(() => { if (!stop) end(); }, 2500); return; }
+    const [w, t] = lines[i++];
+    const d = document.createElement("div"); d.className = "ln" + (w === "y" ? " y" : ""); d.textContent = t; box.appendChild(d); box.scrollTop = box.scrollHeight;
+    const wait = Math.max(1600, t.length * 55);
+    if (S.opts.voice && w === "t" && !/^\[/.test(t) && window.speechSynthesis) {
+      const u = new SpeechSynthesisUtterance(t.replace(/\[[^\]]*\]/g, "")); u.rate = .95; u.pitch = who === "ruth" ? .8 : 1; u.onend = () => setTimeout(next, 300); speechSynthesis.speak(u);
+    } else setTimeout(next, wait);
+  }
+  next();
+}
+function showTranscript(i) { playLines(i.who, i.lines.slice(), null); }
+
+// outgoing calls
+function dialOut(num) {
+  const d = num.replace(/\D/g, "").slice(-7);
+  if (!d) return;
+  liveCtx = { at: gnow(), live: true };
+  const who = ST.NUMBERS[d];
+  const it = push({ ch: "callout", who: who && P[who] ? who : "unknown", text: "", num: fmtNum(d) }); it.read = true;
+  const L = (...a) => a.map(t => ["t", t]);
+  if (!who) { it.lines = L("[three rising tones]", "The number you have dialled is not in service."); ME.SFX.busy(); return playLines("unknown", it.lines); }
+  if (who === "fake") { it.lines = L("[three rising tones]", "The number you have dialled is not in service."); return playLines("unknown", it.lines); }
+  if (who === "juno") {
+    api.flag("calledWarden"); api.clue("Calling Juno's number, 555-0163, gets: Saltmere Energy security operations, the WARDEN desk.");
+    it.lines = L("[it rings once]", "You've reached security operations at Saltmere Energy. The WARDEN desk.", "This line is monitored and recorded.", "Please hold.", "[silence, then the line closes]");
+    return playLines("juno", it.lines);
+  }
+  if (who === "ruth") {
+    it.lines = L("Harrow Point harbour office. Nobody can come to the phone.", "Press 1 for the tide. Press 2 to leave a message.");
+    return playLines("ruth", it.lines, (box, end) => ivr([["1", "1 Tide"], ["2", "2 Message"]], k => {
+      if (k === "1") { const t = tide(gnow()); line(box, "The tide is " + t.word + ", " + t.h.toFixed(1) + " metres. Goodbye."); setTimeout(end, 2600); }
+      else leaveMsg(box, end, txt => {
+        const ws = txt.toLowerCase().split(/[^a-z0-9]+/).map(hash);
+        if (["f2b793c1", "c8fd8136", "d9c1b85c"].some(h => ws.includes(h))) { api.flag("dropDone"); api.clue("Left Ruth Ilsley a message about the keepers' log."); }
+        else api.flag("ruthMsg");
+      });
+    }));
+  }
+  if (who === "dex") { it.lines = L("Dex Okafor, Ledger. I'm out chasing something. Email's quicker: dex@hpledger.news."); return playLines("dex", it.lines); }
+  if (who === "saltmere") {
+    it.lines = L("Thank you for calling Saltmere Energy. Power from the tide.", "For community relations, press 2. For security operations, press 9.");
+    return playLines("unknown", it.lines, (box, end) => ivr([["2", "2 Community"], ["9", "9 Security"]], k => {
+      if (k === "2") { line(box, "Ellis Varga is not available. Please email e.varga@saltmere-energy.com."); setTimeout(end, 3000); }
+      else { line(box, "Transferring you to security operations, extension 555-0163. The WARDEN desk."); api.flag("calledWarden"); api.clue("Saltmere's switchboard: security operations, the WARDEN desk, is 555-0163."); setTimeout(() => { line(box, "[the line closes]"); setTimeout(end, 1800); }, 2600); }
+    }));
+  }
+  if (who === "ledger") { it.lines = L("Harrow Point Ledger newsroom. Leave a message after the tone.", "[beep]"); return playLines("unknown", it.lines, (box, end) => leaveMsg(box, end, () => {})); }
+  return playLines(who, L("[it rings and rings]"));
+}
+function line(box, t) { const d = document.createElement("div"); d.className = "ln"; d.textContent = t; box.appendChild(d); box.scrollTop = box.scrollHeight; }
+function ivr(keys, cb) { const e = $("cIvr"); e.innerHTML = keys.map(([k, l]) => `<button data-iv="${k}">${l}</button>`).join(""); e.querySelectorAll("[data-iv]").forEach(b => b.onclick = () => { ME.SFX.key(b.dataset.iv); e.innerHTML = ""; cb(b.dataset.iv); }); }
+function leaveMsg(box, end, cb) {
+  line(box, "Leave your message after the tone. [beep]"); ME.SFX.beep();
+  const e = $("cIvr"); e.innerHTML = `<form style="display:flex;gap:6px;width:100%"><input placeholder="Say your message (type it)" autocomplete="off"><button class="pri">Done</button></form>`;
+  const f = e.querySelector("form"); f.querySelector("input").focus();
+  f.onsubmit = ev => { ev.preventDefault(); const t = f.querySelector("input").value.trim(); e.innerHTML = ""; const d = document.createElement("div"); d.className = "ln y"; d.textContent = t || "[silence]"; box.appendChild(d); line(box, "Message saved. Goodbye."); cb(t); save(); setTimeout(() => { end(); setTimeout(tick, 50); }, 1800); };
+}
+
+// ---------------- Browser ----------------
+let srcOn = false, lastPage = null, webDirty = false;
+const cleanUrl = u => String(u || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+(\?|$)/, "$1");
+function browse(u, noHist) {
+  u = cleanUrl(u) || "seek.search";
+  if (!noHist && S.br.url !== u) { S.br.back.push(S.br.url); if (S.br.back.length > 60) S.br.back.shift(); }
+  S.br.url = u; srcOn = false; webDirty = true; save();
+  if (cur !== "web") show("web"); else renderWeb();
+}
+function renderWeb() {
+  const v = $("v-web"); v.dataset.ok = "1"; webDirty = false;
+  stopPlayers();
+  liveCtx = { at: gnow(), live: true };
+  let pg = null;
+  try { pg = SI.route(S.br.url, api); } catch (e) { console.error(e); }
+  if (!pg && !/\s/.test(S.br.url) && !S.br.url.includes(".")) { browse("seek.search?q=" + encodeURIComponent(S.br.url), true); return; }
+  if (!pg) pg = { title: "Can't find the server", cls: "st-plain", html: `<div class="nf"><h2>Can't find the server</h2><p>Nothing answers at <b>${esc(S.br.url.split("?")[0])}</b>.</p></div>` };
+  lastPage = pg;
+  const dom = S.br.url.split(/[/?]/)[0];
+  if (pg.title !== "Can't find the server" && !S.visited.includes(dom) && dom !== "seek.search") S.visited.push(dom);
+  v.innerHTML = `<div class="br-bar"><button id="brB" data-tip="Back">&lsaquo;</button><form id="brF" style="flex:1;display:flex"><input id="brU" value="${esc(S.br.url)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form><button id="brR" data-tip="Reload the page">&#8635;</button><button id="brS" data-tip="View the page's source code">&lt;/&gt;</button><button id="brH" data-tip="Go to Seek, the search engine">&#8962;</button></div>
+${S.visited.length ? `<div class="bm">${S.visited.slice(-10).map(d => `<button data-bm="${esc(d)}" data-tip="Go to ${esc(d)}">${esc(d)}</button>`).join("")}</div>` : ""}
+<div class="br-page"><div class="site ${pg.cls || ""}">${pg.html}</div></div><pre class="br-src"></pre>`;
+  $("brB").onclick = () => { if (S.br.back.length) browse(S.br.back.pop(), true); };
+  $("brH").onclick = () => browse("seek.search");
+  $("brR").onclick = () => renderWeb();
+  $("brF").onsubmit = e => { e.preventDefault(); $("brU").blur(); browse($("brU").value); };
+  $("brS").onclick = () => { srcOn = !srcOn; $("brS").classList.toggle("on", srcOn); const pre = v.querySelector(".br-src"); pre.classList.toggle("on", srcOn); v.querySelector(".br-page").style.display = srcOn ? "none" : ""; if (srcOn) pre.innerHTML = srcHtml(pg); };
+  v.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => browse(b.dataset.bm));
+  const site = v.querySelector(".site");
+  site.querySelectorAll("a[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); browse(a.dataset.go); });
+  site.querySelectorAll("[data-photo]").forEach(e => { const id = e.dataset.photo; api.addPhoto(id); e.innerHTML = `<img class="ph" src="${photoUrl(id)}" alt="${esc(ME.PHOTOS[id].title)}">`; e.onclick = () => openPhoto(id); });
+  site.querySelectorAll("[data-audio]").forEach(e => { api.addAudio(e.dataset.audio); players.push(ME.player(e, e.dataset.audio)); });
+  site.querySelectorAll("form[data-form]").forEach(f => f.onsubmit = e => { e.preventDefault(); const vals = {}; new FormData(f).forEach((val, k) => vals[k] = val); liveCtx = { at: gnow(), live: true }; const u = SI.submit(f.dataset.form, vals, api); save(); if (u) browse(u); setTimeout(tick, 50); });
+  site.querySelectorAll("[data-ics]").forEach(b => b.onclick = () => ics("Tidemark capture ready", S.capAt));
+  v.querySelector(".br-page").scrollTop = 0;
+  save(); setTimeout(tick, 50);
+}
+function srcHtml(pg) {
+  const raw = `<!DOCTYPE html>\n<html>\n<head><title>${pg.title}</title></head>\n<body>\n${pg.html.replace(/data-go=/g, "href=")}\n</body>\n</html>`;
+  return esc(raw).replace(/&lt;!--[\s\S]*?--&gt;/g, m => `<span class="cm">${m}</span>`);
+}
+function ics(title, g) {
+  const d = gdate(g), z = x => String(x).padStart(2, "0"), st = d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + "T" + z(d.getUTCHours()) + z(d.getUTCMinutes()) + "00Z";
+  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Undertow//EN", "BEGIN:VEVENT", "UID:undertow-" + g + "@undertow", "DTSTAMP:" + st, "DTSTART:" + st, "SUMMARY:" + title, "DESCRIPTION:Open Undertow.", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  download("undertow-reminder.ics", body, "text/calendar");
+}
+function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+// ---------------- Media ----------------
+const purl = {};
+function photoUrl(id) { if (!purl[id]) purl[id] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ME.PHOTOS[id].svg(api)); return purl[id]; }
+function renderMedia() {
+  const v = $("v-media");
+  const ph = S.photos.map(id => `<div class="tile" data-ph="${id}"><img src="${photoUrl(id)}" alt=""><b>${esc(ME.PHOTOS[id].title)}</b></div>`).join("");
+  const au = S.audio.map(id => `<div class="tile au" data-au="${id}">&#127911;<b>${esc(ME.AUDIO[id].title)}</b></div>`).join("");
+  v.innerHTML = `<h2 class="vt">Media</h2>` + (ph || au ? `<div class="grid">${ph}${au}</div><p class="fine" style="margin-top:12px">Pinch or use + to zoom into a photo. Drag to look around.</p>` : `<div class="empty">Photos and recordings you receive are kept here.</div>`);
+  wireAtt(v);
+}
+function openAudio(id) {
+  stopPlayers();
+  $("setCard").innerHTML = `<div class="hd"><h3>${esc(ME.AUDIO[id].title)}</h3><button id="auX" data-tip="Close">Done</button></div><div id="auBox"></div>`;
+  $("sets").classList.add("on");
+  players.push(ME.player($("auBox"), id));
+  $("auX").onclick = () => { stopPlayers(); $("sets").classList.remove("on"); };
+}
+// photo viewer with pinch and pan
+const pv = { s: 1, x: 0, y: 0, w: 1600, h: 1200, pts: new Map(), d0: 0, s0: 1 };
+function openPhoto(id) {
+  api.addPhoto(id);
+  const p = ME.PHOTOS[id];
+  $("pvT").textContent = p.title; $("pvImg").src = photoUrl(id);
+  $("pvInfo").innerHTML = p.info(api).map(esc).join("<br>"); $("pvInfo").classList.remove("on");
+  $("pv").classList.add("on"); requestAnimationFrame(fitPhoto); save();
+}
+function fitPhoto() { const b = $("pvBox").getBoundingClientRect(); pv.s = Math.min(b.width / pv.w, b.height / pv.h); pv.min = pv.s; pv.x = (b.width - pv.w * pv.s) / 2; pv.y = (b.height - pv.h * pv.s) / 2; applyPv(); }
+function applyPv() { const i = $("pvImg"); i.style.width = pv.w + "px"; i.style.height = pv.h + "px"; i.style.transform = `translate(${pv.x}px,${pv.y}px) scale(${pv.s})`; }
+function zoomAt(f, cx, cy) { const ns = Math.max(pv.min, Math.min(pv.min * 14, pv.s * f)); pv.x = cx - (cx - pv.x) * ns / pv.s; pv.y = cy - (cy - pv.y) * ns / pv.s; pv.s = ns; applyPv(); }
+(function () {
+  const box = $("pvBox"), rel = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let last = null, lastTap = 0;
+  box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); pv.pts.set(e.pointerId, rel(e)); if (pv.pts.size === 2) { const [a, b] = [...pv.pts.values()]; pv.d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pv.s0 = pv.s; } last = rel(e); const t = Date.now(); if (t - lastTap < 300) zoomAt(2.5, ...rel(e)); lastTap = t; });
+  box.addEventListener("pointermove", e => {
+    if (!pv.pts.has(e.pointerId)) return; pv.pts.set(e.pointerId, rel(e));
+    if (pv.pts.size === 2) { const [a, b] = [...pv.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt(pv.s0 * d / pv.d0 / pv.s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+    else if (last) { const p = rel(e); pv.x += p[0] - last[0]; pv.y += p[1] - last[1]; last = p; applyPv(); }
+  });
+  const up = e => { pv.pts.delete(e.pointerId); last = pv.pts.size ? [...pv.pts.values()][0] : null; };
+  box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  box.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, ...rel(e)); }, { passive: false });
+  const mid = () => { const r = box.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+  $("pvP").onclick = () => zoomAt(1.6, ...mid()); $("pvM").onclick = () => zoomAt(1 / 1.6, ...mid()); $("pvR").onclick = fitPhoto;
+  $("pvX").onclick = () => $("pv").classList.remove("on"); $("pvI").onclick = () => $("pvInfo").classList.toggle("on");
+})();
+
+// ---------------- Notebook ----------------
+let noteTab = "notes";
+function renderNote() {
+  const v = $("v-note");
+  const seg = `<div class="seg">${[["notes", "Notes"], ["clues", "Clues"], ["ppl", "People"], ["board", "Board"], ["leads", "Stuck?"]].map(([k, t]) => `<button data-nt="${k}" class="${noteTab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  let body = "";
+  if (noteTab === "notes") body = `<textarea id="notes" placeholder="Your notes. Plates, numbers, names, times: anything.">${esc(S.notes)}</textarea>`;
+  else if (noteTab === "clues") body = S.clues.length ? S.clues.slice().reverse().map((c, i) => { const k = S.clues.length - 1 - i; return `<div class="clue"><button data-pin="c${k}" data-tip="Pin this clue to the board">${S.board["c" + k] ? "Pinned" : "Pin"}</button>${esc(c.t)}<small>${fmtDay(c.at)} ${fmtTime(c.at)}</small></div>`; }).join("") : `<div class="empty">Things you learn are logged here.</div>`;
+  else if (noteTab === "ppl") body = S.people.length ? S.people.map(id => `<div class="pp">${av(id)}<div><b>${esc(P[id].full)}</b><small>${esc(P[id].role)}</small>${P[id].num ? `<small>${P[id].num}</small>` : ""}${P[id].mail ? `<small>${P[id].mail}</small>` : ""}</div></div>`).join("") : `<div class="empty">Nobody yet.</div>`;
+  else if (noteTab === "board") {
+    const cards = [...S.people.map(id => ["p" + id, P[id].full, P[id].role, true]), ...S.clues.map((c, k) => ["c" + k, "Clue", c.t, false]).filter(c => S.board[c[0]])];
+    body = `<div class="bwrap"><div id="board">${cards.map(([k, t, s, per], i) => { const p = S.board[k] && S.board[k].x != null ? S.board[k] : { x: 14 + (i % 2) * 196, y: 20 + Math.floor(i / 2) * 150 }; return `<div class="bcard${per ? " per" : ""}" data-k="${k}" style="left:${p.x}px;top:${p.y}px"><b>${esc(t)}</b>${esc(s)}</div>`; }).join("")}</div></div>`;
+  } else {
+    const n = gnow(), open = ST.LEADS.filter(l => l.open(S) && !l.done(S)), done = ST.LEADS.filter(l => l.open(S) && l.done(S));
+    body = `<p class="fine">Open leads. A hint unlocks after a lead has been open for a while (4 and 12 game hours).</p>` + (open.length ? "" : `<div class="empty">Nothing open right now. Wait. They'll be in touch.</div>`) +
+      open.map(l => { const since = leadSince(l), got = S.hints[l.id] || 0, avail = (n - since >= 4 * H ? 1 : 0) + (n - since >= 12 * H ? 1 : 0); return `<div class="lead"><b>${esc(l.title)}</b>${l.hints.slice(0, got).map(h => `<p>${esc(h)}</p>`).join("")}${got < 2 ? (got < avail ? `<button data-hint="${l.id}" data-tip="Show a hint for this lead">Show hint ${got + 1} of 2</button>` : `<div class="fine" style="margin-top:6px">Hint ${got + 1} unlocks ${fmtWhen(since + (got ? 12 : 4) * H)}</div>`) : ""}</div>`; }).join("") +
+      done.map(l => `<div class="lead done"><b>&#10003; ${esc(l.title)}</b></div>`).join("");
+  }
+  const keepScroll = v.scrollTop;
+  v.innerHTML = `<h2 class="vt">Notebook</h2>` + seg + body;
+  v.scrollTop = keepScroll;
+  v.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { noteTab = b.dataset.nt; v.scrollTop = 0; renderNote(); });
+  const ta = $("notes"); if (ta) ta.oninput = () => { S.notes = ta.value; save(); };
+  v.querySelectorAll("[data-pin]").forEach(b => b.onclick = () => { const k = b.dataset.pin; if (S.board[k]) delete S.board[k]; else S.board[k] = {}; save(); renderNote(); });
+  v.querySelectorAll("[data-hint]").forEach(b => b.onclick = () => { S.hints[b.dataset.hint] = (S.hints[b.dataset.hint] || 0) + 1; S.hintsUsed = (S.hintsUsed || 0) + 1; save(); renderNote(); });
+  v.querySelectorAll(".bcard").forEach(c => {
+    let sx, sy, ox, oy;
+    c.onpointerdown = e => { c.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = c.offsetLeft; oy = c.offsetTop; c.style.zIndex = 5; };
+    c.onpointermove = e => { if (sx == null) return; c.style.left = Math.max(0, ox + e.clientX - sx) + "px"; c.style.top = Math.max(6, oy + e.clientY - sy) + "px"; };
+    c.onpointerup = () => { sx = null; c.style.zIndex = ""; S.board[c.dataset.k] = { x: c.offsetLeft, y: c.offsetTop }; save(); };
+  });
+}
+function leadSince(l) { const k = "lead_" + l.id; if (!S.hints[k]) { S.hints[k] = gnow(); save(); } return S.hints[k]; }
+
+// ---------------- banner / notifications ----------------
+let banT = 0;
+function notify(it) {
+  if (it.dir === "out" || it.ch === "callin" || it.ch === "callout") return;
+  const p = P[it.who] || {}, t = it.ch === "missed" ? "Missed call" : it.ch === "vm" ? "New voicemail" : it.ch === "mail" ? it.subj : (it.text || "Photo");
+  if (S.opts.sound) (it.who === "warden" ? ME.SFX.warden : it.ch === "mail" ? ME.SFX.mail : ME.SFX.sms)();
+  if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  const viewing = (cur === "thread" && thread === it.who && it.ch === "sms");
+  if (!viewing) {
+    $("banAv").outerHTML = av(it.who).replace('class="av"', 'class="av" id="banAv"');
+    $("banT").textContent = p.name || "Undertow"; $("banS").textContent = t;
+    $("ban").classList.add("on"); clearTimeout(banT); banT = setTimeout(() => $("ban").classList.remove("on"), 4500);
+    $("ban").onclick = () => { $("ban").classList.remove("on"); if (it.ch === "sms") { thread = it.who; show("thread"); } else if (it.ch === "mail") { mailOpen = it.id; show("mailr"); } else { phoneTab = it.ch === "vm" ? "vm" : "recent"; show("phone"); } };
+  }
+  if (document.hidden) notifyRaw(p.name || "Undertow", t);
+}
+function notifyRaw(t, b) { try { if (S.opts.notif && "Notification" in window && Notification.permission === "granted") new Notification(t, { body: b, icon: "icon-192.png", tag: "ut" + Date.now() }); } catch (e) {} }
+
+function clock() {
+  if (!S || !S.started) return;
+  const n = gnow();
+  $("clock").textContent = gdate(n).toLocaleDateString(undefined, { weekday: "short" }) + " " + fmtTime(n);
+  document.body.classList.toggle("fast", S.clk.sp !== 1);
+  document.body.classList.toggle("test", !!S.opts.test);
+}
+$("skipBtn").onclick = () => {
+  const t = nextEvent();
+  if (!isFinite(t)) { toast("Nothing is scheduled. Someone is waiting on you."); return; }
+  skipTo(t + 1000); toast("Skipped to " + fmtDay(t) + " " + fmtTime(t)); tick(); render();
+};
+
+// ---------------- settings ----------------
+$("setBtn").onclick = openSettings;
+function openSettings() {
+  const o = S.opts;
+  $("setCard").innerHTML = `<div class="hd"><h3>Settings</h3><button id="sX" data-tip="Close Settings">Done</button></div>
+<div class="srow"><label>Your name<small>What people in the game call you</small></label><input id="sName" style="max-width:160px" value="${esc(S.name)}"></div>
+<div class="srow"><label for="sFast">Fast mode<small>One game hour passes every 30 seconds, and you can skip ahead. For trying it out.</small></label><input type="checkbox" id="sFast" ${S.clk.sp !== 1 ? "checked" : ""}></div>
+<div class="srow"><label for="sQuiet">Quiet hours<small>Nobody contacts you between <input id="sQs" type="number" min="0" max="23" value="${o.qs}" style="width:58px;padding:4px"> and <input id="sQe" type="number" min="0" max="23" value="${o.qe}" style="width:58px;padding:4px"> o'clock</small></label><input type="checkbox" id="sQuiet" ${o.quiet ? "checked" : ""}></div>
+<div class="srow"><label for="sSnd">Sounds<small>Ringtone, message tones</small></label><input type="checkbox" id="sSnd" ${o.sound ? "checked" : ""}></div>
+<div class="srow"><label for="sVoice">Read calls aloud<small>Uses your device's voice</small></label><input type="checkbox" id="sVoice" ${o.voice ? "checked" : ""}></div>
+<div class="srow"><label for="sNot">Alerts while the app is open in the background</label><input type="checkbox" id="sNot" ${o.notif ? "checked" : ""}></div>
+<div class="srow"><label for="sTest">Test mode<small>Skip buttons for testing</small></label><input type="checkbox" id="sTest" ${o.test ? "checked" : ""}></div>
+${o.test ? `<div class="btns" style="margin:6px 0 10px"><button data-sk="1">+1 h</button><button data-sk="6">+6 h</button><button data-sk="24">+1 day</button><button data-sk="168">+1 week</button><button id="sNext">Next event</button></div>` : ""}
+<h3 style="margin-top:14px">Save</h3><p class="fine">Your progress is saved on this device. Keep a copy, or move it to another device.</p>
+<div class="btns"><button id="sExp" data-tip="Download your save as a file">Export file</button><button id="sCopy" data-tip="Copy your save as text">Copy save code</button><button id="sImp" data-tip="Load a save file or code">Import</button></div>
+<input type="file" id="sFile" accept=".json,application/json,text/plain" style="display:none">
+<div class="btns" style="margin-top:12px">${S.ending && S.ending.shown ? `<button id="sEnd" data-tip="See your ending again">Your ending</button>` : ""}<button id="sHelp" data-tip="How to play">How to play</button><button class="bad" id="sReset" data-tip="Erase everything and start again">Start over</button></div>
+<p class="fine" style="margin-top:14px">Undertow ${VERSION}. Chapter 1: Slack Water. Everyone in it is made up. Nothing contacts you outside this app.</p>`;
+  $("sets").classList.add("on");
+  $("sX").onclick = () => $("sets").classList.remove("on");
+  $("sName").onchange = e => { S.name = e.target.value.trim().slice(0, 24); save(); };
+  $("sFast").onchange = e => { setSpeed(e.target.checked ? FAST : 1); S.opts.fast = e.target.checked; save(); clock(); };
+  $("sQuiet").onchange = e => { o.quiet = e.target.checked; save(); };
+  $("sQs").onchange = e => { o.qs = Math.max(0, Math.min(23, +e.target.value | 0)); save(); };
+  $("sQe").onchange = e => { o.qe = Math.max(0, Math.min(23, +e.target.value | 0)); save(); };
+  $("sSnd").onchange = e => { o.sound = e.target.checked; save(); };
+  $("sVoice").onchange = e => { o.voice = e.target.checked; save(); };
+  $("sNot").onchange = e => { o.notif = e.target.checked; if (o.notif && "Notification" in window && Notification.permission === "default") Notification.requestPermission(); save(); };
+  $("sTest").onchange = e => { o.test = e.target.checked; save(); clock(); openSettings(); };
+  $("setCard").querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { skipTo(gnow() + +b.dataset.sk * H); tick(); render(); toast("Now " + fmtDay(gnow()) + " " + fmtTime(gnow())); });
+  const nx = $("sNext"); if (nx) nx.onclick = () => $("skipBtn").onclick();
+  $("sExp").onclick = () => { save(true); download("undertow-save-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(S), "application/json"); };
+  $("sCopy").onclick = () => { const t = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Save code copied"), () => prompt("Copy this save code:", t)); };
+  $("sImp").onclick = () => {
+    const t = prompt("Paste a save code, or leave empty to choose a file:");
+    if (t) return importSave(t);
+    $("sFile").click();
+  };
+  $("sFile").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(importSave); };
+  $("sHelp").onclick = howTo;
+  if ($("sEnd")) $("sEnd").onclick = () => { $("sets").classList.remove("on"); showEnding(); };
+  $("sReset").onclick = () => { if (confirm("Erase all progress and start again?")) { resetting = true; clearTimeout(saveT); localStorage.removeItem(KEY); location.reload(); } };
+}
+function importSave(t) {
+  try {
+    t = t.trim(); const s = JSON.parse(t[0] === "{" ? t : decodeURIComponent(escape(atob(t))));
+    if (!s || s.v !== 1 || !s.clk) throw 0;
+    S = s; save(true); resetting = true; toast("Save loaded"); location.reload();
+  } catch (e) { alert("That isn't an Undertow save."); }
+}
+function howTo() {
+  $("setCard").innerHTML = `<div class="hd"><h3>How to play</h3><button id="hX" data-tip="Close">Done</button></div>
+<p>Undertow runs in real time. People will text, email and call you on their own schedule, over days and weeks. Some of them are lying.</p>
+<p><b>Answer them.</b> Reply in Messages or Mail. When someone asks you something, your reply is your answer.</p>
+<p><b>Look things up.</b> The Browser reaches the town's websites. Start at Seek. Look at a page's source (&lt;/&gt;): people leave things in there.</p>
+<p><b>Look closely.</b> Photos zoom a long way. Recordings can be sped up.</p>
+<p><b>Call people.</b> Any number you find can be dialled on the Phone keypad.</p>
+<p><b>Keep notes.</b> The Notebook logs what you learn. Pin clues to the board. If you're stuck, its <i>Stuck?</i> page has hints that unlock over time.</p>
+<p><b>Waiting is part of it.</b> Some things can't be hurried: a newspaper prints when it prints. Close the app; it keeps time while you're away.</p>`;
+  $("sets").classList.add("on"); $("hX").onclick = () => $("sets").classList.remove("on");
+}
+
+// ---------------- ending ----------------
+function showEnding() {
+  const e = ST.ENDINGS[S.ending.id], days = Math.max(1, Math.round((Date.now() - S.started) / D));
+  const extra = [];
+  if (S.f.burned) extra.push("You told Varga about Gannet Rock. Someone was waiting there.");
+  if (S.f.junoExposed) extra.push("You found out who Juno really is." + ((S.trust.dex || 0) >= 2 ? " Dex is running the story: look at the Ledger's front page." : ""));
+  if (S.f.fakeCaught) extra.push("You caught the message that wasn't from Mara.");
+  const solved = Object.keys(S.solved).length + ["postOpen", "dropDone", "capReq", "sawLog", "doorOpen"].filter(f => S.f[f]).length;
+  $("endCard").innerHTML = `<div class="tag">CHAPTER 1 COMPLETE</div><div class="big" style="font-size:1.6rem;letter-spacing:.1em">${esc(e.title)}</div><p>${esc(e.text)}</p>${extra.map(x => `<p class="fine">${esc(x)}</p>`).join("")}
+<div class="stat"><span>Days played</span><b>${days}</b></div><div class="stat"><span>Puzzles solved</span><b>${solved}</b></div><div class="stat"><span>Hints used</span><b>${S.hintsUsed || 0}</b></div><div class="stat"><span>Mara's trust</span><b>${S.trust.mara}</b></div><div class="stat"><span>Dex's trust</span><b>${S.trust.dex}</b></div><div class="stat"><span>Things you let slip</span><b>${S.leaks}</b></div>
+<p style="margin-top:14px">Chapter 2 is coming. When it's ready, they'll find you.</p><p class="fine">Keep this save: export it from Settings.</p><div class="btns" style="justify-content:center"><button class="pri" id="eX">Close</button></div>`;
+  $("endc").classList.add("on"); $("eX").onclick = () => $("endc").classList.remove("on");
+}
+
+// ---------------- intro ----------------
+function intro() {
+  $("introCard").innerHTML = `<div class="tag">A GAME THAT RUNS IN REAL TIME</div><div class="big">UNDERTOW</div>
+<p>Somewhere online there is a file. Most people never find it. You did, or it found you.</p>
+<p>Once you're in, people will start getting in touch: texts, emails, calls, over days and weeks. They'll ask you to look into things. Some of them will lie to you. <b>You don't play it. It plays out around you.</b></p>
+<div class="srow" style="border:0"><label>Your name<small>What they'll call you</small></label><input id="iName" style="max-width:170px" placeholder="First name" autocomplete="given-name"></div>
+<label class="radio"><input type="radio" name="pace" value="real" checked><span><b>Real time</b><small>The way it's meant to be played. Chapter 1 takes about two weeks.</small></span></label>
+<label class="radio"><input type="radio" name="pace" value="fast"><span><b>Fast</b><small>One game hour every 30 seconds, with a skip button. An evening.</small></span></label>
+<div class="srow"><label for="iQuiet">Quiet hours<small>No contact between 22:00 and 08:00</small></label><input type="checkbox" id="iQuiet" checked></div>
+<div class="srow"><label for="iOk">I understand Undertow is fiction. Everyone in it is made up, and nothing will contact me outside this app.</label><input type="checkbox" id="iOk"></div>
+<div class="btns" style="margin-top:12px"><button class="pri" id="iGo" disabled data-tip="Start the game">Open the file</button><button id="iImp" data-tip="Load a save from another device">Import a save</button><button id="iHelp" data-tip="How to play">How to play</button></div>
+<p class="fine" style="margin-top:12px">Undertow ${VERSION}. Add it to your Home Screen so it's always to hand.</p>`;
+  $("intro").classList.add("on");
+  $("iOk").onchange = e => $("iGo").disabled = !e.target.checked;
+  $("iHelp").onclick = howTo;
+  $("iImp").onclick = () => { const t = prompt("Paste a save code, or leave empty to choose a file:"); if (t) importSave(t); else { const f = document.createElement("input"); f.type = "file"; f.onchange = () => f.files[0] && f.files[0].text().then(importSave); f.click(); } };
+  $("iGo").onclick = () => {
+    ME.ac();
+    const fast = document.querySelector("input[name=pace]:checked").value === "fast";
+    S = fresh(); S.name = $("iName").value.trim().slice(0, 24); S.epoch = Date.now(); S.started = Date.now();
+    S.clk = { ra: Date.now(), ga: 0, sp: fast ? FAST : 1 }; S.opts.fast = fast; S.opts.quiet = $("iQuiet").checked;
+    S.f.start = true; save(true);
+    $("intro").classList.remove("on");
+    show("msg"); tick();
+  };
+}
+
+// ---------------- boot ----------------
+let bootDone = false;
+S = load();
+if (!S) { S = fresh(); intro(); }
+else {
+  // calls cannot ring across a reload
+  bootDone = false; tick(); render(); clock();
+}
+bootDone = true;
+// mark backlog as notified silently on boot, then show one banner summary
+(function () { if (!S.started) return; const un = S.items.filter(i => i.dir === "in" && !i.read && visible(i)); un.forEach(i => notified.add(i.id)); if (un.length) toast(un.length + " new while you were away"); })();
+setInterval(tick, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); render(); } else save(true); });
+addEventListener("pagehide", () => save(true));
+addEventListener("pointerdown", () => ME.ac(), { once: true });
+window.__updBusy = () => !!(ringing || callOn || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)));
+window.__ut = { get S() { return S; }, api, openPhoto, openAudio, tick, render, gnow, skipTo, nextEvent, browse, show, sendReply, dialOut, choose, hash, norm, tide, buoy, VERSION, setSpeed, get thread() { return thread; }, set thread(v) { thread = v; } };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+})();
+</script>
+
+<!-- Hover hints (Dec 2026 audit): every button shows a hint pop-up on hover with a mouse or trackpad -->
+<script>
+(function () {
+  var H = {"setBtn": "Open Settings", "t-msg": "Text messages", "t-mail": "Email", "t-phone": "Calls, voicemail and the keypad", "t-web": "The web browser", "t-media": "Photos and recordings", "t-note": "Your notebook, clues and hints", "=Notes": "Your own notes", "=Clues": "Everything you've learned", "=People": "Everyone you've met", "=Board": "Your case board: drag cards around", "=Stuck?": "Open leads and hints", "=Recents": "Recent calls", "=Voicemail": "Voicemail", "=Keypad": "Dial a number", "=Contacts": "People with phone numbers", "=Send": "Send", "=Done": "Close this window", "=Close": "Close this window", "=Pin": "Pin this clue to the board", "=Pinned": "Unpin this clue", "=Delete": "Delete the last digit", "#": "Press %", "*": "Press %"};
+  var tip = document.createElement("div"); tip.id = "hoverHint"; tip.setAttribute("role", "tooltip");
+  tip.style.cssText = "position:fixed;z-index:2147483000;left:0;top:0;max-width:270px;padding:7px 11px;border-radius:9px;background:rgba(18,20,26,.95);color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);pointer-events:none;opacity:0;transition:opacity .12s;text-align:center";
+  document.body.appendChild(tip);
+  var cur = null, tm = 0;
+  function hide() { clearTimeout(tm); cur = null; tip.style.opacity = "0"; }
+  function text(b) {
+    var t = (b.textContent || "").replace(/\s+/g, " ").trim(), t2 = t.replace(/^[^A-Za-z0-9]+\s*/, "");
+    return b.getAttribute("data-tip") || (b.id && H[b.id]) || H["=" + t] || H["=" + t2] || b.getAttribute("title") || b.getAttribute("aria-label")
+      || (/^\d+$/.test(t) && H["#"] ? H["#"].replace("%", t) : "") || (t.length && t.length <= 2 && H["*"] ? H["*"].replace("%", t) : "") || (t.length > 2 ? t : "");
+  }
+  document.addEventListener("pointerover", function (e) {
+    if (e.pointerType !== "mouse") return;
+    var b = e.target.closest && e.target.closest("button,[role=button],[data-tip]");
+    if (!b) { hide(); return; }
+    if (b === cur) return;
+    var s = text(b); hide(); if (!s) return;
+    cur = b;
+    tm = setTimeout(function () {
+      if (cur !== b || !b.isConnected) return;
+      tip.textContent = s;
+      var r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      var x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = r.bottom + 8;
+      if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+      tip.style.left = x + "px"; tip.style.top = y + "px"; tip.style.opacity = "1";
+    }, 400);
+  }, true);
+  document.addEventListener("pointerout", function (e) { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
+  ["pointerdown", "keydown", "wheel"].forEach(function (n) { addEventListener(n, hide, true); });
+})();
+</script>
+<!-- Update check: asks for version.json every 15 s and when the page is shown again (lib/update.js) -->
+<script src="../lib/update.js"></script>
+</body>
+</html>
