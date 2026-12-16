@@ -94,9 +94,30 @@ ${finish("boat")}</svg>`;
 ${finish("cam")}</svg>`;
   }
 
+  // Harrow Point's keepers' memorial: the field card's stay-at-home fallback (read the plaque, zoomed in)
+  function memorial() {
+    let grass = "";
+    for (let i = 0; i < 140; i++) { const x = (i * 97) % 1600, h = 18 + (i * 37) % 30; grass += `<path d="M${x} 1200 L${x + 6} ${1200 - h - 260 * (i % 3 === 0 ? 0 : 0)} L${x + 12} 1200Z" fill="#2c4a2a" opacity=".7" transform="translate(0 ${-150 - (i % 5) * 12})"/>`; }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200"><defs>${grain("mem")}${vignette("mem")}<linearGradient id="msk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa6b2"/><stop offset="1" stop-color="#c9cfd4"/></linearGradient><linearGradient id="mst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f7378"/><stop offset="1" stop-color="#43474c"/></linearGradient><linearGradient id="mbr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a3a"/><stop offset=".5" stop-color="#5b4424"/><stop offset="1" stop-color="#3d2d17"/></linearGradient></defs>
+<rect width="1600" height="1200" fill="url(#msk)"/>
+<rect y="560" width="1600" height="90" fill="#5d6c78"/><path d="M1180 560 L1240 500 L1250 560Z" fill="#4b5560"/><rect x="1236" y="470" width="10" height="40" fill="#4b5560"/>
+<rect y="640" width="1600" height="560" fill="#3f5a36"/>${grass}
+<path d="M560 1010 L590 330 Q800 250 1010 330 L1040 1010Z" fill="url(#mst)"/>
+<path d="M590 330 Q800 250 1010 330" fill="none" stroke="#8a8f95" stroke-width="6"/>
+<rect x="640" y="430" width="320" height="250" rx="6" fill="url(#mbr)" stroke="#2c2012" stroke-width="6"/>
+<g font-family="Georgia,serif" text-anchor="middle" fill="#e3c88f" opacity=".9"><text x="800" y="478" font-size="22" letter-spacing="3">GANNET ROCK LIGHT</text>
+<text x="800" y="516" font-size="16" letter-spacing="2">KEPT FROM 1871 TO 1971</text>
+<text x="800" y="566" font-size="11.5">THE KEEPERS ROWED OUT ON CLEAR NIGHTS</text><text x="800" y="586" font-size="11.5">AND CAME HOME BY THE TIDE</text>
+<text x="800" y="640" font-size="8.5" opacity=".8">RAISED BY THE PEOPLE OF HARROW POINT</text></g>
+<rect x="520" y="1000" width="560" height="40" fill="#55595e"/>
+<g transform="translate(990 300)" fill="#f2f2ee" opacity=".7"><path d="M0 0 q10 -8 20 0 q-10 4 -20 0z"/></g>
+${finish("mem")}</svg>`;
+  }
+
   const PHOTOS = {
     lot: { title: "Pier 6, night", from: "Mara", info: api => ["Camera: phone, rear", "Taken: " + api.fmtDay(-11 * D) + " 02:09", "Location data: removed"], svg: lot },
     boat: { title: "Mara and the Petrel", from: "Harrow Point Ledger", info: () => ["Ledger file photo", "Town dock, last spring"], svg: boat },
+    memorial: { title: "Keepers' memorial, Harbour Green", from: "Mara", info: () => ["Camera: phone, rear", "Harbour Green, Harrow Point", "Taken in daylight. Zoom in on the plaque."], svg: memorial },
     cam: { title: "Station 9, CAM 04", from: "Station 9", info: api => ["Saltmere CCTV, lower corridor", "Frame grabbed " + api.fmtDay(api.now()) + " 04:12"], svg: cam }
   };
 
