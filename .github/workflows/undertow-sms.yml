@@ -17,7 +17,13 @@ jobs:
         id: chk
         env:
           CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: if [ -z "$CF" ]; then echo "No CLOUDFLARE_API_TOKEN secret yet: nothing to do."; echo "go=0" >> "$GITHUB_OUTPUT"; else echo "go=1" >> "$GITHUB_OUTPUT"; fi
+        run: |
+          if [ -z "$CF" ]; then
+            echo "No CLOUDFLARE_API_TOKEN secret yet, so nothing to deploy. Skipping."
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
         if: steps.chk.outputs.go == '1'
       - uses: actions/setup-node@v4
