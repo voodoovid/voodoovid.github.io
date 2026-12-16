@@ -278,21 +278,25 @@ textarea#notes{min-height:55vh;font:15px/1.5 ui-monospace,Menlo,monospace}
 <script src="story.js"></script>
 <script src="sites.js"></script>
 <script src="media.js"></script>
+<script src="engine.js"></script>
 <script>
 (function () {
 "use strict";
-const VERSION = "v1.0";
+const VERSION = "v1.1";
 const KEY = "undertow.save.v1";
 const H = 3600e3, D = 864e5, FAST = 120;   // fast: 1 game hour = 30 real seconds
 const ST = window.UT_STORY, SI = window.UT_SITES, ME = window.UT_MEDIA, P = ST.PEOPLE;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
-function hash(s) { let x = 0x811c9dc5; s = "ut1:" + s; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, "0"); }
+// the rules live in engine.js (shared with the text-message server); this page draws them
+const EN = window.UT_ENGINE.create(ST, { save: () => save(), badge: (k, n) => badge(k, n), call: (who, lines, o) => incoming(who, lines, o) });
+const { hash, norm, gnow, setSpeed, skipTo, fmtTime, fmtDay, dayName, fmtWhen, nextMidnight, tide, buoy, placeIn, nextEvent } = EN;
+const api = EN.api, missed = EN.missed, push = EN.push;
 $("ver").textContent = VERSION;
 
 // ---------------- state ----------------
 let S = null;
+function setS(s) { S = s; EN.use(s); }
 function fresh() {
   return { v: 1, ver: VERSION, name: "", epoch: 0, started: 0, clk: { ra: 0, ga: 0, sp: 1 }, opts: { fast: false, quiet: true, qs: 22, qe: 8, voice: false, sound: true, notif: false, test: false },
     f: {}, a: {}, solved: {}, trust: { mara: 0, dex: 0 }, due: {}, fired: {}, items: [], seq: 0, notes: "", clues: [], board: {}, people: [], photos: [], audio: [],
@@ -301,106 +305,17 @@ function fresh() {
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return null; }
 let saveT = 0;
 let resetting = false;
-function save(now) { if (resetting) return; clearTimeout(saveT); const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }; now ? w() : (saveT = setTimeout(w, 150)); }
-
-// ---------------- clock ----------------
-const gnow = () => S.clk.ga + (Date.now() - S.clk.ra) * S.clk.sp;
-function setSpeed(sp) { S.clk.ga = gnow(); S.clk.ra = Date.now(); S.clk.sp = sp; }
-function skipTo(g) { const n = gnow(); if (g > n) S.clk.ga += g - n; }
+function save(now) { if (resetting) return; clearTimeout(saveT); const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} Sms.changed(); }; now ? w() : (saveT = setTimeout(w, 150)); }
 const gdate = g => new Date(S.epoch + g);
-const fmtTime = (g, n24) => { const d = gdate(g); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
-const fmtDay = g => gdate(g).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-const dayName = g => gdate(g).toLocaleDateString(undefined, { weekday: "long" });
-function fmtWhen(g) { const n = gnow(), d = gdate(g), t = fmtTime(g); if (gdate(n).toDateString() === d.toDateString()) return t; if (n - g < 6 * D) return d.toLocaleDateString(undefined, { weekday: "short" }) + " " + t; return fmtDay(g) + " " + t; }
-function nextMidnight(g) { const d = gdate(g); d.setHours(24, 0, 0, 0); return d.getTime() - S.epoch; }
-function inQuiet(g) { if (!S.opts.quiet || S.clk.sp !== 1) return false; const h = gdate(g).getHours(), a = S.opts.qs, b = S.opts.qe; return a > b ? (h >= a || h < b) : (h >= a && h < b); }
-function quietEnd(g) { let t = g; for (let i = 0; i < 48 && inQuiet(t); i++) { const d = gdate(t); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); t = d.getTime() - S.epoch; } return Math.max(g, t); }
-
-// tide: semi-diurnal, 12.42 h, anchored to a fixed real moment
-const TP = 12.42 * H, T0 = Date.UTC(2026, 0, 1, 3, 17);
-function tide(g) {
-  const t = S.epoch + g, ph = ((t - T0) % TP + TP) % TP / TP, h = 2.6 + 1.9 * Math.cos(2 * Math.PI * ph), fromHigh = ph * TP, toHigh = TP - fromHigh, low = Math.abs(fromHigh - TP / 2), w = 40 * 6e4;
-  let word = ph < .5 ? "falling" : "rising";
-  if (fromHigh < w || toHigh < w) word = "high slack"; else if (low < w) word = "low slack";
-  return { h, word };
-}
-const OPP = { rising: "falling", falling: "rising", "high slack": "low slack", "low slack": "high slack" };
-function rnd(n) { let x = Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; }
-function buoy(at) {
-  const k = Math.round((S.epoch + at) / H), r = rnd(k), r2 = rnd(k + 7), wx = S.wx;
-  let vis = 1.6 + r * 8.2;
-  if (wx) { if (Math.abs(at - wx.a) < H / 2) vis = 4.2; else if (Math.abs(at - wx.b) < H / 2) vis = 12.6; else if (Math.abs(at - wx.a) <= 5 * H) vis = 2.2 + r * 2.9; else if (Math.abs(at - wx.b) <= 5 * H) vis = 9.6 + r * 2.4; }
-  const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  return { vis: Math.round(vis * 10) / 10, wind: dirs[Math.floor(r2 * 8)] + " " + (4 + Math.floor(r2 * 18)) + " kn", sea: 7.4 + rnd(k + 3) * 1.6 };
-}
-
-// ---------------- story API ----------------
-let liveCtx = { at: 0, live: false };
-function placeIn(t) { for (const [k, re] of ST.PLACES) if (re.test(t)) return k; return null; }
-const api = {
-  get S() { return S; }, get name() { return S.name || "friend"; },
-  now: gnow, fmtDay, fmtTime, dayName, nextMidnight, tide, buoy, placeIn, dayStart: g => nextMidnight(g) - D,
-  has: f => !!S.f[f], flag(f, v) { if (!S.f[f]) { S.f[f] = v === undefined ? true : v; (S.ft = S.ft || {})[f] = liveCtx.at || gnow(); save(); } },
-  asking: who => Object.keys(S.a).some(k => ST.ASKS[k] && ST.ASKS[k].who === who),
-  ask(id) { if (!S.solved[id] && !(id in S.a)) S.a[id] = gnow(); },
-  trust(w, d) { S.trust[w] = (S.trust[w] || 0) + d; },
-  leak() { S.leaks++; api.flag("leak1"); if (S.leaks >= 2) api.flag("leak2"); },
-  compromise(who) { if (!S.f.compromised) { S.compAt = gnow(); api.flag("compromised"); api.leak(); api.leak(); api.trust("mara", -2); } },
-  check: (t, hs) => hs.includes(hash(norm(t))),
-  clue(text) { if (!S.clues.some(c => c.t === text)) { S.clues.push({ t: text, at: gnow() }); badge("note", 1); } },
-  person(id) { if (!S.people.includes(id)) S.people.push(id); },
-  addPhoto(id) { if (!S.photos.includes(id)) { S.photos.push(id); badge("media", 1); } },
-  addAudio(id) { if (!S.audio.includes(id)) { S.audio.push(id); badge("media", 1); } },
-  sms(who, text, o) { push(Object.assign({ ch: "sms", who, text }, o || {})); },
-  mail(who, subj, text, o) { push(Object.assign({ ch: "mail", who, subj, text }, o || {})); },
-  call(who, lines, o) { incoming(who, lines, o || {}); },
-  ending(id, sec) { if (!S.ending) { S.ending = { id, at: gnow(), real: Date.now() + (liveCtx.live ? (sec || 10) * 1000 : 1500) }; save(); } }
-};
-
-function push(o) {
-  const d = o.delay || 0;
-  const it = { id: ++S.seq, ch: o.ch, who: o.who, text: o.text, subj: o.subj, at: liveCtx.at + d * 1000, dir: o.dir || "in",
-    showAt: liveCtx.live ? Date.now() + d * 1000 : 0, read: o.dir === "out", num: o.num, sign: o.sign, att: o.att, choices: o.choices, reply: o.reply, audio: o.audio };
-  if (o.tide) { const w = tide(liveCtx.at).word; it.tide = o.tide === "fake" ? OPP[w] : w; }
-  if (o.att) o.att.forEach(a => { if (a.t === "photo") api.addPhoto(a.id); if (a.t === "audio") api.addAudio(a.id); });
-  S.items.push(it); save();
-  return it;
-}
 
 // ---------------- engine ----------------
-function condOk(b) { return (b.need || []).every(f => S.f[f] || S.fired[f]) && !(b.not || []).some(f => S.f[f]); }
 function tick() {
-  if (!S || !S.started) return;
-  const n = gnow();
-  let changed = false;
-  for (let pass = 0; pass < 6; pass++) {
-    let any = false;
-    for (const b of ST.BEATS) {
-      if (S.fired[b.id]) continue;
-      if (!condOk(b)) { if (b.not && (b.not || []).some(f => S.f[f]) && S.due[b.id]) delete S.due[b.id]; continue; }
-      if (S.due[b.id] == null) { const t = b.at ? b.at(S) : metAt(b) + (b.delay || 0) * H; if (t == null) continue; S.due[b.id] = t; }
-      const due = quietEnd(S.due[b.id]);
-      if (n >= due) {
-        S.fired[b.id] = due; liveCtx = { at: due, live: (n - due) / S.clk.sp < 90e3 };
-        try { b.run(api); } catch (e) { console.error("beat", b.id, e); }
-        any = changed = true;
-      }
-    }
-    if (!any) break;
-  }
-  liveCtx = { at: n, live: true };
-  for (const k of Object.keys(S.a)) { const q = ST.ASKS[k]; if (q && q.until && S.f[q.until]) { delete S.a[k]; changed = true; } }
-  for (const l of ST.LEADS) { const k = "lead_" + l.id; if (!S.hints[k] && l.open(S) && !l.done(S)) { S.hints[k] = n; changed = true; } }
+  if (!S || !S.started || Sms.hold) return;
+  const changed = EN.tick();
   deliver();
   if (S.ending && !S.ending.shown && Date.now() >= S.ending.real) { S.ending.shown = true; save(); showEnding(); }
   if (changed) { save(); render(); }
   clock();
-}
-function metAt(b) { const ft = S.ft || {}; let m = 0; for (const f of b.need || []) m = Math.max(m, ft[f] != null ? ft[f] : (S.fired[f] != null ? S.fired[f] : gnow())); return m; }
-function nextEvent() {
-  const n = gnow(); let m = Infinity;
-  for (const b of ST.BEATS) { if (S.fired[b.id] || !condOk(b)) continue; let t = S.due[b.id]; if (t == null) t = b.at ? b.at(S) : metAt(b) + (b.delay || 0) * H; if (t != null && t > n) m = Math.min(m, quietEnd(t)); }
-  return m;
 }
 
 // Notifications for items whose time has come
@@ -416,7 +331,7 @@ function deliver() {
   }
   if (fresh) { save(); render(); }
 }
-function visible(it) { return !it.showAt || it.showAt <= Date.now(); }
+const visible = it => EN.visible(it);
 
 // ---------------- UI: helpers ----------------
 function av(who) { const p = P[who] || {}; return `<div class="av" style="background:${p.color || "#8c9bb8"}">${esc((p.name || "?")[0])}</div>`; }
@@ -509,28 +424,11 @@ function wireAtt(root) {
   root.querySelectorAll("[data-au]").forEach(e => e.onclick = () => openAudio(e.dataset.au));
 }
 function choose(itemId, cid) {
-  const it = S.items.find(i => i.id === itemId); if (!it || it.chosen) return;
-  it.chosen = cid; const c = it.choices.find(c => c.id === cid);
-  liveCtx = { at: gnow(), live: true };
-  push({ ch: it.ch, who: it.who, text: c.label.replace(/^"|"$/g, ""), dir: "out", subj: it.subj ? "Re: " + it.subj : undefined });
-  try { ST.CHOICES[cid](api); } catch (e) { console.error(e); }
+  if (!EN.choose(itemId, cid)) return;
   save(); render(); setTimeout(tick, 50);
 }
 function sendReply(ch, who, text) {
-  liveCtx = { at: gnow(), live: true };
-  push({ ch, who, text, dir: "out", subj: ch === "mail" ? "Re: " + (mailOpen && S.items.find(i => i.id === mailOpen) || {}).subj : undefined });
-  let done = false;
-  for (const id of Object.keys(S.a)) {
-    const q = ST.ASKS[id]; if (!q || q.who !== who) continue;
-    const n = norm(text), ws = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(w => hash(w));
-    const ok = q.test ? q.test(text, api) : ((q.ans || []).includes(hash(n)) || (q.words || []).some(h => ws.includes(h)));
-    if (ok) { delete S.a[id]; S.solved[id] = gnow(); try { q.right(api, text); } catch (e) { console.error(e); } done = true; break; }
-  }
-  if (!done) done = ST.onReply(who, text, api);
-  if (!done) {
-    const id = Object.keys(S.a).find(k => ST.ASKS[k] && ST.ASKS[k].who === who);
-    if (id) { const q = ST.ASKS[id], k = (S.hints["w_" + id] = (S.hints["w_" + id] || 0) + 1); const w = q.wrong[(k - 1) % q.wrong.length]; ch === "mail" ? api.mail(who, "Re:", w, { delay: 3 }) : api.sms(who, w, { delay: 3, tide: who === "mara" }); }
-  }
+  EN.reply(ch, who, text, ch === "mail" ? (mailOpen && S.items.find(i => i.id === mailOpen) || {}).subj : undefined);
   save(); render(); setTimeout(tick, 50);
 }
 
@@ -560,49 +458,8 @@ ${canReply ? `<div class="ml-r"><textarea placeholder="Write a reply to ${esc(p.
   save(); renderBadges();
 }
 function sendMail(it, text) {
-  liveCtx = { at: gnow(), live: true };
-  const o = push({ ch: "mail", who: it.who, text, dir: "out", subj: "Re: " + it.subj }); o.replyTo = it.id;
-  let done = false;
-  for (const id of Object.keys(S.a)) {
-    const q = ST.ASKS[id]; if (!q || q.who !== it.who) continue;
-    const ws = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(w => hash(w));
-    const ok = q.test ? q.test(text, api) : ((q.ans || []).includes(hash(norm(text))) || (q.words || []).some(h => ws.includes(h)));
-    if (ok) { delete S.a[id]; S.solved[id] = gnow(); try { q.right(api, text); } catch (e) { console.error(e); } done = true; break; }
-  }
-  if (!done) done = ST.onReply(it.who, text, api);
-  if (!done) { const id = Object.keys(S.a).find(k => ST.ASKS[k] && ST.ASKS[k].who === it.who); if (id) { const q = ST.ASKS[id], k = (S.hints["w_" + id] = (S.hints["w_" + id] || 0) + 1); api.mail(it.who, "Re: " + it.subj, q.wrong[(k - 1) % q.wrong.length], { delay: 3 }); } }
+  EN.reply("mail", it.who, text, it.subj, it.id);
   toast("Sent"); save(); render(); setTimeout(tick, 50);
-}
-
-// ---------------- Phone ----------------
-let phoneTab = "recent", dialed = "";
-function renderPhone() {
-  const v = $("v-phone"); stopPlayers();
-  const seg = `<div class="seg">${[["recent", "Recents"], ["vm", "Voicemail"], ["pad", "Keypad"], ["ppl", "Contacts"]].map(([k, t]) => `<button data-pt="${k}" class="${phoneTab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
-  let body = "";
-  if (phoneTab === "recent") {
-    const l = S.items.filter(i => (i.ch === "callin" || i.ch === "callout" || i.ch === "missed") && visible(i)).sort((a, b) => b.at - a.at);
-    l.forEach(i => { if (i.ch === "missed") i.read = true; });
-    body = l.length ? `<div class="list">${l.map(i => `<button class="row" data-cl="${i.id}">${av(i.who)}<div class="m"><b style="${i.ch === "missed" ? "color:var(--bad)" : ""}">${esc(P[i.who] ? P[i.who].name : i.num)}</b><span>${i.ch === "missed" ? "Missed call" : i.ch === "callout" ? "Outgoing" : "Answered"}</span></div><span class="tm">${fmtWhen(i.at)}</span></button>`).join("")}</div>` : `<div class="empty">No calls.</div>`;
-  } else if (phoneTab === "vm") {
-    const l = S.items.filter(i => i.ch === "vm" && visible(i)).sort((a, b) => b.at - a.at);
-    body = l.length ? l.map(i => { i.read = true; return `<div class="vm"><b>${esc(P[i.who].name)}</b> <small style="color:var(--mu)">${fmtWhen(i.at)}</small><p>${esc(i.text)}</p>${i.audio ? `<div data-player="${i.audio}"></div>` : ""}</div>`; }).join("") : `<div class="empty">No voicemail.</div>`;
-  } else if (phoneTab === "pad") {
-    body = `<div class="dial">${esc(fmtNum(dialed)) || "&nbsp;"}</div><div class="pad">${"123456789*0#".split("").map(k => `<button data-k="${k}" data-tip="Press ${k}">${k}</button>`).join("")}</div><button class="callbtn" data-tip="Call this number">&#128222;</button><div style="text-align:center"><button id="padDel" data-tip="Delete the last digit">Delete</button></div>`;
-  } else {
-    const known = S.people.filter(id => P[id].num);
-    body = known.length ? `<div class="list">${known.map(id => `<button class="row" data-dial="${P[id].num}">${av(id)}<div class="m"><b>${esc(P[id].full)}</b><span>${P[id].num}</span></div></button>`).join("")}</div>` : `<div class="empty">No contacts with a number yet.</div>`;
-    body += `<p class="fine" style="margin-top:14px">Numbers you find anywhere can be dialled on the keypad.</p>`;
-  }
-  v.innerHTML = `<h2 class="vt">Phone</h2>` + seg + body;
-  v.querySelectorAll("[data-pt]").forEach(b => b.onclick = () => { phoneTab = b.dataset.pt; renderPhone(); });
-  v.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (dialed.length < 12) dialed += b.dataset.k; ME.SFX.key(b.dataset.k); renderPhone(); });
-  const del = $("padDel"); if (del) del.onclick = () => { dialed = dialed.slice(0, -1); renderPhone(); };
-  const cb = v.querySelector(".callbtn"); if (cb) cb.onclick = () => dialOut(dialed);
-  v.querySelectorAll("[data-dial]").forEach(b => b.onclick = () => { dialed = b.dataset.dial.replace(/\D/g, ""); phoneTab = "pad"; renderPhone(); });
-  v.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { const i = S.items.find(x => x.id === +b.dataset.cl); if (i && i.lines) showTranscript(i); });
-  v.querySelectorAll("[data-player]").forEach(e => players.push(ME.player(e, e.dataset.player)));
-  save(); renderBadges();
 }
 const fmtNum = d => d.length === 7 ? d.slice(0, 3) + "-" + d.slice(3) : d;
 let players = [];
@@ -611,8 +468,8 @@ function stopPlayers() { players.forEach(p => p.stop()); players = []; }
 // incoming call
 let ringing = null, ringTO = 0;
 function incoming(who, lines, o) {
-  const at = liveCtx.at;
-  const canRing = liveCtx.live && !o.noAnswer && !document.hidden && !ringing && !callOn;
+  const at = EN.live.at;
+  const canRing = EN.live.live && !o.noAnswer && !document.hidden && !ringing && !callOn;
   if (!canRing) { missed(who, lines, o, at); return; }
   ringing = { who, lines, o, at };
   ME.ring(S.opts.sound);
@@ -624,17 +481,10 @@ function incoming(who, lines, o) {
   if (document.hidden) notifyRaw(p.full, "Incoming call");
 }
 function endRing() { clearTimeout(ringTO); ME.ring(false); ringing = null; $("call").classList.remove("on"); }
-function missed(who, lines, o, at) {
-  liveCtx.at = at;
-  if (!o.noAnswer) push({ ch: "missed", who, text: "" });
-  const it = push({ ch: "vm", who, text: o.vm || lines.map(l => l[1]).join(" "), audio: o.audio });
-  if (o.audio) S.audio.includes(o.audio) || S.audio.push(o.audio);
-  return it;
-}
 let callOn = false;
 function answer() {
   const r = ringing; endRing(); if (!r) return;
-  liveCtx = { at: r.at, live: true };
+  EN.setLive(r.at, true);
   const it = push({ ch: "callin", who: r.who, text: "" }); it.lines = r.lines; it.read = true;
   playLines(r.who, r.lines, null);
 }
@@ -665,7 +515,7 @@ function showTranscript(i) { playLines(i.who, i.lines.slice(), null); }
 function dialOut(num) {
   const d = num.replace(/\D/g, "").slice(-7);
   if (!d) return;
-  liveCtx = { at: gnow(), live: true };
+  EN.goLive();
   const who = ST.NUMBERS[d];
   const it = push({ ch: "callout", who: who && P[who] ? who : "unknown", text: "", num: fmtNum(d) }); it.read = true;
   const L = (...a) => a.map(t => ["t", t]);
@@ -719,7 +569,7 @@ function browse(u, noHist) {
 function renderWeb() {
   const v = $("v-web"); v.dataset.ok = "1"; webDirty = false;
   stopPlayers();
-  liveCtx = { at: gnow(), live: true };
+  EN.goLive();
   let pg = null;
   try { pg = SI.route(S.br.url, api); } catch (e) { console.error(e); }
   if (!pg && !/\s/.test(S.br.url) && !S.br.url.includes(".")) { browse("seek.search?q=" + encodeURIComponent(S.br.url), true); return; }
@@ -740,7 +590,7 @@ ${S.visited.length ? `<div class="bm">${S.visited.slice(-10).map(d => `<button d
   site.querySelectorAll("a[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); browse(a.dataset.go); });
   site.querySelectorAll("[data-photo]").forEach(e => { const id = e.dataset.photo; api.addPhoto(id); e.innerHTML = `<img class="ph" src="${photoUrl(id)}" alt="${esc(ME.PHOTOS[id].title)}">`; e.onclick = () => openPhoto(id); });
   site.querySelectorAll("[data-audio]").forEach(e => { api.addAudio(e.dataset.audio); players.push(ME.player(e, e.dataset.audio)); });
-  site.querySelectorAll("form[data-form]").forEach(f => f.onsubmit = e => { e.preventDefault(); const vals = {}; new FormData(f).forEach((val, k) => vals[k] = val); liveCtx = { at: gnow(), live: true }; const u = SI.submit(f.dataset.form, vals, api); save(); if (u) browse(u); setTimeout(tick, 50); });
+  site.querySelectorAll("form[data-form]").forEach(f => f.onsubmit = e => { e.preventDefault(); const vals = {}; new FormData(f).forEach((val, k) => vals[k] = val); EN.goLive(); const u = SI.submit(f.dataset.form, vals, api); save(); if (u) browse(u); setTimeout(tick, 50); });
   site.querySelectorAll("[data-ics]").forEach(b => b.onclick = () => ics("Tidemark capture ready", S.capAt));
   v.querySelector(".br-page").scrollTop = 0;
   save(); setTimeout(tick, 50);
@@ -857,7 +707,7 @@ function notifyRaw(t, b) { try { if (S.opts.notif && "Notification" in window &&
 function clock() {
   if (!S || !S.started) return;
   const n = gnow();
-  $("clock").textContent = gdate(n).toLocaleDateString(undefined, { weekday: "short" }) + " " + fmtTime(n);
+  $("clock").textContent = EN.wkShort(n) + " " + fmtTime(n);
   document.body.classList.toggle("fast", S.clk.sp !== 1);
   document.body.classList.toggle("test", !!S.opts.test);
 }
@@ -866,6 +716,86 @@ $("skipBtn").onclick = () => {
   if (!isFinite(t)) { toast("Nothing is scheduled. Someone is waiting on you."); return; }
   skipTo(t + 1000); toast("Skipped to " + fmtDay(t) + " " + fmtTime(t)); tick(); render();
 };
+
+// ---------------- real text messages (opt-in, test build; the server is in undertow/server/) ----------------
+// The link (server address, player id, key) is kept apart from the save, so an exported save never carries it.
+const Sms = (function () {
+  const LK = "undertow.sms.v1";
+  let L = null; try { L = JSON.parse(localStorage.getItem(LK)); } catch (e) {}
+  L = Object.assign({ url: "", pid: "", key: "", rev: 0, on: false }, L || {});
+  let pushT = 0, last = "", busy = false, adopting = false, err = "";
+  const M = { hold: false };
+  const store = () => { try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) {} };
+  const linked = () => !!(L.on && L.url && L.pid && L.key);
+  async function post(path, body) {
+    const r = await fetch(L.url.replace(/\/+$/, "") + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "The server said " + r.status);
+    return j;
+  }
+  function adopt(j) {
+    adopting = true;
+    setS(j.S); L.rev = j.rev; last = JSON.stringify(j.S); store();
+    try { localStorage.setItem(KEY, last); } catch (e) {}
+    adopting = false; render(); clock();
+  }
+  async function pushNow() {
+    if (!linked() || busy || !S || !S.started || M.hold) return;
+    const body = JSON.stringify(S); if (body === last) return;
+    busy = true;
+    try { const j = await post("/api/state", { pid: L.pid, key: L.key, base: L.rev, S }); err = "";
+      if (j.ok) { L.rev = j.rev; last = body; store(); } else if (j.S) adopt(j); }
+    catch (e) { err = e.message; } finally { busy = false; }
+  }
+  async function pull() {
+    if (!linked()) return;
+    try { const j = await post("/api/pull", { pid: L.pid, key: L.key, rev: L.rev }); err = ""; if (j.S && j.rev !== L.rev) adopt(j); }
+    catch (e) { err = e.message; }
+  }
+  Object.assign(M, {
+    get L() { return L; }, get err() { return err; }, linked, post, pull, store,
+    changed() { if (!linked() || adopting) return; clearTimeout(pushT); pushT = setTimeout(pushNow, 1200); },
+    async boot() { if (!linked()) return; M.hold = true; await Promise.race([pull(), new Promise(r => setTimeout(r, 4000))]); M.hold = false; },
+    async link(url, phone) { L.url = url.trim(); store(); return post("/api/link", { phone }); },
+    async verify(phone, code) {
+      const j = await post("/api/verify", { phone, code, tz: S.tz });
+      Object.assign(L, { pid: j.pid, key: j.key, rev: 0, on: true }); last = ""; store();
+      const k = await post("/api/state", { pid: L.pid, key: L.key, base: -1, S });
+      if (k.S) adopt(k); else { L.rev = k.rev; last = JSON.stringify(S); store(); }
+      return j;
+    },
+    async off() { try { await post("/api/unlink", { pid: L.pid, key: L.key }); } catch (e) {} Object.assign(L, { pid: "", key: "", rev: 0, on: false }); store(); },
+    test() { return post("/api/test", { pid: L.pid, key: L.key }); }
+  });
+  setInterval(() => { if (!document.hidden && !busy) pull(); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+  return M;
+})();
+function smsSettings() {
+  const L = Sms.L, o = S.opts;
+  if (Sms.linked()) return `<h3 style="margin-top:14px">Real texts (test)</h3><p class="fine">Texts are on. Characters text your phone, and replying there answers them. Start a reply with a name (<b>JUNO:</b> &hellip;) to pick who it goes to. Reply STOP to stop.${Sms.err ? `<br><b style="color:var(--bad,#ef5b5b)">${esc(Sms.err)}</b>` : ""}</p>
+<div class="srow"><label for="sNoteTx">Text me about emails and calls too<small>A short note when an email or voicemail arrives</small></label><input type="checkbox" id="sNoteTx" ${o.smsNote !== false ? "checked" : ""}></div>
+<div class="btns"><button id="sTxTest" data-tip="Send a test text to your phone">Send a test text</button><button class="bad" id="sTxOff" data-tip="Stop real texts">Turn off texts</button></div>`;
+  return `<h3 style="margin-top:14px">Real texts (test)</h3><p class="fine">Get the characters' texts on your own phone and answer them there, even with the app closed. Needs the Undertow text server (see undertow/server/SETUP.md). Message and data rates may apply.</p>
+<div class="srow"><label>Server address</label><input id="sTxUrl" style="max-width:190px" placeholder="https://…workers.dev" value="${esc(L.url)}"></div>
+<div class="srow"><label>Your mobile number</label><input id="sTxPh" type="tel" style="max-width:160px" placeholder="604 555 0123"></div>
+<div class="btns"><button id="sTxCode" data-tip="Text me a code">Text me a code</button></div>
+<div class="srow" id="sTxV" style="display:none"><label>Code from the text</label><input id="sTxCodeIn" inputmode="numeric" style="max-width:110px"><button class="pri" id="sTxGo" data-tip="Turn on real texts">Turn on</button></div>`;
+}
+function smsWire() {
+  const e164 = t => { const d = String(t).replace(/[^\d+]/g, ""); if (/^\+\d{8,15}$/.test(d)) return d; const n = d.replace(/\D/g, ""); return n.length === 10 ? "+1" + n : n.length === 11 && n[0] === "1" ? "+" + n : ""; };
+  const nt = $("sNoteTx"); if (nt) nt.onchange = e => { S.opts.smsNote = e.target.checked; save(); };
+  const ts = $("sTxTest"); if (ts) ts.onclick = () => Sms.test().then(() => toast("Test text sent"), e => toast(e.message));
+  const of = $("sTxOff"); if (of) of.onclick = () => { if (confirm("Stop real texts? The game carries on in the app.")) Sms.off().then(() => { toast("Texts off"); openSettings(); }); };
+  const cd = $("sTxCode"); if (cd) cd.onclick = () => {
+    const url = $("sTxUrl").value.trim(), ph = e164($("sTxPh").value);
+    if (!/^https?:\/\//.test(url)) return toast("Enter the server address first");
+    if (!ph) return toast("Enter your mobile number");
+    cd.disabled = true;
+    Sms.link(url, ph).then(() => { toast("Code sent"); $("sTxV").style.display = ""; $("sTxCodeIn").focus(); }, e => toast(e.message)).finally(() => cd.disabled = false);
+    $("sTxGo").onclick = () => Sms.verify(ph, $("sTxCodeIn").value.trim()).then(() => { toast("Texts are on"); openSettings(); }, e => toast(e.message));
+  };
+}
 
 // ---------------- settings ----------------
 $("setBtn").onclick = openSettings;
@@ -880,11 +810,12 @@ function openSettings() {
 <div class="srow"><label for="sNot">Alerts while the app is open in the background</label><input type="checkbox" id="sNot" ${o.notif ? "checked" : ""}></div>
 <div class="srow"><label for="sTest">Test mode<small>Skip buttons for testing</small></label><input type="checkbox" id="sTest" ${o.test ? "checked" : ""}></div>
 ${o.test ? `<div class="btns" style="margin:6px 0 10px"><button data-sk="1">+1 h</button><button data-sk="6">+6 h</button><button data-sk="24">+1 day</button><button data-sk="168">+1 week</button><button id="sNext">Next event</button></div>` : ""}
+${smsSettings()}
 <h3 style="margin-top:14px">Save</h3><p class="fine">Your progress is saved on this device. Keep a copy, or move it to another device.</p>
 <div class="btns"><button id="sExp" data-tip="Download your save as a file">Export file</button><button id="sCopy" data-tip="Copy your save as text">Copy save code</button><button id="sImp" data-tip="Load a save file or code">Import</button></div>
 <input type="file" id="sFile" accept=".json,application/json,text/plain" style="display:none">
 <div class="btns" style="margin-top:12px">${S.ending && S.ending.shown ? `<button id="sEnd" data-tip="See your ending again">Your ending</button>` : ""}<button id="sHelp" data-tip="How to play">How to play</button><button class="bad" id="sReset" data-tip="Erase everything and start again">Start over</button></div>
-<p class="fine" style="margin-top:14px">Undertow ${VERSION}. Chapter 1: Slack Water. Everyone in it is made up. Nothing contacts you outside this app.</p>`;
+<p class="fine" style="margin-top:14px">Undertow ${VERSION}. Chapter 1: Slack Water. Everyone in it is made up. ${Sms.linked() ? "While Real texts is on, the characters text your phone." : "Nothing contacts you outside this app."}</p>`;
   $("sets").classList.add("on");
   $("sX").onclick = () => $("sets").classList.remove("on");
   $("sName").onchange = e => { S.name = e.target.value.trim().slice(0, 24); save(); };
@@ -907,6 +838,7 @@ ${o.test ? `<div class="btns" style="margin:6px 0 10px"><button data-sk="1">+1 h
   };
   $("sFile").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(importSave); };
   $("sHelp").onclick = howTo;
+  smsWire();
   if ($("sEnd")) $("sEnd").onclick = () => { $("sets").classList.remove("on"); showEnding(); };
   $("sReset").onclick = () => { if (confirm("Erase all progress and start again?")) { resetting = true; clearTimeout(saveT); localStorage.removeItem(KEY); location.reload(); } };
 }
@@ -962,7 +894,7 @@ function intro() {
   $("iGo").onclick = () => {
     ME.ac();
     const fast = document.querySelector("input[name=pace]:checked").value === "fast";
-    S = fresh(); S.name = $("iName").value.trim().slice(0, 24); S.epoch = Date.now(); S.started = Date.now();
+    setS(fresh()); S.name = $("iName").value.trim().slice(0, 24); S.epoch = Date.now(); S.started = Date.now();
     S.clk = { ra: Date.now(), ga: 0, sp: fast ? FAST : 1 }; S.opts.fast = fast; S.opts.quiet = $("iQuiet").checked;
     S.f.start = true; save(true);
     $("intro").classList.remove("on");
@@ -972,12 +904,14 @@ function intro() {
 
 // ---------------- boot ----------------
 let bootDone = false;
-S = load();
-if (!S) { S = fresh(); intro(); }
+setS(load());
+if (!S) { setS(fresh()); intro(); }
+else if (Sms.linked()) { render(); clock(); }
 else {
   // calls cannot ring across a reload
   bootDone = false; tick(); render(); clock();
 }
+if (Sms.linked()) Sms.boot().then(() => { tick(); render(); });
 bootDone = true;
 // mark backlog as notified silently on boot, then show one banner summary
 (function () { if (!S.started) return; const un = S.items.filter(i => i.dir === "in" && !i.read && visible(i)); un.forEach(i => notified.add(i.id)); if (un.length) toast(un.length + " new while you were away"); })();
@@ -986,7 +920,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { ti
 addEventListener("pagehide", () => save(true));
 addEventListener("pointerdown", () => ME.ac(), { once: true });
 window.__updBusy = () => !!(ringing || callOn || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)));
-window.__ut = { get S() { return S; }, api, openPhoto, openAudio, tick, render, gnow, skipTo, nextEvent, browse, show, sendReply, dialOut, choose, hash, norm, tide, buoy, VERSION, setSpeed, get thread() { return thread; }, set thread(v) { thread = v; } };
+window.__ut = { get S() { return S; }, api, EN, Sms, openPhoto, openAudio, tick, render, gnow, skipTo, nextEvent, browse, show, sendReply, dialOut, choose, hash, norm, tide, buoy, VERSION, setSpeed, get thread() { return thread; }, set thread(v) { thread = v; } };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
 })();
 </script>

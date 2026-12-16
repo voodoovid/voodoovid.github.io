@@ -1,0 +1,22 @@
+# Undertow text server: a Cloudflare Worker with two Durable Objects.
+# Secrets are NOT in this file. Set them with `npx wrangler secret put NAME` (see SETUP.md):
+#   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM, ALLOWED_NUMBERS
+name = "undertow-sms"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+APP_URL = "https://voodoovid.github.io/undertow/"
+ALLOWED_ORIGINS = "https://voodoovid.github.io"
+
+[[durable_objects.bindings]]
+name = "PLAYER"
+class_name = "Player"
+
+[[durable_objects.bindings]]
+name = "DIR"
+class_name = "Directory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Player", "Directory"]
