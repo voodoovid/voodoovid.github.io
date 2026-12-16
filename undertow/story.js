@@ -33,6 +33,7 @@
         api.person("varga");
         api.sms("mara", "Varga. Ellis Varga, the man who smiles for Saltmere in the paper, parks at Pier 6 at two in the morning the night I disappear. Good. You're useful.", { tide: true, delay: 2 });
       },
+      near: [[/bkr\W*471/i, "Not 471. Whoever told you that didn't look closely. Zoom in on it yourself."], [/bkr\W*417/i, "That's the plate. Now whose car is it? The town keeps records of these things."]],
       wrong: ["That's not what I asked. Who owns the car?", "Look closer. The plate, then the town's own records.", "You can do better than that."] },
 
     water: { who: "mara", words: ["4f65a1f2"],
@@ -41,6 +42,7 @@
         api.clue("Recording 0412, sped up eight times, is Morse: NINE AWAKE. Station 9 is supposed to be empty.");
         api.sms("mara", "Nine is awake. Station 9. Saltmere says nobody has set foot on it since 2023. Something out there taps out its name every forty-one minutes.", { tide: true, delay: 2 });
       },
+      near: [[/\bnine\b|\b9\b/i, "Nine is half of it. What comes after nine?"]],
       wrong: ["No. Listen again. It's too slow to hear at normal speed.", "It's not noise. It's dots and dashes, very slow ones.", "Speed it up. Then write down what you hear."] },
 
     drop: { who: "mara", until: "dropDone", words: ["f2b793c1", "c8fd8136", "d9c1b85c"],
@@ -64,6 +66,22 @@
         api.sms("mara", "Next time you hear from me it won't be a text. Keep the three digits to yourself.", { tide: true, delay: 6 });
       },
       wrong: ["That's not tonight's midnight reading.", "Midnight, tonight. Buoy 46."] },
+
+    // the field card (geo.js): something real near the player; geoCheck compares against what OpenStreetMap records
+    geo: { who: "mara", until: "crossed", quiet: true, test: (t, api) => api.geoCheck(t),
+      right(api) {
+        api.flag("geoDone"); api.trust("mara", 1);
+        const g = api.S.geo || {}, real = g.src === "osm";
+        if (real) {
+          api.flag("fieldwork");
+          api.clue("Field card: you went to " + g.t.name + " and read it for Mara. She trusts you more for it.");
+          api.sms("mara", "So you're real. You went out and looked. The people at Saltmere's desks never leave the building.", { tide: true, delay: 2 });
+        } else {
+          api.clue("Field card: the keepers' memorial on Harbour Green says Gannet Rock light was kept from 1871 to 1971.");
+          api.sms("mara", "1971. The year they put the light out. You read it properly. That will do.", { tide: true, delay: 2 });
+        }
+      },
+      wrong: ["That isn't what's on it. Go and stand in front of it, and look properly.", "Read it again. Slowly, the way you'd read a gravestone.", "No. If you can't get there, say so, and I'll give you something closer to me."] },
 
     brandt: { who: "dex", words: ["921f983c"], ans: ["9d30aa11", "4b6329c9"],
       right(api) {
@@ -95,6 +113,7 @@
         api.clue("Juno's number, 555-0163, is Saltmere's WARDEN desk: security operations.");
         api.mail("dex", "Re: Juno", "The WARDEN desk. Saltmere's security operation has been texting you as a fellow victim, and passing what you said to Varga.\n\nThat's a story. I'm writing it. Don't tell Juno anything else.\n\nDex", { delay: 3 });
       },
+      near: [[/saltmere|varga/i, "Saltmere, sure. But which part of Saltmere? Who answers when you call that number?\n\nDex"]],
       wrong: ["That's not enough for me to print. Who answers when you call that number?\n\nDex"] }
   };
 
@@ -146,6 +165,11 @@
       api.flag("dropSet");
       api.clue("Mara's dead drop: the Ledger classifieds, next edition " + api.dayName(at) + ".");
     } },
+    { id: "geo", need: ["dropSet"], not: ["crossed"], delay: 2, run(api) {
+      api.sms("mara", "Three days is a long time to trust a stranger. I need to know you're a real person and not someone at a Saltmere desk.", { tide: true, num: "555-0136" });
+      api.sms("mara", "Go and stand in front of something old near you, something that's been there longer than either of us. Tell me what's on it.", { tide: true, num: "555-0136", delay: 4, att: [{ t: "geo" }] });
+      api.ask("geo"); api.flag("geoAsked");
+    } },
     { id: "down", need: ["waterDone"], delay: 10, run(api) {
       api.flag("blogDown");
       api.sms("mara", "They took quillnotes down. A legal notice, filed at four in the morning. Everything I wrote about Station 9's crew went with it.", { tide: true, num: "555-0139" });
@@ -175,6 +199,8 @@
     { id: "m6", need: ["ruthCalled"], delay: 0.6, run(api) {
       api.sms("mara", "Ruth told you. Good. Then I cross to Gannet Rock on the first clear midnight, and from the rock to Station 9.", { tide: true, num: "555-0144" });
       api.sms("mara", "If this goes wrong: Station 9's door takes six digits. Here are three. 4 1 8. The rest will come from someone who can't text.", { tide: true, num: "555-0144", delay: 5 });
+      if ((api.S.trust.mara || 0) >= 2) api.sms("mara", "And because you've been straight with me: I will never ask you for those digits. Not me, and not anyone who says they speak for me.", { tide: true, num: "555-0144", delay: 7 });
+      else api.sms("mara", "I shouldn't be telling you even that much. Someone heard about the recording, and it wasn't from me.", { tide: true, num: "555-0144", delay: 7 });
       api.sms("mara", "I can't load the buoy page from where I am. You watch it. After midnight, tell me the visibility at midnight.", { tide: true, num: "555-0144", delay: 9 });
       const a = api.nextMidnight(api.now() + 1.5 * H); api.S.wx = { a, b: a + 24 * H };
       api.flag("digits"); api.clue("Station 9's door code starts 4 1 8. Mara says the rest will come from someone who can't text.");
@@ -247,8 +273,17 @@
         api.sms("mara", "The door. That was you? It opened under my hand.", { tide: true, num: "555-0160" });
         if (api.has("burned")) api.sms("mara", "There was a boat waiting at Gannet Rock. Saltmere's tender. Somebody told them where I'd be. I got past them in the dark, just.", { tide: true, num: "555-0160", delay: 5 });
         api.sms("mara", "Someone has been living in here. There's a kettle. There's a bed made with hospital corners. The camera at the end of the corridor is on.", { tide: true, num: "555-0160", delay: 10 });
-        api.sms("mara", "I'm sending you what it sees.", { tide: true, num: "555-0160", delay: 15, att: [{ t: "photo", id: "cam" }] });
+        if ((api.S.trust.mara || 0) >= 2) { api.flag("camSent"); api.sms("mara", "I'm sending you what it sees.", { tide: true, num: "555-0160", delay: 15, att: [{ t: "photo", id: "cam" }] }); }
+        else api.sms("mara", "I'm not sending you anything from in here. Not yet. Too many people have heard things from you that they shouldn't have.", { tide: true, num: "555-0160", delay: 15 });
         api.ending("open", 30);
+      }
+      if (api.has("junoExposed")) {
+        if ((api.S.trust.dex || 0) >= 4) {
+          api.flag("frontPage");
+          api.mail("dex", "Tomorrow's front page", "We're running it. Saltmere's security desk posing as a victim to watch the people Mara trusted, with the number, the directory and the timings. My editor read it twice and said print it.\n\nIt's up now: [hpledger.news](hpledger.news). You're an unnamed source. Keep it that way.\n\nDex", { delay: 20 });
+        } else {
+          api.mail("dex", "The Juno story", "I wrote it. My editor won't run it. One source, who wouldn't tell me how they got involved and didn't help me check anything else. Her words: \"Bring me more than a phone number.\"\n\nIf you'd trusted me earlier, maybe I could have.\n\nDex", { delay: 20 });
+        }
       }
     } }
   ];
@@ -290,6 +325,7 @@
       api.sms("fake", "Please. The three digits. There isn't time.", { delay: 3 }); return true;
     }
     if (who === "mara") {
+      if (api.S.a.geo && api.geoCheck(text, true)) { api.sms("mara", "You're not there. I'd know. Don't look it up: go and stand in front of it.", { tide: true, delay: 3 }); return true; }
       if (/fake|impost|pretend|someone.*(your|you)|not you|wrong tide/.test(t) && api.has("fakeSent") && !api.has("fakeCaught")) {
         api.flag("fakeCaught"); api.trust("mara", 1); return true;
       }
@@ -320,32 +356,53 @@
   }
 
   // ---------- Leads (the notebook's Stuck? list) ----------
+  // hints: [nudge (where to look), method (what to do there), answer]. nudge: a character's own hint, once,
+  // if the lead is still open `after` game hours after it opened.
   const LEADS = [
     { id: "car", title: "Who owns the car at Pier 6?", open: S => S.f.start, done: S => S.f.carDone,
-      hints: ["Zoom into the photo. The plate is small, and so is the sticker in the back window.", "The town of Harrow Point has a parking site. Search for it in Seek, then look the plate up."] },
+      hints: ["Open the photo and zoom in on the plate.", "Harrow Point has a parking site: search Seek for \"parking\", then look the plate up.", "The plate is BKR 417. The parking record names the driver, E. Varga. Reply to Mara: Varga."],
+      nudge: { after: 1.5, run: api => api.sms("mara", "Still nothing? Tap the photo. Zoom in on the plate. The town puts its parking records online, and Seek will find them.", { tide: true, num: "555-0128" }) } },
     { id: "post", title: "Open Mara's locked post", open: S => S.f.blogKnown, done: S => S.f.postOpen || S.f.waterDone,
-      hints: ["Pages have more in them than you see. In the browser, look at the page's source.", "Her boat's name is painted on its stern. There's a photo of her with it in the Ledger."] },
+      hints: ["Pages have more in them than you see. In the browser, look at the page's source (</>).", "The source says the password is her boat's name. Her boat is in the photo in Dex's Ledger article: zoom in on the stern.", "The password is petrel."],
+      nudge: { after: 4, run: api => api.sms("mara", "Read my page properly. All of it, including the part browsers don't show you.", { tide: true, num: "555-0131" }) } },
     { id: "water", title: "What does the water say?", open: S => S.f.postOpen, done: S => S.f.waterDone,
-      hints: ["Play the recording faster. Watch the strip as it plays.", "Long and short pulses: Morse code. Seek can find a Morse table."] },
+      hints: ["Play the recording faster. Watch the strip as it plays.", "Long and short pulses: Morse code. Seek can find a Morse table (ref.signals.org).", "It spells NINE AWAKE. Reply to Mara: nine awake."],
+      nudge: { after: 3, run: api => api.sms("mara", "It's too slow for ears. Make it faster and it'll talk.", { tide: true, num: "555-0131" }) } },
     { id: "drop", title: "Read Mara's dead drop", open: S => S.f.dropLive, done: S => S.f.dropDone,
-      hints: ["The Ledger's classifieds. Pairs of numbers: paragraph, then word.", "Count in Dex's article about Mara. The message names someone in town: get a message to her, and use the word it gives you."] },
+      hints: ["The Ledger's classifieds. The pairs of numbers point into something you've already read.", "Paragraph, then word, in Dex's article about Mara. The message names someone in town: leave her a message with the word it gives you.", "It reads ASK RUTH ABOUT THE KEEPERS LOG. Call Ruth on 555-0146, press 2, and leave the message \"keepers log\"."] },
     { id: "archive", title: "Compare the Station 9 page with its past", open: S => S.f.blogDown, done: S => S.f.capReq,
-      hints: ["Tidemark (tidemark.org) keeps old copies of pages.", "The page as it is now has something in its source. A page you can't open yourself can still be captured by Tidemark."] },
+      hints: ["Tidemark (tidemark.org) keeps old copies of pages.", "Look at the source of Saltmere's Station 9 page as it is now. A page you can't open yourself can still be captured by Tidemark.", "Ask Tidemark to capture saltmere-energy.com/ops/s9-access."],
+      nudge: { after: 6, run: api => api.sms("mara", "Tidemark. It remembers what Saltmere would rather forget.", { tide: true, num: "555-0139" }) } },
+    { id: "geo", title: "Go out and look (field card)", open: S => S.f.geoAsked, done: S => S.f.geoDone || S.f.crossed,
+      hints: ["Open the field card in Mara's message. It picks somewhere real near you.", "Go there in daylight and tap I'm here on the card: the question only appears once your phone says you're there. Then reply to Mara.", "Can't get out? On the field card, tap \"I can't get out\" for something you can read from here."] },
     { id: "wait", title: "Wait for Tidemark's capture", open: S => S.f.capReq, done: S => S.f.sawLog,
-      hints: ["Captures take about a week. Tidemark emails you when it's done.", "Open the capture in Tidemark and read it carefully."] },
+      hints: ["Captures take about a week. Tidemark emails you when it's done.", "Open the finished capture on tidemark.org and read every line.", "The badge log shows BRANDT, I. used Station 9's door three days ago, and links to the door panel."] },
     { id: "crew", title: "Name the old Station 9 crew for Dex", open: S => S.a.brandt, done: S => S.f.brandtDone,
-      hints: ["Saltmere's page doesn't list a crew now. It used to.", "Tidemark's oldest snapshot of the Station 9 page."] },
+      hints: ["Saltmere's page doesn't list a crew now. It used to.", "Tidemark's oldest snapshot of the Station 9 page has the crew list. One name is marked in memoriam.", "Reply to Dex: Ilse Brandt."],
+      nudge: { after: 6, run: api => api.mail("dex", "Re: Station 9 crew", "Don't read their site as it is today. Read it as it was. Somebody must keep old copies.\n\nDex", {}) } },
     { id: "buoy", title: "Watch Buoy 46 at midnight", open: S => S.f.digits, done: S => S.f.wxB,
-      hints: ["The harbour site's Buoy 46 log only keeps twelve hours. Check it after midnight.", "Visibility at 00:00, in kilometres. Tell Mara."] },
+      hints: ["The harbour site's Buoy 46 log only keeps twelve hours. Check it after midnight.", "Find the 00:00 row and read the visibility, in kilometres. Tell Mara.", "Midnight one reads 4.2 km. Midnight two reads 12.6 km. Reply to Mara with the number."] },
     { id: "bait", title: "Bait Varga, then find his car", open: S => S.f.baitOn, done: S => S.f.baitDone,
-      hints: ["Reply to Varga's email with a place in town (not where Mara really is).", "Look his plate up on the parking site again a day later, then tell Dex where it went."] },
+      hints: ["Reply to Varga's email with a place in town, not where Mara really is.", "A day later, look up his plate (BKR 417) on the parking site again.", "Reply to Dex with the place where Varga's new ticket was written (the place you told Varga)."] },
     { id: "juno", title: "Who is Juno?", open: S => S.a.junoWho, done: S => S.f.junoExposed,
-      hints: ["Call Juno's number from the Phone keypad.", "Saltmere's site has a staff directory with phone numbers."] },
+      hints: ["Call Juno's number from the Phone keypad.", "Saltmere's site has a staff directory with phone numbers. Compare.", "555-0163 is Saltmere's WARDEN desk. Reply to Dex: the Warden desk, Saltmere security."],
+      nudge: { after: 4, run: api => api.mail("dex", "Re: Juno", "Simplest thing first: ring her number and listen to who answers.\n\nDex", {}) } },
     { id: "door", title: "Open Station 9's door", open: S => S.f.vmCode && S.f.sawLog, done: S => S.f.doorTried,
-      hints: ["The voicemail's tones are three digits. Play it with the spectrum showing. Seek can find a phone-tone table.", "Each tone is two pitches, one low and one high. Then use the door panel from Tidemark's capture."] }
+      hints: ["The voicemail's tones are three digits. Play it with the spectrum showing.", "Each tone is two pitches, one low and one high. Seek can find a phone-tone table. Then use the door panel linked from Tidemark's capture.", "The tones are 2, 9, 0. Enter 418290 on saltmere-energy.com/ops/s9-door."],
+      nudge: { after: 6, run: api => api.mail("dex", "Those tones", "If Mara sent you phone tones: every key on a phone makes two notes at once, one low and one high. There are tables for it. I learned that chasing a story about a hacked switchboard.\n\nDex", {}) } }
   ];
 
-  window.UT_STORY = { PEOPLE, NUMBERS, ASKS, BEATS, CHOICES, LEADS, PLACES, onReply,
+  // Things the player is waiting on, shown on the Stuck? page so a wait never looks like being stuck.
+  const WAITS = [
+    { show: S => S.f.dropSet && !S.f.dropLive, at: S => S.dropAt, text: "The next Ledger edition, with Mara's classified ad" },
+    { show: S => S.f.capReq && !S.f.capDone, at: S => S.capAt, text: "Tidemark's capture of the page you asked for" },
+    { show: S => S.f.digits && !S.f.wxA && S.wx, at: S => S.wx.a, text: "Midnight, and Buoy 46's reading" },
+    { show: S => S.f.wxA && !S.f.wxB && S.wx, at: S => S.wx.b, text: "The next midnight, and Buoy 46's reading" },
+    { show: S => S.f.crossed && !S.f.vmCode, text: "Mara has gone dark. She said the rest of the code would come from someone who can't text." },
+    { show: S => S.f.baitSent && !S.f.baitTicket, text: "Varga acting on your tip. Give it a day." }
+  ];
+
+  window.UT_STORY = { PEOPLE, NUMBERS, ASKS, BEATS, CHOICES, LEADS, WAITS, PLACES, onReply,
     ENDINGS: {
       open: { title: "Open line", text: "The door to Station 9 opened for Mara, and nobody else had the code. Someone has been living out there for three years." },
       locked: { title: "Locked out", text: "You gave the first digits to someone who wasn't who they said. Saltmere changed the code. Station 9 is shut, and Mara has gone quiet." }

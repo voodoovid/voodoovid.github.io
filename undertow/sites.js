@@ -96,7 +96,7 @@
   }
 
   function ledgerHome(api, old) {
-    const S = api && api.S, front = S && S.f.junoExposed && (S.trust.dex || 0) >= 2 && S.f.doorTried;
+    const S = api && api.S, front = S && S.f.frontPage;
     const lead = front
       ? `<article class="lead"><h2>${a("hpledger.news/warden", "Saltmere security posed as a victim to watch Quill's contacts, Ledger learns")}</h2><p>Texts from a \"fellow victim\" came from the company's own security desk. By Dex Okafor.</p></article>`
       : `<article class="lead"><h2>${a("hpledger.news/mara-quill", "Scientist missing after night on the water")}</h2><p>Mara Quill, 38, was last seen at Pier 6. Her boat was found drifting near Gannet Rock. By Dex Okafor.</p></article>`;

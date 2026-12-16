@@ -235,6 +235,11 @@ textarea#notes{min-height:55vh;font:15px/1.5 ui-monospace,Menlo,monospace}
 #endc .stat{display:flex;justify-content:space-between;border-top:1px solid var(--ln);padding:7px 2px;font-size:.9rem;text-align:left}
 #toast{position:fixed;left:50%;bottom:calc(var(--sab) + 80px);transform:translateX(-50%);background:#16213a;border:1px solid var(--ln);border-radius:99px;padding:8px 16px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;font-size:.9rem;max-width:90%}
 #toast.on{opacity:1}
+#coach{position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 136px);background:#13263a;border:1px solid var(--acc,#3ec6b4);border-radius:14px;padding:12px 14px;z-index:65;display:none;font-size:.92rem;line-height:1.35;box-shadow:0 8px 30px #0008;max-width:460px;margin:0 auto}
+#coach.on{display:flex;gap:10px;align-items:flex-start}body:has(.ov.on) #coach{display:none}#coach p{margin:0;flex:1}#coach button{flex:none}
+.trust{display:inline-block;margin-top:3px;letter-spacing:2px;color:#f4b942;font-size:.8rem}.trust i{font-style:normal;color:#3a4660}
+.wait{border:1px dashed var(--ln);border-radius:12px;padding:10px 12px;margin:8px 0;color:var(--mu)}.wait b{color:inherit;font-weight:600}.wait small{display:block;margin-top:3px}
+.lead .tier{font-size:.72rem;letter-spacing:.08em;color:var(--mu);text-transform:uppercase;display:block;margin-top:8px}
 </style>
 </head>
 <body>
@@ -268,6 +273,7 @@ textarea#notes{min-height:55vh;font:15px/1.5 ui-monospace,Menlo,monospace}
 
 <div id="ban"><div class="av" id="banAv"></div><div class="m"><b id="banT"></b><span id="banS"></span></div></div>
 <div id="toast"></div>
+<div id="coach" role="status"><p id="coachT"></p><button id="coachX" data-tip="Got it">Got it</button></div>
 
 <div class="ov" id="intro"><div class="card" id="introCard"></div></div>
 <div class="ov" id="call"><div class="card" id="callCard"></div></div>
@@ -278,10 +284,11 @@ textarea#notes{min-height:55vh;font:15px/1.5 ui-monospace,Menlo,monospace}
 <script src="story.js"></script>
 <script src="sites.js"></script>
 <script src="media.js"></script>
+<script src="geo.js"></script>
 <script>
 (function () {
 "use strict";
-const VERSION = "v1.0";
+const VERSION = "v1.1";
 const KEY = "undertow.save.v1";
 const H = 3600e3, D = 864e5, FAST = 120;   // fast: 1 game hour = 30 real seconds
 const ST = window.UT_STORY, SI = window.UT_SITES, ME = window.UT_MEDIA, P = ST.PEOPLE;
@@ -294,9 +301,9 @@ $("ver").textContent = VERSION;
 // ---------------- state ----------------
 let S = null;
 function fresh() {
-  return { v: 1, ver: VERSION, name: "", epoch: 0, started: 0, clk: { ra: 0, ga: 0, sp: 1 }, opts: { fast: false, quiet: true, qs: 22, qe: 8, voice: false, sound: true, notif: false, test: false },
+  return { v: 1, ver: VERSION, name: "", epoch: 0, started: 0, clk: { ra: 0, ga: 0, sp: 1 }, opts: { fast: false, quiet: true, qs: 22, qe: 8, voice: false, sound: true, notif: false, test: false, story: false },
     f: {}, a: {}, solved: {}, trust: { mara: 0, dex: 0 }, due: {}, fired: {}, items: [], seq: 0, notes: "", clues: [], board: {}, people: [], photos: [], audio: [],
-    br: { url: "seek.search", back: [] }, visited: [], leaks: 0, hints: {}, ending: null, wx: null };
+    br: { url: "seek.search", back: [] }, visited: [], leaks: 0, hints: {}, tips: {}, ending: null, wx: null };
 }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return null; }
 let saveT = 0;
@@ -349,6 +356,11 @@ const api = {
   check: (t, hs) => hs.includes(hash(norm(t))),
   clue(text) { if (!S.clues.some(c => c.t === text)) { S.clues.push({ t: text, at: gnow() }); badge("note", 1); } },
   person(id) { if (!S.people.includes(id)) S.people.push(id); },
+  geoCheck(text, early) {
+    const g = S.geo; if (!g || !g.t || (g.src === "osm" && !!g.here === !!early)) return false;
+    const n = norm(text), ws = text.toLowerCase().replace(/[’']/g, "").split(/[^a-z0-9]+/).filter(Boolean).map(hash);
+    return g.t.ans.includes(hash(n)) || g.t.ans.some(h => ws.includes(h));
+  },
   addPhoto(id) { if (!S.photos.includes(id)) { S.photos.push(id); badge("media", 1); } },
   addAudio(id) { if (!S.audio.includes(id)) { S.audio.push(id); badge("media", 1); } },
   sms(who, text, o) { push(Object.assign({ ch: "sms", who, text }, o || {})); },
@@ -391,15 +403,25 @@ function tick() {
   liveCtx = { at: n, live: true };
   for (const k of Object.keys(S.a)) { const q = ST.ASKS[k]; if (q && q.until && S.f[q.until]) { delete S.a[k]; changed = true; } }
   for (const l of ST.LEADS) { const k = "lead_" + l.id; if (!S.hints[k] && l.open(S) && !l.done(S)) { S.hints[k] = n; changed = true; } }
+  for (const l of ST.LEADS) {
+    if (!l.nudge || S.hints["n_" + l.id] || !S.hints["lead_" + l.id] || !l.open(S) || l.done(S)) continue;
+    const due = quietEnd(S.hints["lead_" + l.id] + l.nudge.after * nudgeMul() * H);
+    if (n < due) continue;
+    S.hints["n_" + l.id] = due; liveCtx = { at: due, live: (n - due) / S.clk.sp < 90e3 };
+    try { l.nudge.run(api); } catch (e) { console.error("nudge", l.id, e); }
+    liveCtx = { at: n, live: true }; changed = true;
+  }
   deliver();
   if (S.ending && !S.ending.shown && Date.now() >= S.ending.real) { S.ending.shown = true; save(); showEnding(); }
   if (changed) { save(); render(); }
   clock();
+  geoWatch();
 }
 function metAt(b) { const ft = S.ft || {}; let m = 0; for (const f of b.need || []) m = Math.max(m, ft[f] != null ? ft[f] : (S.fired[f] != null ? S.fired[f] : gnow())); return m; }
 function nextEvent() {
   const n = gnow(); let m = Infinity;
   for (const b of ST.BEATS) { if (S.fired[b.id] || !condOk(b)) continue; let t = S.due[b.id]; if (t == null) t = b.at ? b.at(S) : metAt(b) + (b.delay || 0) * H; if (t != null && t > n) m = Math.min(m, quietEnd(t)); }
+  for (const l of ST.LEADS) { if (!l.nudge || S.hints["n_" + l.id] || !S.hints["lead_" + l.id] || !l.open(S) || l.done(S)) continue; const t = S.hints["lead_" + l.id] + l.nudge.after * nudgeMul() * H; if (t > n) m = Math.min(m, quietEnd(t)); }
   return m;
 }
 
@@ -423,12 +445,28 @@ function av(who) { const p = P[who] || {}; return `<div class="av" style="backgr
 function rich(t) {
   return esc(t).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, a, u) => `<span class="chip" data-go="${u}">${a}</span>`);
 }
+// one-time tips that teach each tool the first time it matters
+let coachQ = [];
+function coach(key, text) {
+  if (!S || !S.started) return;
+  S.tips = S.tips || {};
+  if (S.tips[key] || coachQ.some(c => c[0] === key)) return;
+  coachQ.push([key, text]); if (coachQ.length === 1) coachShow();
+}
+function coachShow() { const c = coachQ[0]; if (!c) return $("coach").classList.remove("on"); $("coachT").textContent = c[1]; $("coach").classList.add("on"); }
+$("coachX").onclick = () => { const c = coachQ.shift(); if (c) { S.tips[c[0]] = 1; save(); } coachShow(); };
+// game hours before each hint tier unlocks; Story mode is gentler
+const hintGates = () => S.opts.story ? [0.5, 2, 6] : [2, 8, 20];
+const nudgeMul = () => S.opts.story ? 0.5 : 1;
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2400); }
 function badge() { renderBadges(); }
 let cur = "msg", thread = null, mailOpen = null;
 function show(v) {
   if (v !== cur) stopPlayers();
   cur = v;
+  if (v === "web") coach("web", "This is the town's internet. Start at Seek: type a few words. The </> button shows a page's hidden source.");
+  if (v === "note") coach("note", "The Notebook keeps your clues. Stuck? lists what's open, what you're waiting for, and hints that unlock over time.");
+  if (v === "phone") coach("phone", "Any number you find can be dialled on the Keypad. Missed calls go to Voicemail.");
   document.querySelectorAll(".view").forEach(e => e.classList.toggle("on", e.id === "v-" + v));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "thread" && b.dataset.v === "msg") || (v === "mailr" && b.dataset.v === "mail")));
   render();
@@ -496,10 +534,14 @@ function renderThread() {
   save();
   if (pending) { clearTimeout(typingFor); typingFor = setTimeout(() => cur === "thread" && renderThread(), 700); }
   renderBadges();
+  if (shown.some(i => (i.att || []).some(a => a.t === "photo"))) coach("photo", "Tap a photo to open it. Pinch, or use the + button, to zoom in a long way. Details matter.");
+  if (shown.some(i => (i.att || []).some(a => a.t === "link"))) coach("link", "Underlined addresses open in the Browser.");
+  if (canReply && Object.keys(S.a).some(k => ST.ASKS[k] && ST.ASKS[k].who === who)) coach("reply", p.name + " asked you something. Your reply is your answer: type it below and send. If you're wrong, they'll tell you.");
 }
 function attHtml(a) {
   if (a.t === "photo") return `<span class="att"><img data-ph="${a.id}" src="${photoUrl(a.id)}" alt="${esc(ME.PHOTOS[a.id].title)}"></span>`;
   if (a.t === "audio") return `<span class="chip" data-au="${a.id}">&#9654; ${esc(ME.AUDIO[a.id].title)}</span>`;
+  if (a.t === "geo") return `<span class="chip geo" data-geo="1">&#128205; Field card: somewhere near you</span>`;
   if (a.t === "link") return `<span class="chip" data-go="${a.url}">&#127760; ${esc(a.url)}</span>`;
   return "";
 }
@@ -507,6 +549,7 @@ function wireAtt(root) {
   root.querySelectorAll("[data-ph]").forEach(e => e.onclick = () => openPhoto(e.dataset.ph));
   root.querySelectorAll("[data-go]").forEach(e => e.onclick = () => browse(e.dataset.go));
   root.querySelectorAll("[data-au]").forEach(e => e.onclick = () => openAudio(e.dataset.au));
+  root.querySelectorAll("[data-geo]").forEach(e => e.onclick = () => openGeo());
 }
 function choose(itemId, cid) {
   const it = S.items.find(i => i.id === itemId); if (!it || it.chosen) return;
@@ -515,6 +558,15 @@ function choose(itemId, cid) {
   push({ ch: it.ch, who: it.who, text: c.label.replace(/^"|"$/g, ""), dir: "out", subj: it.subj ? "Re: " + it.subj : undefined });
   try { ST.CHOICES[cid](api); } catch (e) { console.error(e); }
   save(); render(); setTimeout(tick, 50);
+}
+// a close answer gets a reply that says it's close; otherwise the next in-character "wrong"
+// the open question a wrong reply is about: a side question (quiet) only when nothing else is open
+function askFor(who) { const ks = Object.keys(S.a).filter(k => ST.ASKS[k] && ST.ASKS[k].who === who); return ks.find(k => !ST.ASKS[k].quiet) || ks[0]; }
+function wrongText(id, text) {
+  const q = ST.ASKS[id], near = (q.near || []).find(x => x[0].test(text));
+  if (near) return near[1];
+  const k = (S.hints["w_" + id] = (S.hints["w_" + id] || 0) + 1);
+  return q.wrong[(k - 1) % q.wrong.length];
 }
 function sendReply(ch, who, text) {
   liveCtx = { at: gnow(), live: true };
@@ -528,8 +580,8 @@ function sendReply(ch, who, text) {
   }
   if (!done) done = ST.onReply(who, text, api);
   if (!done) {
-    const id = Object.keys(S.a).find(k => ST.ASKS[k] && ST.ASKS[k].who === who);
-    if (id) { const q = ST.ASKS[id], k = (S.hints["w_" + id] = (S.hints["w_" + id] || 0) + 1); const w = q.wrong[(k - 1) % q.wrong.length]; ch === "mail" ? api.mail(who, "Re:", w, { delay: 3 }) : api.sms(who, w, { delay: 3, tide: who === "mara" }); }
+    const id = askFor(who);
+    if (id) { const w = wrongText(id, text); ch === "mail" ? api.mail(who, "Re:", w, { delay: 3 }) : api.sms(who, w, { delay: 3, tide: who === "mara" }); }
   }
   save(); render(); setTimeout(tick, 50);
 }
@@ -570,7 +622,7 @@ function sendMail(it, text) {
     if (ok) { delete S.a[id]; S.solved[id] = gnow(); try { q.right(api, text); } catch (e) { console.error(e); } done = true; break; }
   }
   if (!done) done = ST.onReply(it.who, text, api);
-  if (!done) { const id = Object.keys(S.a).find(k => ST.ASKS[k] && ST.ASKS[k].who === it.who); if (id) { const q = ST.ASKS[id], k = (S.hints["w_" + id] = (S.hints["w_" + id] || 0) + 1); api.mail(it.who, "Re: " + it.subj, q.wrong[(k - 1) % q.wrong.length], { delay: 3 }); } }
+  if (!done) { const id = askFor(it.who); if (id) api.mail(it.who, "Re: " + it.subj, wrongText(id, text), { delay: 3 }); }
   toast("Sent"); save(); render(); setTimeout(tick, 50);
 }
 
@@ -771,6 +823,7 @@ function openAudio(id) {
   $("setCard").innerHTML = `<div class="hd"><h3>${esc(ME.AUDIO[id].title)}</h3><button id="auX" data-tip="Close">Done</button></div><div id="auBox"></div>`;
   $("sets").classList.add("on");
   players.push(ME.player($("auBox"), id));
+  coach("audio", "Try the speed buttons. Some sounds only make sense faster or slower. The strip shows the sound as it plays.");
   $("auX").onclick = () => { stopPlayers(); $("sets").classList.remove("on"); };
 }
 // photo viewer with pinch and pan
@@ -810,14 +863,17 @@ function renderNote() {
   let body = "";
   if (noteTab === "notes") body = `<textarea id="notes" placeholder="Your notes. Plates, numbers, names, times: anything.">${esc(S.notes)}</textarea>`;
   else if (noteTab === "clues") body = S.clues.length ? S.clues.slice().reverse().map((c, i) => { const k = S.clues.length - 1 - i; return `<div class="clue"><button data-pin="c${k}" data-tip="Pin this clue to the board">${S.board["c" + k] ? "Pinned" : "Pin"}</button>${esc(c.t)}<small>${fmtDay(c.at)} ${fmtTime(c.at)}</small></div>`; }).join("") : `<div class="empty">Things you learn are logged here.</div>`;
-  else if (noteTab === "ppl") body = S.people.length ? S.people.map(id => `<div class="pp">${av(id)}<div><b>${esc(P[id].full)}</b><small>${esc(P[id].role)}</small>${P[id].num ? `<small>${P[id].num}</small>` : ""}${P[id].mail ? `<small>${P[id].mail}</small>` : ""}</div></div>`).join("") : `<div class="empty">Nobody yet.</div>`;
+  else if (noteTab === "ppl") body = S.people.length ? S.people.map(id => `<div class="pp">${av(id)}<div><b>${esc(P[id].full)}</b><small>${esc(P[id].role)}</small>${P[id].num ? `<small>${P[id].num}</small>` : ""}${P[id].mail ? `<small>${P[id].mail}</small>` : ""}${TRUST_MAX[id] ? trustDots(id) : ""}</div></div>`).join("") : `<div class="empty">Nobody yet.</div>`;
   else if (noteTab === "board") {
     const cards = [...S.people.map(id => ["p" + id, P[id].full, P[id].role, true]), ...S.clues.map((c, k) => ["c" + k, "Clue", c.t, false]).filter(c => S.board[c[0]])];
     body = `<div class="bwrap"><div id="board">${cards.map(([k, t, s, per], i) => { const p = S.board[k] && S.board[k].x != null ? S.board[k] : { x: 14 + (i % 2) * 196, y: 20 + Math.floor(i / 2) * 150 }; return `<div class="bcard${per ? " per" : ""}" data-k="${k}" style="left:${p.x}px;top:${p.y}px"><b>${esc(t)}</b>${esc(s)}</div>`; }).join("")}</div></div>`;
   } else {
-    const n = gnow(), open = ST.LEADS.filter(l => l.open(S) && !l.done(S)), done = ST.LEADS.filter(l => l.open(S) && l.done(S));
-    body = `<p class="fine">Open leads. A hint unlocks after a lead has been open for a while (4 and 12 game hours).</p>` + (open.length ? "" : `<div class="empty">Nothing open right now. Wait. They'll be in touch.</div>`) +
-      open.map(l => { const since = leadSince(l), got = S.hints[l.id] || 0, avail = (n - since >= 4 * H ? 1 : 0) + (n - since >= 12 * H ? 1 : 0); return `<div class="lead"><b>${esc(l.title)}</b>${l.hints.slice(0, got).map(h => `<p>${esc(h)}</p>`).join("")}${got < 2 ? (got < avail ? `<button data-hint="${l.id}" data-tip="Show a hint for this lead">Show hint ${got + 1} of 2</button>` : `<div class="fine" style="margin-top:6px">Hint ${got + 1} unlocks ${fmtWhen(since + (got ? 12 : 4) * H)}</div>`) : ""}</div>`; }).join("") +
+    const n = gnow(), open = ST.LEADS.filter(l => l.open(S) && !l.done(S)), done = ST.LEADS.filter(l => l.open(S) && l.done(S)), G = hintGates(), TIER = ["Nudge", "How", "Answer"];
+    const waits = (ST.WAITS || []).filter(w => { try { return w.show(S); } catch (e) { return false; } });
+    body = `<p class="fine">Open leads, and what you're waiting for. Hints unlock after a lead has been open a while: a nudge, then how, then the answer.</p>` +
+      waits.map(w => { const t = w.at && w.at(S); return `<div class="wait"><b>Waiting: ${esc(w.text)}</b>${t ? `<small>Expected ${fmtWhen(quietEnd(t))}${S.clk.sp !== 1 ? ". Skip will take you there." : ". Close the app if you like: it keeps time."}</small>` : ""}</div>`; }).join("") +
+      (open.length || waits.length ? "" : `<div class="empty">Nothing open right now. Wait. They'll be in touch.</div>`) +
+      open.map(l => { const since = leadSince(l), got = Math.min(l.hints.length, S.hints[l.id] || 0), avail = G.filter(g => n - since >= g * H).length, nx = G[got]; return `<div class="lead"><b>${esc(l.title)}</b>${l.hints.slice(0, got).map((h, i) => `<span class="tier">${TIER[i]}</span><p>${esc(h)}</p>`).join("")}${got < l.hints.length ? (got < avail ? `<button data-hint="${l.id}" data-tip="Show the next hint for this lead">Show ${TIER[got].toLowerCase()} (${got + 1} of ${l.hints.length})</button>` : `<div class="fine" style="margin-top:6px">${TIER[got]} unlocks ${fmtWhen(since + nx * H)}</div>`) : ""}</div>`; }).join("") +
       done.map(l => `<div class="lead done"><b>&#10003; ${esc(l.title)}</b></div>`).join("");
   }
   const keepScroll = v.scrollTop;
@@ -834,6 +890,8 @@ function renderNote() {
     c.onpointerup = () => { sx = null; c.style.zIndex = ""; S.board[c.dataset.k] = { x: c.offsetLeft, y: c.offsetTop }; save(); };
   });
 }
+const TRUST_MAX = { mara: 4, dex: 5 };
+function trustDots(id) { const t = Math.max(0, Math.min(TRUST_MAX[id], S.trust[id] || 0)); return `<span class="trust" title="How much ${esc(P[id].name)} trusts you">${"&#9679;".repeat(t)}<i>${"&#9679;".repeat(TRUST_MAX[id] - t)}</i> trust</span>`; }
 function leadSince(l) { const k = "lead_" + l.id; if (!S.hints[k]) { S.hints[k] = gnow(); save(); } return S.hints[k]; }
 
 // ---------------- banner / notifications ----------------
@@ -874,6 +932,7 @@ function openSettings() {
   $("setCard").innerHTML = `<div class="hd"><h3>Settings</h3><button id="sX" data-tip="Close Settings">Done</button></div>
 <div class="srow"><label>Your name<small>What people in the game call you</small></label><input id="sName" style="max-width:160px" value="${esc(S.name)}"></div>
 <div class="srow"><label for="sFast">Fast mode<small>One game hour passes every 30 seconds, and you can skip ahead. For trying it out.</small></label><input type="checkbox" id="sFast" ${S.clk.sp !== 1 ? "checked" : ""}></div>
+<div class="srow"><label for="sStory">Story mode<small>Hints unlock sooner and people nudge you sooner. Turn off for the full challenge.</small></label><input type="checkbox" id="sStory" ${o.story ? "checked" : ""}></div>
 <div class="srow"><label for="sQuiet">Quiet hours<small>Nobody contacts you between <input id="sQs" type="number" min="0" max="23" value="${o.qs}" style="width:58px;padding:4px"> and <input id="sQe" type="number" min="0" max="23" value="${o.qe}" style="width:58px;padding:4px"> o'clock</small></label><input type="checkbox" id="sQuiet" ${o.quiet ? "checked" : ""}></div>
 <div class="srow"><label for="sSnd">Sounds<small>Ringtone, message tones</small></label><input type="checkbox" id="sSnd" ${o.sound ? "checked" : ""}></div>
 <div class="srow"><label for="sVoice">Read calls aloud<small>Uses your device's voice</small></label><input type="checkbox" id="sVoice" ${o.voice ? "checked" : ""}></div>
@@ -883,13 +942,14 @@ ${o.test ? `<div class="btns" style="margin:6px 0 10px"><button data-sk="1">+1 h
 <h3 style="margin-top:14px">Save</h3><p class="fine">Your progress is saved on this device. Keep a copy, or move it to another device.</p>
 <div class="btns"><button id="sExp" data-tip="Download your save as a file">Export file</button><button id="sCopy" data-tip="Copy your save as text">Copy save code</button><button id="sImp" data-tip="Load a save file or code">Import</button></div>
 <input type="file" id="sFile" accept=".json,application/json,text/plain" style="display:none">
-<div class="btns" style="margin-top:12px">${S.ending && S.ending.shown ? `<button id="sEnd" data-tip="See your ending again">Your ending</button>` : ""}<button id="sHelp" data-tip="How to play">How to play</button><button class="bad" id="sReset" data-tip="Erase everything and start again">Start over</button></div>
+<div class="btns" style="margin-top:12px">${S.ending && S.ending.shown ? `<button id="sEnd" data-tip="See your ending again">Your ending</button>` : ""}<button id="sQS" data-tip="The four things to know">Quick start</button><button id="sHelp" data-tip="How to play">How to play</button><button class="bad" id="sReset" data-tip="Erase everything and start again">Start over</button></div>
 <p class="fine" style="margin-top:14px">Undertow ${VERSION}. Chapter 1: Slack Water. Everyone in it is made up. Nothing contacts you outside this app.</p>`;
   $("sets").classList.add("on");
   $("sX").onclick = () => $("sets").classList.remove("on");
   $("sName").onchange = e => { S.name = e.target.value.trim().slice(0, 24); save(); };
   $("sFast").onchange = e => { setSpeed(e.target.checked ? FAST : 1); S.opts.fast = e.target.checked; save(); clock(); };
   $("sQuiet").onchange = e => { o.quiet = e.target.checked; save(); };
+  $("sStory").onchange = e => { o.story = e.target.checked; save(); render(); };
   $("sQs").onchange = e => { o.qs = Math.max(0, Math.min(23, +e.target.value | 0)); save(); };
   $("sQe").onchange = e => { o.qe = Math.max(0, Math.min(23, +e.target.value | 0)); save(); };
   $("sSnd").onchange = e => { o.sound = e.target.checked; save(); };
@@ -907,6 +967,7 @@ ${o.test ? `<div class="btns" style="margin:6px 0 10px"><button data-sk="1">+1 h
   };
   $("sFile").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(importSave); };
   $("sHelp").onclick = howTo;
+  $("sQS").onclick = quickStart;
   if ($("sEnd")) $("sEnd").onclick = () => { $("sets").classList.remove("on"); showEnding(); };
   $("sReset").onclick = () => { if (confirm("Erase all progress and start again?")) { resetting = true; clearTimeout(saveT); localStorage.removeItem(KEY); location.reload(); } };
 }
@@ -916,6 +977,102 @@ function importSave(t) {
     if (!s || s.v !== 1 || !s.clk) throw 0;
     S = s; save(true); resetting = true; toast("Save loaded"); location.reload();
   } catch (e) { alert("That isn't an Undertow save."); }
+}
+// ---------------- field card (real-world puzzle, geo.js) ----------------
+const GEO = window.UT_GEO;
+let geoBusy = null;
+function geoPick(src, t, list, label) {
+  const h = x => ({ ...x, ans: x.ans.map(a => hash(norm(a))) });
+  S.geo = { src, t: h(t), list: (list || []).map(h), label: label || "", picked: [t.id], here: false }; save(); openGeo();
+}
+function geoFallback() { geoPick("fallback", { id: "memorial", name: "The keepers' memorial, Harbour Green", kind: "a memorial in Harrow Point", q: "Mara's photo of it is below. Zoom in on the plaque: what year did the light go dark?", type: "year", ans: ["1971", "nineteen seventy one", "seventy one"] }, [], "Harrow Point"); api.addPhoto("memorial"); }
+async function geoSearch(how, townName) {
+  if (geoBusy) return;
+  const ctl = new AbortController(); geoBusy = ctl;
+  const msg = t => { const e = $("geoMsg"); if (e) e.textContent = t; };
+  try {
+    let at, label = "";
+    msg("Asking your phone where you are..."); at = await GEO.here();
+    msg("Looking for something old and permanent nearby...");
+    const list = await GEO.find(at, ctl.signal);
+    if (!list.length) { msg("The map has nothing suitable near you. Try again somewhere else, or tap \u201cI can't get out\u201d."); return; }
+    geoPick("osm", list[0], list, label);
+  } catch (e) {
+    msg(e && e.code === 1 ? "Location was refused. The field card needs your phone's location: allow it for this site in Settings, or tap \u201cI can't get out\u201d." : e && (e.code === 2 || e.code === 3) ? "Your phone couldn't find where you are. Try again outside, or tap \u201cI can't get out\u201d." : "Couldn't reach the map service (" + (e && e.message || "offline") + "). Try again later, or tap \u201cI can't get out\u201d.");
+  } finally { geoBusy = null; }
+}
+// arriving: Mara texts as if she can see you, then asks the question (it is never on screen before this)
+function geoArrived() {
+  const g = S.geo; if (!g || g.here) return;
+  g.here = true; g.hereAt = gnow(); geoStop();
+  liveCtx = { at: gnow(), live: true };
+  const name = g.t.name, tm = fmtTime(gnow());
+  const seen = [
+    "Don't look round. I can see you. You're standing in front of " + name + ", and it's " + tm + ".",
+    "There you are. " + name + ", " + tm + ". You took your time.",
+    "I see you. Right in front of " + name + ". Don't wave."
+  ][Math.floor(Math.random() * 3)];
+  api.sms("mara", seen, { tide: true, num: "555-0137", delay: 2 });
+  api.sms("mara", g.t.q.replace(/Send Mara/, "Send me"), { tide: true, num: "555-0137", delay: 9 });
+  api.clue("Mara knew the moment you reached " + name + ".");
+  save(); render();
+}
+let geoW = null;
+function geoStop() { if (geoW) { geoW(); geoW = null; } }
+// while the player is heading there and the app is open, watch for arrival so the message comes by itself
+function geoWatch() {
+  const g = S && S.geo, want = g && g.src === "osm" && g.t && !g.here && S.a.geo && !document.hidden;
+  if (!want) return geoStop();
+  if (!geoW) geoW = GEO.watch(pos => { const g2 = S.geo; if (g2 && g2.t && !g2.here && GEO.arrived(pos, g2.t).ok) { geoArrived(); if ($("sets").classList.contains("on") && $("gX")) openGeo(); } });
+}
+// the question only shows once the phone says you're standing there
+async function geoArrive() {
+  const g = S.geo, msg = t => { const e = $("geoMsg"); if (e) e.textContent = t; };
+  if (!g || !g.t || geoBusy) return;
+  geoBusy = { abort() {} };
+  try {
+    msg("Checking where you are...");
+    const pos = await GEO.exact(), r = GEO.arrived(pos, g.t);
+    if (!r.ok) { msg("Not yet: your phone puts you about " + (r.d < 1000 ? r.d + " m" : (r.d / 1000).toFixed(1) + " km") + " away. Get closer, then tap I'm here again."); return; }
+    geoArrived(); openGeo();
+  } catch (e) { msg(e && e.code === 1 ? "Location was refused. Allow it for this site in Settings, then try again." : "Your phone couldn't find where you are. Step outside or wait a moment, then try again."); }
+  finally { geoBusy = null; }
+}
+function openGeo() {
+  const g = S.geo, done = S.f.geoDone, closed = !S.a.geo && !done;
+  let body;
+  if (!g || !g.t) {
+    body = `<p>Mara wants proof you're a real person: go and look at something old and permanent near you, and tell her what's on it.</p>
+<p class="fine">It uses your phone's location. To pick a place, Undertow sends a rough position (rounded to about 1 km) to OpenStreetMap, the free public map. When you get there, your phone checks you're really standing in front of it; that exact position never leaves the phone. Your town's real statues, memorials and old buildings are used: nothing is placed anywhere.</p>
+<div class="btns" style="margin:10px 0"><button class="pri" id="gHere" data-tip="Use your phone's location">Use my location</button></div>
+<p id="geoMsg" class="fine"></p>
+<div class="btns"><button id="gNo" data-tip="Do it from here instead">I can't get out</button></div>`;
+  } else {
+    const t = g.t, real = g.src === "osm";
+    body = `<div class="lead" style="margin:0 0 10px"><b>${esc(t.name)}</b><p>${esc(t.kind[0].toUpperCase() + t.kind.slice(1))}${real ? `, about ${t.dist < 950 ? Math.max(50, Math.round(t.dist / 50) * 50) + " m" : (t.dist / 1000).toFixed(1) + " km"} ${esc(t.dir)} of ${g.label ? esc(g.label) : "you"}` : ""}.</p>${!real ? `<p><b>${esc(t.q)}</b></p>` : g.here ? `<p class="fine">Mara has sent you her question.</p>` : `<p class="fine">Go there. Mara will know when you've arrived. (Keep Undertow open on the way, or tap <b>I'm here</b> when you get there.)</p>`}</div>
+${real ? `<div class="btns"><a class="chip" href="${GEO.mapsUrl(t)}" target="_blank" rel="noopener" data-tip="Open it in Maps">&#128506; Open in Maps</a>${g.here || done ? "" : `<button class="pri" id="gArr" data-tip="Check you're there, and show Mara's question">I'm here</button>`}</div><p id="geoMsg" class="fine">Go in daylight. Stay on public ground and don't go anywhere you shouldn't.${g.here ? " Reply to Mara with the answer." : ""}</p>` : `<div class="btns"><button id="gPh" data-tip="Open Mara's photo">Open the photo</button></div><p class="fine">When you've read it, reply to Mara with the answer.</p>`}
+${done ? `<p class="fine">&#10003; Mara has your answer.</p>` : closed ? `<p class="fine">Mara isn't waiting for this any more.</p>` : `<div class="btns" style="margin-top:8px">${real && g.list.length > g.picked.length ? `<button id="gAgain" data-tip="Pick a different place nearby">Somewhere else</button>` : ""}${real ? `<button id="gNo" data-tip="Do it from here instead">I can't get out</button>` : `<button id="gReset" data-tip="Choose a place near you after all">Use a place near me</button>`}<button id="gMara" data-tip="Reply to Mara">Reply to Mara</button></div>`}`;
+  }
+  $("setCard").innerHTML = `<div class="hd"><h3>Field card</h3><button id="gX" data-tip="Close">Done</button></div>` + body;
+  $("sets").classList.add("on");
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on("gX", () => { if (geoBusy) geoBusy.abort(); $("sets").classList.remove("on"); });
+  on("gHere", () => geoSearch("here"));
+  on("gArr", geoArrive);
+  on("gNo", geoFallback);
+  on("gReset", () => { S.geo = null; save(); openGeo(); });
+  on("gPh", () => { $("sets").classList.remove("on"); openPhoto("memorial"); });
+  on("gMara", () => { $("sets").classList.remove("on"); thread = "mara"; show("thread"); });
+  on("gAgain", () => { const n = g.list.find(c => !g.picked.includes(c.id)); if (!n) return; g.t = n; g.picked.push(n.id); g.here = false; save(); openGeo(); });
+}
+function quickStart(then) {
+  $("setCard").innerHTML = `<div class="hd"><h3>How this works</h3><button id="qX" data-tip="Close">Got it</button></div>
+<p><b>1. People will contact you.</b> Texts, emails and calls arrive on their own schedule, sometimes days apart. A badge shows what's new.</p>
+<p><b>2. Answer by replying.</b> When someone asks you something, type your answer as a reply. There's no answer box: the conversation is the game.</p>
+<p><b>3. Investigate.</b> Zoom into photos, browse the town's websites (and their source), play recordings faster or slower, dial numbers you find.</p>
+<p><b>4. Some things take real days.</b> A newspaper prints when it prints. The Notebook's <i>Stuck?</i> page says what you're waiting for, and has hints. Fast mode is in Settings.</p>
+<p class="fine">Everyone in it is made up. Nothing contacts you outside this app.</p>`;
+  $("sets").classList.add("on"); $("qX").onclick = () => { $("sets").classList.remove("on"); if (typeof then === "function") then(); };
 }
 function howTo() {
   $("setCard").innerHTML = `<div class="hd"><h3>How to play</h3><button id="hX" data-tip="Close">Done</button></div>
@@ -934,11 +1091,14 @@ function showEnding() {
   const e = ST.ENDINGS[S.ending.id], days = Math.max(1, Math.round((Date.now() - S.started) / D));
   const extra = [];
   if (S.f.burned) extra.push("You told Varga about Gannet Rock. Someone was waiting there.");
-  if (S.f.junoExposed) extra.push("You found out who Juno really is." + ((S.trust.dex || 0) >= 2 ? " Dex is running the story: look at the Ledger's front page." : ""));
+  if (S.f.frontPage) extra.push("FRONT PAGE: you found out who Juno really is, and Dex trusted you enough to print it. Look at the Ledger.");
+  else if (S.f.junoExposed) extra.push("You found out who Juno really is, but Dex couldn't get the story past his editor on your word.");
+  if (S.ending.id === "open" && !S.f.camSent) extra.push("Mara didn't trust you enough to send you what the camera sees.");
+  if (S.f.fieldwork) extra.push("You went out into the real world and read " + S.geo.t.name + " for Mara.");
   if (S.f.fakeCaught) extra.push("You caught the message that wasn't from Mara.");
   const solved = Object.keys(S.solved).length + ["postOpen", "dropDone", "capReq", "sawLog", "doorOpen"].filter(f => S.f[f]).length;
   $("endCard").innerHTML = `<div class="tag">CHAPTER 1 COMPLETE</div><div class="big" style="font-size:1.6rem;letter-spacing:.1em">${esc(e.title)}</div><p>${esc(e.text)}</p>${extra.map(x => `<p class="fine">${esc(x)}</p>`).join("")}
-<div class="stat"><span>Days played</span><b>${days}</b></div><div class="stat"><span>Puzzles solved</span><b>${solved}</b></div><div class="stat"><span>Hints used</span><b>${S.hintsUsed || 0}</b></div><div class="stat"><span>Mara's trust</span><b>${S.trust.mara}</b></div><div class="stat"><span>Dex's trust</span><b>${S.trust.dex}</b></div><div class="stat"><span>Things you let slip</span><b>${S.leaks}</b></div>
+<div class="stat"><span>Days played</span><b>${days}</b></div><div class="stat"><span>Puzzles solved</span><b>${solved}</b></div><div class="stat"><span>Hints used</span><b>${S.hintsUsed ? S.hintsUsed : "None. A clean run."}</b></div><div class="stat"><span>Mara's trust</span><b>${Math.max(0, S.trust.mara)} of 4</b></div><div class="stat"><span>Dex's trust</span><b>${Math.max(0, S.trust.dex)} of 5</b></div><div class="stat"><span>Things you let slip</span><b>${S.leaks}</b></div>
 <p style="margin-top:14px">Chapter 2 is coming. When it's ready, they'll find you.</p><p class="fine">Keep this save: export it from Settings.</p><div class="btns" style="justify-content:center"><button class="pri" id="eX">Close</button></div>`;
   $("endc").classList.add("on"); $("eX").onclick = () => $("endc").classList.remove("on");
 }
@@ -951,6 +1111,7 @@ function intro() {
 <div class="srow" style="border:0"><label>Your name<small>What they'll call you</small></label><input id="iName" style="max-width:170px" placeholder="First name" autocomplete="given-name"></div>
 <label class="radio"><input type="radio" name="pace" value="real" checked><span><b>Real time</b><small>The way it's meant to be played. Chapter 1 takes about two weeks.</small></span></label>
 <label class="radio"><input type="radio" name="pace" value="fast"><span><b>Fast</b><small>One game hour every 30 seconds, with a skip button. An evening.</small></span></label>
+<div class="srow"><label for="iStory">Story mode<small>Hints come sooner. Good for a first ARG. You can change it later.</small></label><input type="checkbox" id="iStory"></div>
 <div class="srow"><label for="iQuiet">Quiet hours<small>No contact between 22:00 and 08:00</small></label><input type="checkbox" id="iQuiet" checked></div>
 <div class="srow"><label for="iOk">I understand Undertow is fiction. Everyone in it is made up, and nothing will contact me outside this app.</label><input type="checkbox" id="iOk"></div>
 <div class="btns" style="margin-top:12px"><button class="pri" id="iGo" disabled data-tip="Start the game">Open the file</button><button id="iImp" data-tip="Load a save from another device">Import a save</button><button id="iHelp" data-tip="How to play">How to play</button></div>
@@ -963,10 +1124,10 @@ function intro() {
     ME.ac();
     const fast = document.querySelector("input[name=pace]:checked").value === "fast";
     S = fresh(); S.name = $("iName").value.trim().slice(0, 24); S.epoch = Date.now(); S.started = Date.now();
-    S.clk = { ra: Date.now(), ga: 0, sp: fast ? FAST : 1 }; S.opts.fast = fast; S.opts.quiet = $("iQuiet").checked;
+    S.clk = { ra: Date.now(), ga: 0, sp: fast ? FAST : 1 }; S.opts.fast = fast; S.opts.quiet = $("iQuiet").checked; S.opts.story = $("iStory").checked;
     S.f.start = true; save(true);
     $("intro").classList.remove("on");
-    show("msg"); tick();
+    show("msg"); quickStart(() => tick()); tick();
   };
 }
 
@@ -986,7 +1147,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { ti
 addEventListener("pagehide", () => save(true));
 addEventListener("pointerdown", () => ME.ac(), { once: true });
 window.__updBusy = () => !!(ringing || callOn || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)));
-window.__ut = { get S() { return S; }, api, openPhoto, openAudio, tick, render, gnow, skipTo, nextEvent, browse, show, sendReply, dialOut, choose, hash, norm, tide, buoy, VERSION, setSpeed, get thread() { return thread; }, set thread(v) { thread = v; } };
+window.__ut = { openGeo, geoPick, get S() { return S; }, api, openPhoto, openAudio, tick, render, gnow, skipTo, nextEvent, browse, show, sendReply, dialOut, choose, hash, norm, tide, buoy, VERSION, setSpeed, get thread() { return thread; }, set thread(v) { thread = v; } };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
 })();
 </script>
