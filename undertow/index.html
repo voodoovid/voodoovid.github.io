@@ -18,6 +18,9 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--p2);border-radius:10px;padding:9px 14px}
+button.pri.wait{opacity:.55}
+#iOkRow.need{animation:needIt 1.2s ease 2;border-radius:10px}
+@keyframes needIt{0%,100%{background:transparent}40%{background:rgba(255,190,80,.28)}}
 button.pri{background:var(--ac);border-color:var(--ac);color:#03201c;font-weight:700}
 button.bad{border-color:var(--bad);color:var(--bad);background:transparent}
 input,textarea,select{font:inherit;color:var(--tx);background:#0a1120;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
@@ -288,7 +291,7 @@ textarea#notes{min-height:55vh;font:15px/1.5 ui-monospace,Menlo,monospace}
 <script>
 (function () {
 "use strict";
-const VERSION = "v1.1";
+const VERSION = "v1.1.1";
 const KEY = "undertow.save.v1";
 const H = 3600e3, D = 864e5, FAST = 120;   // fast: 1 game hour = 30 real seconds
 const ST = window.UT_STORY, SI = window.UT_SITES, ME = window.UT_MEDIA, P = ST.PEOPLE;
@@ -1113,15 +1116,22 @@ function intro() {
 <label class="radio"><input type="radio" name="pace" value="fast"><span><b>Fast</b><small>One game hour every 30 seconds, with a skip button. An evening.</small></span></label>
 <div class="srow"><label for="iStory">Story mode<small>Hints come sooner. Good for a first ARG. You can change it later.</small></label><input type="checkbox" id="iStory"></div>
 <div class="srow"><label for="iQuiet">Quiet hours<small>No contact between 22:00 and 08:00</small></label><input type="checkbox" id="iQuiet" checked></div>
-<div class="srow"><label for="iOk">I understand Undertow is fiction. Everyone in it is made up, and nothing will contact me outside this app.</label><input type="checkbox" id="iOk"></div>
-<div class="btns" style="margin-top:12px"><button class="pri" id="iGo" disabled data-tip="Start the game">Open the file</button><button id="iImp" data-tip="Load a save from another device">Import a save</button><button id="iHelp" data-tip="How to play">How to play</button></div>
+<div class="srow" id="iOkRow"><label for="iOk">I understand Undertow is fiction. Everyone in it is made up, and nothing will contact me outside this app.</label><input type="checkbox" id="iOk"></div>
+<div class="btns" style="margin-top:12px"><button class="pri" id="iGo" data-tip="Start the game">Open the file</button><button id="iImp" data-tip="Load a save from another device">Import a save</button><button id="iHelp" data-tip="How to play">How to play</button></div>
 <p class="fine" style="margin-top:12px">Undertow ${VERSION}. Add it to your Home Screen so it's always to hand.</p>`;
   $("intro").classList.add("on");
-  $("iOk").onchange = e => $("iGo").disabled = !e.target.checked;
+  const goLook = () => $("iGo").classList.toggle("wait", !$("iOk").checked);
+  $("iOk").onchange = goLook; goLook();
   $("iHelp").onclick = howTo;
   $("iImp").onclick = () => { const t = prompt("Paste a save code, or leave empty to choose a file:"); if (t) importSave(t); else { const f = document.createElement("input"); f.type = "file"; f.onchange = () => f.files[0] && f.files[0].text().then(importSave); f.click(); } };
   $("iGo").onclick = () => {
-    ME.ac();
+    if (!$("iOk").checked) {
+      const r = $("iOkRow"); r.classList.remove("need"); void r.offsetWidth; r.classList.add("need");
+      r.scrollIntoView({ behavior: "smooth", block: "center" });
+      toast("Tick the box to say you understand it's fiction, then open the file.");
+      return;
+    }
+    try { ME.ac(); } catch (e) {}
     const fast = document.querySelector("input[name=pace]:checked").value === "fast";
     S = fresh(); S.name = $("iName").value.trim().slice(0, 24); S.epoch = Date.now(); S.started = Date.now();
     S.clk = { ra: Date.now(), ga: 0, sp: fast ? FAST : 1 }; S.opts.fast = fast; S.opts.quiet = $("iQuiet").checked; S.opts.story = $("iStory").checked;
