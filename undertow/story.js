@@ -81,7 +81,7 @@
           api.sms("mara", "1971. The year they put the light out. You read it properly. That will do.", { tide: true, delay: 2 });
         }
       },
-      wrong: ["That isn't what's on it. Go and look properly.", "Read it again. Slowly, the way you'd read a gravestone.", "No. If you can't get there, say so, and I'll give you something closer to me."] },
+      wrong: ["That isn't what's on it. Go and stand in front of it, and look properly.", "Read it again. Slowly, the way you'd read a gravestone.", "No. If you can't get there, say so, and I'll give you something closer to me."] },
 
     brandt: { who: "dex", words: ["921f983c"], ans: ["9d30aa11", "4b6329c9"],
       right(api) {
@@ -325,6 +325,7 @@
       api.sms("fake", "Please. The three digits. There isn't time.", { delay: 3 }); return true;
     }
     if (who === "mara") {
+      if (api.S.a.geo && api.geoCheck(text, true)) { api.sms("mara", "You're not there. I'd know. Don't look it up: go and stand in front of it.", { tide: true, delay: 3 }); return true; }
       if (/fake|impost|pretend|someone.*(your|you)|not you|wrong tide/.test(t) && api.has("fakeSent") && !api.has("fakeCaught")) {
         api.flag("fakeCaught"); api.trust("mara", 1); return true;
       }
@@ -373,7 +374,7 @@
       hints: ["Tidemark (tidemark.org) keeps old copies of pages.", "Look at the source of Saltmere's Station 9 page as it is now. A page you can't open yourself can still be captured by Tidemark.", "Ask Tidemark to capture saltmere-energy.com/ops/s9-access."],
       nudge: { after: 6, run: api => api.sms("mara", "Tidemark. It remembers what Saltmere would rather forget.", { tide: true, num: "555-0139" }) } },
     { id: "geo", title: "Go out and look (field card)", open: S => S.f.geoAsked, done: S => S.f.geoDone || S.f.crossed,
-      hints: ["Open the field card in Mara's message. It picks somewhere real near you.", "Go there in daylight and read what's on it. Then reply to Mara with what the card asks for.", "Can't get out? On the field card, tap \"I can't get out\" for something you can read from here."] },
+      hints: ["Open the field card in Mara's message. It picks somewhere real near you.", "Go there in daylight and tap I'm here on the card: the question only appears once your phone says you're there. Then reply to Mara.", "Can't get out? On the field card, tap \"I can't get out\" for something you can read from here."] },
     { id: "wait", title: "Wait for Tidemark's capture", open: S => S.f.capReq, done: S => S.f.sawLog,
       hints: ["Captures take about a week. Tidemark emails you when it's done.", "Open the finished capture on tidemark.org and read every line.", "The badge log shows BRANDT, I. used Station 9's door three days ago, and links to the door panel."] },
     { id: "crew", title: "Name the old Station 9 crew for Dex", open: S => S.a.brandt, done: S => S.f.brandtDone,

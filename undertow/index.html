@@ -356,8 +356,8 @@ const api = {
   check: (t, hs) => hs.includes(hash(norm(t))),
   clue(text) { if (!S.clues.some(c => c.t === text)) { S.clues.push({ t: text, at: gnow() }); badge("note", 1); } },
   person(id) { if (!S.people.includes(id)) S.people.push(id); },
-  geoCheck(text) {
-    const g = S.geo; if (!g || !g.t) return false;
+  geoCheck(text, early) {
+    const g = S.geo; if (!g || !g.t || (g.src === "osm" && !!g.here === !!early)) return false;
     const n = norm(text), ws = text.toLowerCase().replace(/[’']/g, "").split(/[^a-z0-9]+/).filter(Boolean).map(hash);
     return g.t.ans.includes(hash(n)) || g.t.ans.some(h => ws.includes(h));
   },
@@ -415,6 +415,7 @@ function tick() {
   if (S.ending && !S.ending.shown && Date.now() >= S.ending.real) { S.ending.shown = true; save(); showEnding(); }
   if (changed) { save(); render(); }
   clock();
+  geoWatch();
 }
 function metAt(b) { const ft = S.ft || {}; let m = 0; for (const f of b.need || []) m = Math.max(m, ft[f] != null ? ft[f] : (S.fired[f] != null ? S.fired[f] : gnow())); return m; }
 function nextEvent() {
@@ -982,7 +983,7 @@ const GEO = window.UT_GEO;
 let geoBusy = null;
 function geoPick(src, t, list, label) {
   const h = x => ({ ...x, ans: x.ans.map(a => hash(norm(a))) });
-  S.geo = { src, t: h(t), list: (list || []).map(h), label: label || "", picked: [t.id] }; save(); openGeo();
+  S.geo = { src, t: h(t), list: (list || []).map(h), label: label || "", picked: [t.id], here: false }; save(); openGeo();
 }
 function geoFallback() { geoPick("fallback", { id: "memorial", name: "The keepers' memorial, Harbour Green", kind: "a memorial in Harrow Point", q: "Mara's photo of it is below. Zoom in on the plaque: what year did the light go dark?", type: "year", ans: ["1971", "nineteen seventy one", "seventy one"] }, [], "Harrow Point"); api.addPhoto("memorial"); }
 async function geoSearch(how, townName) {
@@ -991,30 +992,65 @@ async function geoSearch(how, townName) {
   const msg = t => { const e = $("geoMsg"); if (e) e.textContent = t; };
   try {
     let at, label = "";
-    if (how === "here") { msg("Asking your phone where you are..."); at = await GEO.here(); }
-    else { msg("Looking up " + townName + "..."); const r = await GEO.town(townName, ctl.signal); if (!r) { msg("Couldn't find that place. Try a town and country, or a postcode."); return; } at = r; label = r.label; }
+    msg("Asking your phone where you are..."); at = await GEO.here();
     msg("Looking for something old and permanent nearby...");
     const list = await GEO.find(at, ctl.signal);
-    if (!list.length) { msg("The map has nothing suitable near there. Try another town, or tap \u201cI can't get out\u201d."); return; }
+    if (!list.length) { msg("The map has nothing suitable near you. Try again somewhere else, or tap \u201cI can't get out\u201d."); return; }
     geoPick("osm", list[0], list, label);
   } catch (e) {
-    msg(e && e.code === 1 ? "Location was refused. Type a town instead." : "Couldn't reach the map service (" + (e && e.message || "offline") + "). Try again later, or tap \u201cI can't get out\u201d.");
+    msg(e && e.code === 1 ? "Location was refused. The field card needs your phone's location: allow it for this site in Settings, or tap \u201cI can't get out\u201d." : e && (e.code === 2 || e.code === 3) ? "Your phone couldn't find where you are. Try again outside, or tap \u201cI can't get out\u201d." : "Couldn't reach the map service (" + (e && e.message || "offline") + "). Try again later, or tap \u201cI can't get out\u201d.");
   } finally { geoBusy = null; }
+}
+// arriving: Mara texts as if she can see you, then asks the question (it is never on screen before this)
+function geoArrived() {
+  const g = S.geo; if (!g || g.here) return;
+  g.here = true; g.hereAt = gnow(); geoStop();
+  liveCtx = { at: gnow(), live: true };
+  const name = g.t.name, tm = fmtTime(gnow());
+  const seen = [
+    "Don't look round. I can see you. You're standing in front of " + name + ", and it's " + tm + ".",
+    "There you are. " + name + ", " + tm + ". You took your time.",
+    "I see you. Right in front of " + name + ". Don't wave."
+  ][Math.floor(Math.random() * 3)];
+  api.sms("mara", seen, { tide: true, num: "555-0137", delay: 2 });
+  api.sms("mara", g.t.q.replace(/Send Mara/, "Send me"), { tide: true, num: "555-0137", delay: 9 });
+  api.clue("Mara knew the moment you reached " + name + ".");
+  save(); render();
+}
+let geoW = null;
+function geoStop() { if (geoW) { geoW(); geoW = null; } }
+// while the player is heading there and the app is open, watch for arrival so the message comes by itself
+function geoWatch() {
+  const g = S && S.geo, want = g && g.src === "osm" && g.t && !g.here && S.a.geo && !document.hidden;
+  if (!want) return geoStop();
+  if (!geoW) geoW = GEO.watch(pos => { const g2 = S.geo; if (g2 && g2.t && !g2.here && GEO.arrived(pos, g2.t).ok) { geoArrived(); if ($("sets").classList.contains("on") && $("gX")) openGeo(); } });
+}
+// the question only shows once the phone says you're standing there
+async function geoArrive() {
+  const g = S.geo, msg = t => { const e = $("geoMsg"); if (e) e.textContent = t; };
+  if (!g || !g.t || geoBusy) return;
+  geoBusy = { abort() {} };
+  try {
+    msg("Checking where you are...");
+    const pos = await GEO.exact(), r = GEO.arrived(pos, g.t);
+    if (!r.ok) { msg("Not yet: your phone puts you about " + (r.d < 1000 ? r.d + " m" : (r.d / 1000).toFixed(1) + " km") + " away. Get closer, then tap I'm here again."); return; }
+    geoArrived(); openGeo();
+  } catch (e) { msg(e && e.code === 1 ? "Location was refused. Allow it for this site in Settings, then try again." : "Your phone couldn't find where you are. Step outside or wait a moment, then try again."); }
+  finally { geoBusy = null; }
 }
 function openGeo() {
   const g = S.geo, done = S.f.geoDone, closed = !S.a.geo && !done;
   let body;
   if (!g || !g.t) {
     body = `<p>Mara wants proof you're a real person: go and look at something old and permanent near you, and tell her what's on it.</p>
-<p class="fine">To pick a place, Undertow sends a rough location (rounded to about 1 km) to OpenStreetMap, the free public map. Nothing else is sent, and nothing is kept anywhere but this phone. Your town's real statues, memorials and old buildings are used: nothing is placed anywhere.</p>
+<p class="fine">It uses your phone's location. To pick a place, Undertow sends a rough position (rounded to about 1 km) to OpenStreetMap, the free public map. When you get there, your phone checks you're really standing in front of it; that exact position never leaves the phone. Your town's real statues, memorials and old buildings are used: nothing is placed anywhere.</p>
 <div class="btns" style="margin:10px 0"><button class="pri" id="gHere" data-tip="Use your phone's location">Use my location</button></div>
-<div class="srow" style="border:0"><input id="gTown" placeholder="Or type a town or postcode" style="flex:1"><button id="gTownGo" data-tip="Find somewhere in that town">Find</button></div>
 <p id="geoMsg" class="fine"></p>
 <div class="btns"><button id="gNo" data-tip="Do it from here instead">I can't get out</button></div>`;
   } else {
     const t = g.t, real = g.src === "osm";
-    body = `<div class="lead" style="margin:0 0 10px"><b>${esc(t.name)}</b><p>${esc(t.kind[0].toUpperCase() + t.kind.slice(1))}${real ? `, about ${t.dist < 950 ? Math.max(50, Math.round(t.dist / 50) * 50) + " m" : (t.dist / 1000).toFixed(1) + " km"} ${esc(t.dir)} of ${g.label ? esc(g.label) : "you"}` : ""}.</p><p><b>${esc(t.q)}</b></p></div>
-${real ? `<div class="btns"><a class="chip" href="${GEO.mapsUrl(t)}" target="_blank" rel="noopener" data-tip="Open it in Maps">&#128506; Open in Maps</a></div><p class="fine">Go in daylight. Stay on public ground and don't go anywhere you shouldn't. When you've read it, reply to Mara with the answer.</p>` : `<div class="btns"><button id="gPh" data-tip="Open Mara's photo">Open the photo</button></div><p class="fine">When you've read it, reply to Mara with the answer.</p>`}
+    body = `<div class="lead" style="margin:0 0 10px"><b>${esc(t.name)}</b><p>${esc(t.kind[0].toUpperCase() + t.kind.slice(1))}${real ? `, about ${t.dist < 950 ? Math.max(50, Math.round(t.dist / 50) * 50) + " m" : (t.dist / 1000).toFixed(1) + " km"} ${esc(t.dir)} of ${g.label ? esc(g.label) : "you"}` : ""}.</p>${!real ? `<p><b>${esc(t.q)}</b></p>` : g.here ? `<p class="fine">Mara has sent you her question.</p>` : `<p class="fine">Go there. Mara will know when you've arrived. (Keep Undertow open on the way, or tap <b>I'm here</b> when you get there.)</p>`}</div>
+${real ? `<div class="btns"><a class="chip" href="${GEO.mapsUrl(t)}" target="_blank" rel="noopener" data-tip="Open it in Maps">&#128506; Open in Maps</a>${g.here || done ? "" : `<button class="pri" id="gArr" data-tip="Check you're there, and show Mara's question">I'm here</button>`}</div><p id="geoMsg" class="fine">Go in daylight. Stay on public ground and don't go anywhere you shouldn't.${g.here ? " Reply to Mara with the answer." : ""}</p>` : `<div class="btns"><button id="gPh" data-tip="Open Mara's photo">Open the photo</button></div><p class="fine">When you've read it, reply to Mara with the answer.</p>`}
 ${done ? `<p class="fine">&#10003; Mara has your answer.</p>` : closed ? `<p class="fine">Mara isn't waiting for this any more.</p>` : `<div class="btns" style="margin-top:8px">${real && g.list.length > g.picked.length ? `<button id="gAgain" data-tip="Pick a different place nearby">Somewhere else</button>` : ""}${real ? `<button id="gNo" data-tip="Do it from here instead">I can't get out</button>` : `<button id="gReset" data-tip="Choose a place near you after all">Use a place near me</button>`}<button id="gMara" data-tip="Reply to Mara">Reply to Mara</button></div>`}`;
   }
   $("setCard").innerHTML = `<div class="hd"><h3>Field card</h3><button id="gX" data-tip="Close">Done</button></div>` + body;
@@ -1022,13 +1058,12 @@ ${done ? `<p class="fine">&#10003; Mara has your answer.</p>` : closed ? `<p cla
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   on("gX", () => { if (geoBusy) geoBusy.abort(); $("sets").classList.remove("on"); });
   on("gHere", () => geoSearch("here"));
-  on("gTownGo", () => { const v = $("gTown").value.trim(); if (v) geoSearch("town", v); });
+  on("gArr", geoArrive);
   on("gNo", geoFallback);
   on("gReset", () => { S.geo = null; save(); openGeo(); });
   on("gPh", () => { $("sets").classList.remove("on"); openPhoto("memorial"); });
   on("gMara", () => { $("sets").classList.remove("on"); thread = "mara"; show("thread"); });
-  on("gAgain", () => { const n = g.list.find(c => !g.picked.includes(c.id)); if (!n) return; g.t = n; g.picked.push(n.id); save(); openGeo(); });
-  const ti = $("gTown"); if (ti) ti.onkeydown = e => { if (e.key === "Enter") $("gTownGo").click(); };
+  on("gAgain", () => { const n = g.list.find(c => !g.picked.includes(c.id)); if (!n) return; g.t = n; g.picked.push(n.id); g.here = false; save(); openGeo(); });
 }
 function quickStart(then) {
   $("setCard").innerHTML = `<div class="hd"><h3>How this works</h3><button id="qX" data-tip="Close">Got it</button></div>

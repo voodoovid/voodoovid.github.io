@@ -106,7 +106,23 @@ nwr${a}["historic"~"^(building|church|castle|manor)$"]["name"]["addr:housenumber
     });
   }
 
+  // precise position for the arrival check: used on the phone only, never sent anywhere
+  function exact(timeout) {
+    return new Promise((ok, no) => {
+      if (!navigator.geolocation) return no(new Error("no location on this device"));
+      navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 50 }), e => no(e), { enableHighAccuracy: true, timeout: timeout || 20000, maximumAge: 0 });
+    });
+  }
+  // close enough to read it: 60 m plus the GPS's own uncertainty, never more than 120 m
+  function arrived(pos, c) { const d = dist(pos, c); return { ok: d <= Math.min(120, 60 + (pos.acc || 0)), d: Math.round(d) }; }
+
   function mapsUrl(c) { return "https://maps.apple.com/?q=" + encodeURIComponent(c.name) + "&ll=" + c.lat + "," + c.lon; }
 
-  window.UT_GEO = { find, town, here, candidates, questions, mapsUrl, round, query };
+    // keep an eye on position while the player is heading there; returns a stop function
+  function watch(onPos) {
+    if (!navigator.geolocation || !navigator.geolocation.watchPosition) return () => {};
+    const id = navigator.geolocation.watchPosition(p => onPos({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 50 }), () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+    return () => navigator.geolocation.clearWatch(id);
+  }
+  window.UT_GEO = { watch, find, town, here, exact, arrived, dist, candidates, questions, mapsUrl, round, query };
 })();
