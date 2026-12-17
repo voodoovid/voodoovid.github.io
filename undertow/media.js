@@ -105,7 +105,7 @@ ${finish("cam")}</svg>`;
 <path d="M560 1010 L590 330 Q800 250 1010 330 L1040 1010Z" fill="url(#mst)"/>
 <path d="M590 330 Q800 250 1010 330" fill="none" stroke="#8a8f95" stroke-width="6"/>
 <rect x="640" y="430" width="320" height="250" rx="6" fill="url(#mbr)" stroke="#2c2012" stroke-width="6"/>
-<g font-family="Georgia,serif" text-anchor="middle" fill="#e3c88f" opacity=".9"><text x="800" y="478" font-size="22" letter-spacing="3">GANNET ROCK LIGHT</text>
+<g font-family="Georgia,serif" text-anchor="middle" fill="#e3c88f" opacity=".9"><text x="800" y="478" font-size="22" letter-spacing="3">SKERROW ROCK LIGHT</text>
 <text x="800" y="516" font-size="16" letter-spacing="2">KEPT FROM 1871 TO 1971</text>
 <text x="800" y="566" font-size="11.5">THE KEEPERS ROWED OUT ON CLEAR NIGHTS</text><text x="800" y="586" font-size="11.5">AND CAME HOME BY THE TIDE</text>
 <text x="800" y="640" font-size="8.5" opacity=".8">RAISED BY THE PEOPLE OF HARROW POINT</text></g>
