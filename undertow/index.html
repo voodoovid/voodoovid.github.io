@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="format-detection" content="telephone=no,address=no,email=no,date=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,6 +18,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+html,body,button,input,a,label{touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--p2);border-radius:10px;padding:9px 14px}
 button.pri.wait{opacity:.55}
 #iOkRow.need{animation:needIt 1.2s ease 2;border-radius:10px}
@@ -291,7 +293,7 @@ textarea#notes{min-height:55vh;font:15px/1.5 ui-monospace,Menlo,monospace}
 <script>
 (function () {
 "use strict";
-const VERSION = "v1.1.1";
+const VERSION = "v1.2.2";
 const KEY = "undertow.save.v1";
 const H = 3600e3, D = 864e5, FAST = 120;   // fast: 1 game hour = 30 real seconds
 const ST = window.UT_STORY, SI = window.UT_SITES, ME = window.UT_MEDIA, P = ST.PEOPLE;
@@ -304,7 +306,7 @@ $("ver").textContent = VERSION;
 // ---------------- state ----------------
 let S = null;
 function fresh() {
-  return { v: 1, ver: VERSION, name: "", epoch: 0, started: 0, clk: { ra: 0, ga: 0, sp: 1 }, opts: { fast: false, quiet: true, qs: 22, qe: 8, voice: false, sound: true, notif: false, test: false, story: false },
+  return { v: 1, ver: VERSION, name: "", epoch: 0, started: 0, clk: { ra: 0, ga: 0, sp: 1 }, opts: { fast: false, quiet: true, qs: 22, qe: 8, voice: false, sound: true, notif: false, test: false, story: false, amb: true },
     f: {}, a: {}, solved: {}, trust: { mara: 0, dex: 0 }, due: {}, fired: {}, items: [], seq: 0, notes: "", clues: [], board: {}, people: [], photos: [], audio: [],
     br: { url: "seek.search", back: [] }, visited: [], leaks: 0, hints: {}, tips: {}, ending: null, wx: null };
 }
@@ -651,7 +653,7 @@ function renderPhone() {
   }
   v.innerHTML = `<h2 class="vt">Phone</h2>` + seg + body;
   v.querySelectorAll("[data-pt]").forEach(b => b.onclick = () => { phoneTab = b.dataset.pt; renderPhone(); });
-  v.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (dialed.length < 12) dialed += b.dataset.k; ME.SFX.key(b.dataset.k); renderPhone(); });
+  v.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (dialed.length < 12) dialed += b.dataset.k; if (S.opts.sound) ME.SFX.key(b.dataset.k); renderPhone(); });
   const del = $("padDel"); if (del) del.onclick = () => { dialed = dialed.slice(0, -1); renderPhone(); };
   const cb = v.querySelector(".callbtn"); if (cb) cb.onclick = () => dialOut(dialed);
   v.querySelectorAll("[data-dial]").forEach(b => b.onclick = () => { dialed = b.dataset.dial.replace(/\D/g, ""); phoneTab = "pad"; renderPhone(); });
@@ -693,18 +695,19 @@ function answer() {
   const it = push({ ch: "callin", who: r.who, text: "" }); it.lines = r.lines; it.read = true;
   playLines(r.who, r.lines, null);
 }
+let dialRing = 0;
 function playLines(who, lines, after) {
-  callOn = true;
+  callOn = true; const rings = dialRing; dialRing = 0;
   const p = P[who] || { full: who, color: "#8c9bb8" };
-  $("callCard").innerHTML = `<div class="who">${esc(p.full)}</div><div class="st" id="cSt">connected</div><div class="lines" id="cLines"></div><div class="ivr" id="cIvr"></div><div class="acts"><button class="dec" id="cEnd" data-tip="Hang up">&#10005;</button></div>`;
+  $("callCard").innerHTML = `<div class="who">${esc(p.full)}</div><div class="st" id="cSt">${rings ? "calling&hellip;" : "connected"}</div><div class="lines" id="cLines"></div><div class="ivr" id="cIvr"></div><div class="acts"><button class="dec" id="cEnd" data-tip="Hang up">&#10005;</button></div>`;
   $("call").classList.add("on");
   let i = 0, t0 = Date.now(), stop = false;
   const box = $("cLines");
-  const end = () => { stop = true; callOn = false; try { speechSynthesis.cancel(); } catch (e) {} $("call").classList.remove("on"); save(); render(); };
+  const end = () => { if (stop) return; stop = true; callOn = false; try { speechSynthesis.cancel(); } catch (e) {} ME.hiss(false); if (S.opts.sound) ME.hang(); $("call").classList.remove("on"); save(); render(); };
   $("cEnd").onclick = end;
   function next() {
     if (stop) return;
-    if (i >= lines.length) { $("cSt").textContent = "call ended"; if (after) after(box, end); else setTimeout(() => { if (!stop) end(); }, 2500); return; }
+    if (i >= lines.length) { $("cSt").textContent = "call ended"; ME.hiss(false); if (after) after(box, end); else setTimeout(() => { if (!stop) end(); }, 2500); return; }
     const [w, t] = lines[i++];
     const d = document.createElement("div"); d.className = "ln" + (w === "y" ? " y" : ""); d.textContent = t; box.appendChild(d); box.scrollTop = box.scrollHeight;
     const wait = Math.max(1600, t.length * 55);
@@ -712,7 +715,8 @@ function playLines(who, lines, after) {
       const u = new SpeechSynthesisUtterance(t.replace(/\[[^\]]*\]/g, "")); u.rate = .95; u.pitch = who === "ruth" ? .8 : 1; u.onend = () => setTimeout(next, 300); speechSynthesis.speak(u);
     } else setTimeout(next, wait);
   }
-  next();
+  const go = () => { if (stop) return; $("cSt").textContent = "connected"; if (S.opts.sound) ME.hiss(true); next(); };
+  if (rings && S.opts.sound) ME.ringback(rings, go); else if (rings) setTimeout(go, rings * 1500); else go();
 }
 function showTranscript(i) { playLines(i.who, i.lines.slice(), null); }
 
@@ -722,10 +726,11 @@ function dialOut(num) {
   if (!d) return;
   liveCtx = { at: gnow(), live: true };
   const who = ST.NUMBERS[d];
+  dialRing = !who || who === "fake" ? 0 : ({ juno: 1, ruth: 2, dex: 3, saltmere: 1, ledger: 2 })[who] || 5;
   const it = push({ ch: "callout", who: who && P[who] ? who : "unknown", text: "", num: fmtNum(d) }); it.read = true;
   const L = (...a) => a.map(t => ["t", t]);
-  if (!who) { it.lines = L("[three rising tones]", "The number you have dialled is not in service."); ME.SFX.busy(); return playLines("unknown", it.lines); }
-  if (who === "fake") { it.lines = L("[three rising tones]", "The number you have dialled is not in service."); return playLines("unknown", it.lines); }
+  if (!who) { it.lines = L("[three rising tones]", "The number you have dialled is not in service."); if (S.opts.sound) ME.SFX.busy(); return playLines("unknown", it.lines); }
+  if (who === "fake") { if (S.opts.sound) ME.SFX.busy(); it.lines = L("[three rising tones]", "The number you have dialled is not in service."); return playLines("unknown", it.lines); }
   if (who === "juno") {
     api.flag("calledWarden"); api.clue("Calling Juno's number, 555-0163, gets: Saltmere Energy security operations, the WARDEN desk.");
     it.lines = L("[it rings once]", "You've reached security operations at Saltmere Energy. The WARDEN desk.", "This line is monitored and recorded.", "Please hold.", "[silence, then the line closes]");
@@ -754,9 +759,9 @@ function dialOut(num) {
   return playLines(who, L("[it rings and rings]"));
 }
 function line(box, t) { const d = document.createElement("div"); d.className = "ln"; d.textContent = t; box.appendChild(d); box.scrollTop = box.scrollHeight; }
-function ivr(keys, cb) { const e = $("cIvr"); e.innerHTML = keys.map(([k, l]) => `<button data-iv="${k}">${l}</button>`).join(""); e.querySelectorAll("[data-iv]").forEach(b => b.onclick = () => { ME.SFX.key(b.dataset.iv); e.innerHTML = ""; cb(b.dataset.iv); }); }
+function ivr(keys, cb) { const e = $("cIvr"); e.innerHTML = keys.map(([k, l]) => `<button data-iv="${k}">${l}</button>`).join(""); e.querySelectorAll("[data-iv]").forEach(b => b.onclick = () => { if (S.opts.sound) ME.SFX.key(b.dataset.iv); e.innerHTML = ""; cb(b.dataset.iv); }); }
 function leaveMsg(box, end, cb) {
-  line(box, "Leave your message after the tone. [beep]"); ME.SFX.beep();
+  line(box, "Leave your message after the tone. [beep]"); if (S.opts.sound) ME.SFX.beep();
   const e = $("cIvr"); e.innerHTML = `<form style="display:flex;gap:6px;width:100%"><input placeholder="Say your message (type it)" autocomplete="off"><button class="pri">Done</button></form>`;
   const f = e.querySelector("form"); f.querySelector("input").focus();
   f.onsubmit = ev => { ev.preventDefault(); const t = f.querySelector("input").value.trim(); e.innerHTML = ""; const d = document.createElement("div"); d.className = "ln y"; d.textContent = t || "[silence]"; box.appendChild(d); line(box, "Message saved. Goodbye."); cb(t); save(); setTimeout(() => { end(); setTimeout(tick, 50); }, 1800); };
@@ -937,7 +942,8 @@ function openSettings() {
 <div class="srow"><label for="sFast">Fast mode<small>One game hour passes every 30 seconds, and you can skip ahead. For trying it out.</small></label><input type="checkbox" id="sFast" ${S.clk.sp !== 1 ? "checked" : ""}></div>
 <div class="srow"><label for="sStory">Story mode<small>Hints unlock sooner and people nudge you sooner. Turn off for the full challenge.</small></label><input type="checkbox" id="sStory" ${o.story ? "checked" : ""}></div>
 <div class="srow"><label for="sQuiet">Quiet hours<small>Nobody contacts you between <input id="sQs" type="number" min="0" max="23" value="${o.qs}" style="width:58px;padding:4px"> and <input id="sQe" type="number" min="0" max="23" value="${o.qe}" style="width:58px;padding:4px"> o'clock</small></label><input type="checkbox" id="sQuiet" ${o.quiet ? "checked" : ""}></div>
-<div class="srow"><label for="sSnd">Sounds<small>Ringtone, message tones</small></label><input type="checkbox" id="sSnd" ${o.sound ? "checked" : ""}></div>
+<div class="srow"><label for="sSnd">Sounds<small>Ringtone, message and keypad tones, the line on calls. They play with the Silent switch on.</small></label><input type="checkbox" id="sSnd" ${o.sound ? "checked" : ""}></div>
+<div class="srow"><label for="sAmb">Background sound<small>The harbour, quietly, while the app is open</small></label><input type="checkbox" id="sAmb" ${o.amb !== false ? "checked" : ""}></div>
 <div class="srow"><label for="sVoice">Read calls aloud<small>Uses your device's voice</small></label><input type="checkbox" id="sVoice" ${o.voice ? "checked" : ""}></div>
 <div class="srow"><label for="sNot">Alerts while the app is open in the background</label><input type="checkbox" id="sNot" ${o.notif ? "checked" : ""}></div>
 <div class="srow"><label for="sTest">Test mode<small>Skip buttons for testing</small></label><input type="checkbox" id="sTest" ${o.test ? "checked" : ""}></div>
@@ -955,7 +961,8 @@ ${o.test ? `<div class="btns" style="margin:6px 0 10px"><button data-sk="1">+1 h
   $("sStory").onchange = e => { o.story = e.target.checked; save(); render(); };
   $("sQs").onchange = e => { o.qs = Math.max(0, Math.min(23, +e.target.value | 0)); save(); };
   $("sQe").onchange = e => { o.qe = Math.max(0, Math.min(23, +e.target.value | 0)); save(); };
-  $("sSnd").onchange = e => { o.sound = e.target.checked; save(); };
+  $("sSnd").onchange = e => { o.sound = e.target.checked; save(); ambSync(); };
+  $("sAmb").onchange = e => { o.amb = e.target.checked; save(); ambSync(); };
   $("sVoice").onchange = e => { o.voice = e.target.checked; save(); };
   $("sNot").onchange = e => { o.notif = e.target.checked; if (o.notif && "Notification" in window && Notification.permission === "default") Notification.requestPermission(); save(); };
   $("sTest").onchange = e => { o.test = e.target.checked; save(); clock(); openSettings(); };
@@ -1046,6 +1053,7 @@ function openGeo() {
   let body;
   if (!g || !g.t) {
     body = `<p>Mara wants proof you're a real person: go and look at something old and permanent near you, and tell her what's on it.</p>
+<p class="fine">This is the only real place in Undertow, and it's always close to you (a short walk or drive). Harrow Point, Skerrow Rock and everywhere else in the story are made up.</p>
 <p class="fine">It uses your phone's location. To pick a place, Undertow sends a rough position (rounded to about 1 km) to OpenStreetMap, the free public map. When you get there, your phone checks you're really standing in front of it; that exact position never leaves the phone. Your town's real statues, memorials and old buildings are used: nothing is placed anywhere.</p>
 <div class="btns" style="margin:10px 0"><button class="pri" id="gHere" data-tip="Use your phone's location">Use my location</button></div>
 <p id="geoMsg" class="fine"></p>
@@ -1074,6 +1082,7 @@ function quickStart(then) {
 <p><b>2. Answer by replying.</b> When someone asks you something, type your answer as a reply. There's no answer box: the conversation is the game.</p>
 <p><b>3. Investigate.</b> Zoom into photos, browse the town's websites (and their source), play recordings faster or slower, dial numbers you find.</p>
 <p><b>4. Some things take real days.</b> A newspaper prints when it prints. The Notebook's <i>Stuck?</i> page says what you're waiting for, and has hints. Fast mode is in Settings.</p>
+<p><b>5. The places are made up too.</b> Harrow Point, Skerrow Rock, Station 9, the websites and the phone numbers exist only inside Undertow: don't look for them in real maps. The one exception is the field card, which picks somewhere real near <i>you</i>, and only if you choose to go.</p>
 <p class="fine">Everyone in it is made up. Nothing contacts you outside this app.</p>`;
   $("sets").classList.add("on"); $("qX").onclick = () => { $("sets").classList.remove("on"); if (typeof then === "function") then(); };
 }
@@ -1093,7 +1102,7 @@ function howTo() {
 function showEnding() {
   const e = ST.ENDINGS[S.ending.id], days = Math.max(1, Math.round((Date.now() - S.started) / D));
   const extra = [];
-  if (S.f.burned) extra.push("You told Varga about Gannet Rock. Someone was waiting there.");
+  if (S.f.burned) extra.push("You told Varga about Skerrow Rock. Someone was waiting there.");
   if (S.f.frontPage) extra.push("FRONT PAGE: you found out who Juno really is, and Dex trusted you enough to print it. Look at the Ledger.");
   else if (S.f.junoExposed) extra.push("You found out who Juno really is, but Dex couldn't get the story past his editor on your word.");
   if (S.ending.id === "open" && !S.f.camSent) extra.push("Mara didn't trust you enough to send you what the camera sees.");
@@ -1153,9 +1162,13 @@ bootDone = true;
 // mark backlog as notified silently on boot, then show one banner summary
 (function () { if (!S.started) return; const un = S.items.filter(i => i.dir === "in" && !i.read && visible(i)); un.forEach(i => notified.add(i.id)); if (un.length) toast(un.length + " new while you were away"); })();
 setInterval(tick, 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); render(); } else save(true); });
+function ambSync() { const on = S && S.opts && S.opts.sound && S.opts.amb !== false && S.f && S.f.start && !document.hidden && audioOk; try { ME.amb(!!on); } catch (e) {} }
+let audioOk = false;
+addEventListener("pointerdown", () => { audioOk = true; try { ME.ac(); } catch (e) {} ambSync(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); render(); ambSync(); } else { save(true); try { ME.sleepAudio(); } catch (e) {} } });
+addEventListener("pagehide", () => { try { ME.sleepAudio(); } catch (e) {} });
 addEventListener("pagehide", () => save(true));
-addEventListener("pointerdown", () => ME.ac(), { once: true });
+
 window.__updBusy = () => !!(ringing || callOn || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)));
 window.__ut = { openGeo, geoPick, get S() { return S; }, api, openPhoto, openAudio, tick, render, gnow, skipTo, nextEvent, browse, show, sendReply, dialOut, choose, hash, norm, tide, buoy, VERSION, setSpeed, get thread() { return thread; }, set thread(v) { thread = v; } };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});

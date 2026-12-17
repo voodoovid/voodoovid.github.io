@@ -10,10 +10,10 @@
   // ---------- Harrow Point Ledger article (also the key to Mara's book cipher) ----------
   const ARTICLE = [
     "HARROW POINT. A contract scientist working for Saltmere Energy has not been seen since she took her boat out of the town dock eleven nights ago, and friends say the company's account of events does not add up.",
-    "Mara Quill, 38, a hydro-acoustician who listens to the water for a living, was last seen at Pier 6 shortly after one in the morning. Her boat, the Petrel, was found drifting near Gannet Rock two days later, its engine cold and its log book missing.",
+    "Mara Quill, 38, a hydro-acoustician who listens to the water for a living, was last seen at Pier 6 shortly after one in the morning. Her boat, the Petrel, was found drifting near Skerrow Rock two days later, its engine cold and its log book missing.",
     "Saltmere spokesman Ellis Varga said the company was \"deeply concerned\" and was cooperating fully with the search. Asked about reports that Quill had raised concerns about Station 9, the company's offshore platform, Varga said the platform had been uncrewed since 2023 and that \"there is nothing out there but instruments.\"",
     "Friends describe Quill as private and meticulous. \"She would ask you the same question three times until you gave her a straight answer,\" said harbourmaster Ruth Ilsley, who has known her since she arrived in town.",
-    "Ilsley, whose family kept the Gannet Rock light for three generations, said the water around the rock is unforgiving. \"The keepers used to say it gives back what it takes, in its own time.\"",
+    "Ilsley, whose family kept the Skerrow Rock light for three generations, said the water around the rock is unforgiving. \"The keepers used to say it gives back what it takes, in its own time.\"",
     "The search was scaled back on Monday. Anyone with information is asked to contact the Harrow Point detachment."
   ];
   const words = p => p.split(/\s+/).map(w => w.toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean);
@@ -25,13 +25,13 @@
   }
 
   // ---------- Places used by the bait ----------
-  const PLACE_LOT = { "gannet": "Gannet Point road end (no stopping)", "pier 2": "Pier 2 short-stay lot", "cannery": "Old cannery lot, Front St", "north jetty": "North jetty turnaround", "ferry terminal": "Ferry terminal lane 3", "fish market": "Fish market loading bay", "the marina": "Marina permit lot" };
+  const PLACE_LOT = { "gannet": "Skerrow Point road end (no stopping)", "pier 2": "Pier 2 short-stay lot", "cannery": "Old cannery lot, Front St", "north jetty": "North jetty turnaround", "ferry terminal": "Ferry terminal lane 3", "fish market": "Fish market loading bay", "the marina": "Marina permit lot" };
 
   // ---------- Seek (search engine) ----------
   const INDEX = [
     { u: "harrowpoint.town", t: "Town of Harrow Point: official site", s: "Council, parking, the harbour, garbage pickup and events.", k: "harrow point town council official" },
     { u: "parking.harrowpoint.town", t: "Parking Enforcement: look up a plate", s: "Look up tickets for a licence plate. Pay or dispute a ticket.", k: "parking ticket tickets plate licence license lookup enforcement car harrow point town" },
-    { u: "harbour.harrowpoint.town", t: "Harrow Point Harbour Authority", s: "Tides now, the 24-hour tide record, Buoy 46 readings, moorage.", k: "harbour harbor tide tides buoy 46 weather visibility moorage harbourmaster ruth ilsley gannet" },
+    { u: "harbour.harrowpoint.town", t: "Harrow Point Harbour Authority", s: "Tides now, the 24-hour tide record, Buoy 46 readings, moorage.", k: "harbour harbor tide tides buoy 46 weather visibility moorage harbourmaster ruth ilsley skerrow gannet" },
     { u: "hpledger.news", t: "The Harrow Point Ledger", s: "Local news since 1931. Classifieds every three days.", k: "ledger news newspaper harrow point dex okafor classifieds paper" },
     { u: "hpledger.news/mara-quill", t: "Scientist missing after night on the water", s: "Mara Quill, 38, was last seen at Pier 6 shortly after one in the morning...", k: "mara quill missing scientist petrel boat pier 6 saltmere dex okafor" },
     { u: "hpledger.news/classifieds", t: "Classifieds | The Harrow Point Ledger", s: "For sale, lost and found, personal notices.", k: "classifieds classified ads personal lost found" },
@@ -43,7 +43,7 @@
     { u: "ref.signals.org/morse", t: "Morse code: the full table", s: "Letters, numbers and timing for International Morse.", k: "morse code dots dashes table signal" },
     { u: "ref.signals.org/tones", t: "Phone keypad tones (DTMF)", s: "Every key on a phone keypad is two tones played together.", k: "dtmf phone tones keypad touch tone frequencies beeps dial" },
     { u: "hpledger.news/2023/brandt", t: "Station 9 engineer lost in storm", s: "Ilse Brandt, 39, was swept from the Station 9 landing...", k: "brandt ilse obituary station 9 storm 2023", show: S => S.f.brandtDone },
-    { u: "gannetrock.info", t: "Gannet Rock Lighthouse (1894-1971)", s: "History of the light on Gannet Rock and its keepers.", k: "gannet rock lighthouse light keepers history" }
+    { u: "skerrowrock.info", t: "Skerrow Rock Lighthouse (1871-1971)", s: "History of the light on Skerrow Rock and its keepers.", k: "skerrow rock lighthouse light keepers history" }
   ];
   function seek(q, S) {
     const qs = q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1);
@@ -99,7 +99,7 @@
     const S = api && api.S, front = S && S.f.frontPage;
     const lead = front
       ? `<article class="lead"><h2>${a("hpledger.news/warden", "Saltmere security posed as a victim to watch Quill's contacts, Ledger learns")}</h2><p>Texts from a \"fellow victim\" came from the company's own security desk. By Dex Okafor.</p></article>`
-      : `<article class="lead"><h2>${a("hpledger.news/mara-quill", "Scientist missing after night on the water")}</h2><p>Mara Quill, 38, was last seen at Pier 6. Her boat was found drifting near Gannet Rock. By Dex Okafor.</p></article>`;
+      : `<article class="lead"><h2>${a("hpledger.news/mara-quill", "Scientist missing after night on the water")}</h2><p>Mara Quill, 38, was last seen at Pier 6. Her boat was found drifting near Skerrow Rock. By Dex Okafor.</p></article>`;
     return { title: "The Harrow Point Ledger", cls: "st-ledger", html: `<div class="lg-mast"><div class="lg-name">The Harrow Point Ledger</div><div class="lg-sub">Local news since 1931 &middot; ${a("hpledger.news/classifieds", "Classifieds")} &middot; ${a("hpledger.news/contact", "Contact")}</div></div>
 ${lead}
 <div class="lg-cols"><article><h3>Council delays vote on breakwater repair</h3><p>The decision will wait for spring, and for money.</p></article>
@@ -118,7 +118,7 @@ ${lead}
 <h3>Buoy 46 (mid-channel): last 12 hours</h3><p class="hb-small">Readings every hour on the hour. The buoy keeps twelve hours; older readings are not stored.</p>
 <table class="hb-t"><tr><th>Time</th><th>Wind</th><th>Visibility</th><th>Sea</th></tr>${buoy.join("")}</table>
 <h3>Tide record: last 24 hours</h3><table class="hb-t"><tr><th>Time</th><th>Height</th><th>State</th></tr>${rows.join("")}</table>
-<h3>Notices to mariners</h3><ul><li>Station 9 landing CLOSED to all vessels by order of Saltmere Energy.</li><li>Gannet Rock: no landing. Unlit since 1971.</li></ul>
+<h3>Notices to mariners</h3><ul><li>Station 9 landing CLOSED to all vessels by order of Saltmere Energy.</li><li>Skerrow Rock: no landing. Unlit since 1971.</li></ul>
 <h3>Contact</h3><p>Harbour office: <b>555-0146</b>. Ruth Ilsley, Harbourmaster. After hours, leave a message.</p>
 <!-- tide states: rising / falling / high slack / low slack (within 40 minutes of high or low water) -->` };
   }
@@ -258,7 +258,7 @@ ${ads.map(x => `<div class="lg-ad"><b>${x[0]}</b> ${x[1]}</div>`).join("")}<p cl
     if (path === "ref.signals.org/tones") return { title: "Phone keypad tones", cls: "st-ref", html: `<h2>Phone keypad tones (DTMF)</h2><p>Each key sounds two tones together: one from its row (low) and one from its column (high).</p>
 <table class="ref-t"><tr><th></th><th>1209 Hz</th><th>1336 Hz</th><th>1477 Hz</th></tr><tr><th>697 Hz</th><td>1</td><td>2</td><td>3</td></tr><tr><th>770 Hz</th><td>4</td><td>5</td><td>6</td></tr><tr><th>852 Hz</th><td>7</td><td>8</td><td>9</td></tr><tr><th>941 Hz</th><td>*</td><td>0</td><td>#</td></tr></table>` };
     if (path === "ref.signals.org") return { title: "Signals reference", cls: "st-ref", html: `<h2>Signals reference</h2><ul><li>${a("ref.signals.org/morse", "Morse code")}</li><li>${a("ref.signals.org/tones", "Phone keypad tones")}</li></ul>` };
-    if (path === "gannetrock.info") return { title: "Gannet Rock Lighthouse", cls: "st-plain", html: `<h2>Gannet Rock Lighthouse (1894 to 1971)</h2><p>The light on Gannet Rock was kept by three generations of the Ilsley family. The keepers lived on the point and rowed out each evening, but only on a clear night: the channel's fogs have drowned better rowers.</p><p>The keepers' log was kept at the harbour office after the light closed. It is not open to the public.</p>` };
+    if (path === "skerrowrock.info" || path === "gannetrock.info") return { title: "Skerrow Rock Lighthouse", cls: "st-plain", html: `<h2>Skerrow Rock Lighthouse (1871 to 1971)</h2><p>The light on Skerrow Rock was kept by three generations of the Ilsley family. The keepers lived on the point and rowed out each evening, but only on a clear night: the channel's fogs have drowned better rowers.</p><p>The keepers' log was kept at the harbour office after the light closed. It is not open to the public.</p>` };
 
     return null;
   }

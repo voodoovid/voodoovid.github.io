@@ -61,7 +61,7 @@
     wxB: { who: "mara", until: "wxB", ans: ["7e58c8b2", "44d45a42"],
       right(api) {
         api.flag("wxB"); api.flag("crossed");
-        api.clue("Mara crossed to Gannet Rock on the first clear midnight (Buoy 46: 12.6 km).");
+        api.clue("Mara crossed to Skerrow Rock on the first clear midnight (Buoy 46: 12.6 km).");
         api.sms("mara", "Twelve point six. Clear. I'm going.", { tide: true, delay: 2 });
         api.sms("mara", "Next time you hear from me it won't be a text. Keep the three digits to yourself.", { tide: true, delay: 6 });
       },
@@ -77,7 +77,7 @@
           api.clue("Field card: you went to " + g.t.name + " and read it for Mara. She trusts you more for it.");
           api.sms("mara", "So you're real. You went out and looked. The people at Saltmere's desks never leave the building.", { tide: true, delay: 2 });
         } else {
-          api.clue("Field card: the keepers' memorial on Harbour Green says Gannet Rock light was kept from 1871 to 1971.");
+          api.clue("Field card: the keepers' memorial on Harbour Green says Skerrow Rock light was kept from 1871 to 1971.");
           api.sms("mara", "1971. The year they put the light out. You read it properly. That will do.", { tide: true, delay: 2 });
         }
       },
@@ -189,15 +189,15 @@
       api.call("ruth", [
         ["t", "Harbour office, Ruth Ilsley. You left a message about the keepers' log."],
         ["t", "Not many people alive who know there was one."],
-        ["t", "Gannet Rock light was manned till seventy-one. The keepers rowed over from the point only on a clear midnight. Over ten kilometres' visibility on the buoy, or they stayed home. Old rule. Some of us still keep it."],
+        ["t", "Skerrow Rock light was manned till seventy-one. The keepers rowed over from the point only on a clear midnight. Over ten kilometres' visibility on the buoy, or they stayed home. Old rule. Some of us still keep it."],
         ["t", "Whoever's asking, you tell them: Buoy 46 doesn't lie. But it only remembers twelve hours."],
         ["t", "And don't call me again."]
-      ], { vm: "Ruth Ilsley, harbour office. You left a message about the keepers' log. Gannet Rock light: the keepers only rowed over on a clear midnight, over ten kilometres on the buoy. Buoy 46 doesn't lie, but it only remembers twelve hours. Don't call me again." });
+      ], { vm: "Ruth Ilsley, harbour office. You left a message about the keepers' log. Skerrow Rock light: the keepers only rowed over on a clear midnight, over ten kilometres on the buoy. Buoy 46 doesn't lie, but it only remembers twelve hours. Don't call me again." });
       api.person("ruth"); api.flag("ruthCalled");
-      api.clue("Ruth: the Gannet Rock keepers only crossed on a clear midnight, over 10 km visibility on Buoy 46. The buoy only shows the last twelve hours.");
+      api.clue("Ruth: the Skerrow Rock keepers only crossed on a clear midnight, over 10 km visibility on Buoy 46. The buoy only shows the last twelve hours.");
     } },
     { id: "m6", need: ["ruthCalled"], delay: 0.6, run(api) {
-      api.sms("mara", "Ruth told you. Good. Then I cross to Gannet Rock on the first clear midnight, and from the rock to Station 9.", { tide: true, num: "555-0144" });
+      api.sms("mara", "Ruth told you. Good. Then I cross to Skerrow Rock on the first clear midnight, and from the rock to Station 9.", { tide: true, num: "555-0144" });
       api.sms("mara", "If this goes wrong: Station 9's door takes six digits. Here are three. 4 1 8. The rest will come from someone who can't text.", { tide: true, num: "555-0144", delay: 5 });
       if ((api.S.trust.mara || 0) >= 2) api.sms("mara", "And because you've been straight with me: I will never ask you for those digits. Not me, and not anyone who says they speak for me.", { tide: true, num: "555-0144", delay: 7 });
       else api.sms("mara", "I shouldn't be telling you even that much. Someone heard about the recording, and it wasn't from me.", { tide: true, num: "555-0144", delay: 7 });
@@ -228,7 +228,7 @@
     { id: "wxRuthB", at: S => S.wx ? S.wx.b + 13 * H : null, need: ["wxA"], not: ["wxB"], run(api) {
       api.call("ruth", [["t", "Ruth again. Twelve point six at midnight, clear as a bell, and a dinghy gone off the point. Whatever you're mixed up in, I hope it was worth it."]], { noAnswer: true });
       api.flag("wxB"); api.flag("crossed"); api.flag("wxLate");
-      api.clue("Mara crossed to Gannet Rock without word from you (Buoy 46 read 12.6 km at midnight).");
+      api.clue("Mara crossed to Skerrow Rock without word from you (Buoy 46 read 12.6 km at midnight).");
     } },
     { id: "split", need: ["crossed"], delay: 120, run(api) {
       api.call("unknown", [["t", "[wind, then sea, close to the phone]"], ["t", "...it's me. I'm on it. I can't stay on the line."], ["t", "[three tones, close together]"], ["t", "...the rest of the door. Don't say them out loud. Don't send them to—"], ["t", "[the line goes dead]"]],
@@ -271,7 +271,7 @@
         api.ending("locked", 14);
       } else {
         api.sms("mara", "The door. That was you? It opened under my hand.", { tide: true, num: "555-0160" });
-        if (api.has("burned")) api.sms("mara", "There was a boat waiting at Gannet Rock. Saltmere's tender. Somebody told them where I'd be. I got past them in the dark, just.", { tide: true, num: "555-0160", delay: 5 });
+        if (api.has("burned")) api.sms("mara", "There was a boat waiting at Skerrow Rock. Saltmere's tender. Somebody told them where I'd be. I got past them in the dark, just.", { tide: true, num: "555-0160", delay: 5 });
         api.sms("mara", "Someone has been living in here. There's a kettle. There's a bed made with hospital corners. The camera at the end of the corridor is on.", { tide: true, num: "555-0160", delay: 10 });
         if ((api.S.trust.mara || 0) >= 2) { api.flag("camSent"); api.sms("mara", "I'm sending you what it sees.", { tide: true, num: "555-0160", delay: 15, att: [{ t: "photo", id: "cam" }] }); }
         else api.sms("mara", "I'm not sending you anything from in here. Not yet. Too many people have heard things from you that they shouldn't have.", { tide: true, num: "555-0160", delay: 15 });
@@ -311,7 +311,7 @@
   };
 
   // ---------- Free replies with no open question ----------
-  const PLACES = [["gannet", /gannet|lighthouse|\brock\b/i], ["pier 2", /pier\s*(2|two)\b/i], ["cannery", /cannery/i], ["north jetty", /north\s*jetty|jetty/i], ["ferry terminal", /ferry/i], ["fish market", /fish\s*market/i], ["the marina", /marina/i]];
+  const PLACES = [["gannet", /skerrow|gannet|lighthouse|\brock\b/i], ["pier 2", /pier\s*(2|two)\b/i], ["cannery", /cannery/i], ["north jetty", /north\s*jetty|jetty/i], ["ferry terminal", /ferry/i], ["fish market", /fish\s*market/i], ["the marina", /marina/i]];
 
   function onReply(who, text, api) {
     const t = text.toLowerCase();
