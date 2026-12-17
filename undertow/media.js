@@ -220,13 +220,15 @@ ${finish("mem")}</svg>`;
     }
     return { ev, len: (t + 2) * unit };
   }
-  const BUF = {};
+  // The recordings are made as sample data and played through a plain <audio> element
+  // (a WAV blob): on an iPhone that is the most dependable way to get sound out, Silent switch
+  // or not, and it needs no AudioContext at all.
+  const BUF = {}, SR = 22050;
   function makeBuf(id) {
-    const c = ac(); if (!c) return null;
     if (BUF[id]) return BUF[id];
-    const sr = 22050;
+    const sr = SR; let x, ev, len;
     if (id === "rec0412") {
-      const m = morseTiming("NINE AWAKE", .6), n = Math.ceil(m.len * sr), b = c.createBuffer(1, n, sr), x = b.getChannelData(0);
+      const m = morseTiming("NINE AWAKE", .6), n = Math.ceil(m.len * sr); x = new Float32Array(n); ev = m.ev; len = m.len;
       let br = 0;
       for (let i = 0; i < n; i++) { const tt = i / sr; br = (br + (Math.random() * 2 - 1) * .02) * .995; x[i] = br * 1.6 + (Math.random() * 2 - 1) * .018 + Math.sin(2 * Math.PI * 121 * tt) * .025 + Math.sin(2 * Math.PI * 243 * tt) * .02 + Math.sin(2 * Math.PI * 364 * tt) * .012; }
       for (const [t0, d] of m.ev) {
@@ -234,17 +236,35 @@ ${finish("mem")}</svg>`;
         for (let i = a; i < z && i < n; i++) { const e = Math.min(1, (i - a) / att, (z - i) / att); const tt = i / sr, w = .75 + .25 * Math.sin(2 * Math.PI * 5 * tt);
           x[i] += e * w * (Math.sin(2 * Math.PI * 70 * tt) * .4 + Math.sin(2 * Math.PI * 140 * tt) * .2 + Math.sin(2 * Math.PI * 210 * tt) * .2 + Math.sin(2 * Math.PI * 280 * tt) * .16 + Math.sin(2 * Math.PI * 350 * tt) * .12 + Math.sin(2 * Math.PI * 420 * tt) * .08); }
       }
-      BUF[id] = { buf: b, ev: m.ev, len: m.len }; return BUF[id];
-    }
-    if (id === "vm290") {
-      const len = 15, n = len * sr, b = c.createBuffer(1, n, sr), x = b.getChannelData(0);
-      const DT = { 2: [697, 1336], 9: [852, 1477], 0: [941, 1336] }, ev = [[6.2, "2"], [7.1, "9"], [8.0, "0"]];
+    } else if (id === "vm290") {
+      len = 15; const n = len * sr; x = new Float32Array(n);
+      const DT = { 2: [697, 1336], 9: [852, 1477], 0: [941, 1336] }, e0 = [[6.2, "2"], [7.1, "9"], [8.0, "0"]];
       let br = 0;
       for (let i = 0; i < n; i++) { const tt = i / sr; br = (br + (Math.random() * 2 - 1) * .04) * .985; const swell = .55 + .45 * Math.sin(tt * .9); x[i] = br * 2.2 * swell + (Math.random() * 2 - 1) * .015; if (tt < 1.2 || tt > 13.6) x[i] *= .3; }
-      for (const [t0, k] of ev) { const [f1, f2] = DT[k], a = Math.floor(t0 * sr), z = Math.floor((t0 + .5) * sr); for (let i = a; i < z; i++) { const e = Math.min(1, (i - a) / 200, (z - i) / 200), tt = i / sr; x[i] += e * .22 * (Math.sin(2 * Math.PI * f1 * tt) + Math.sin(2 * Math.PI * f2 * tt)); } }
-      BUF[id] = { buf: b, ev: ev.map(e => [e[0], .5]), len }; return BUF[id];
+      for (const [t0, k] of e0) { const [f1, f2] = DT[k], a = Math.floor(t0 * sr), z = Math.floor((t0 + .5) * sr); for (let i = a; i < z; i++) { const e = Math.min(1, (i - a) / 200, (z - i) / 200), tt = i / sr; x[i] += e * .22 * (Math.sin(2 * Math.PI * f1 * tt) + Math.sin(2 * Math.PI * f2 * tt)); } }
+      ev = e0.map(e => [e[0], .5]);
+    } else return null;
+    let pk = 0; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
+    const k = pk > 0 ? .95 / pk : 1; // as loud as it can be without clipping
+    BUF[id] = { data: x, ev, len, url: wavURL(x, sr, k) }; return BUF[id];
+  }
+  function wavURL(x, sr, k) {
+    const n = x.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.round(x[i] * k * 32767))), true);
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  // Spectrum of the samples around time t, 400 to 1700 Hz (Hann window, Goertzel per bin): dB values.
+  function spectrum(x, t, lo, hi, step) {
+    const N = 2048, a = Math.max(0, Math.min(x.length - N, Math.floor(t * SR) - N / 2)), out = [];
+    for (let f = lo; f <= hi; f += step) {
+      const c = 2 * Math.cos(2 * Math.PI * f / SR); let s1 = 0, s2 = 0;
+      for (let i = 0; i < N; i++) { const s0 = x[a + i] * (.5 - .5 * Math.cos(2 * Math.PI * i / (N - 1))) + c * s1 - s2; s2 = s1; s1 = s0; }
+      const m = Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)) / (N / 4);
+      out.push([f, 20 * Math.log10(m + 1e-9)]);
     }
-    return null;
+    return out;
   }
 
   const AUDIO = {
@@ -261,22 +281,27 @@ ${finish("mem")}</svg>`;
 <div class="aud-b"><button class="aud-play" data-tip="Play or pause">&#9654; Play</button>${meta.speeds.length > 1 ? meta.speeds.map(s => `<button class="aud-sp${s === 1 ? " on" : ""}" data-s="${s}" data-tip="Play at ${s}x speed">${s}x</button>`).join("") : ""}</div>
 <input class="aud-pos" type="range" min="0" max="1000" value="0" aria-label="Position">`;
     const cv = el.querySelector("canvas"), g = cv.getContext("2d"), tEl = el.querySelector(".aud-t"), pos = el.querySelector(".aud-pos"), pk = el.querySelector(".aud-pk");
-    let src = null, an = null, speed = 1, off = 0, startAt = 0, playing = false, raf = 0;
+    let speed = 1, raf = 0, au = null;
     const B = () => makeBuf(id);
-    function cur() { const c = ac(); return playing ? off + (c.currentTime - startAt) * speed : off; }
-    function stop(keep) {
-      if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; }
-      if (playing && keep) off = cur(); playing = false; el.querySelector(".aud-play").innerHTML = "&#9654; Play";
+    function audio() {
+      if (au) return au; const b = B(); if (!b) return null;
+      au = new Audio(); au.setAttribute("playsinline", ""); au.preload = "auto"; au.src = b.url;
+      au.preservesPitch = false; au.webkitPreservesPitch = false; au.mozPreservesPitch = false; // sped up = higher, like a tape
+      au.onended = () => { au.currentTime = 0; btn(); draw(); };
+      au.onpause = au.onplay = () => btn();
+      return au;
     }
+    const playing = () => !!(au && !au.paused && !au.ended);
+    function btn() { el.querySelector(".aud-play").innerHTML = playing() ? "&#10074;&#10074; Pause" : "&#9654; Play"; }
+    function cur() { return au ? au.currentTime : 0; }
+    function stop() { if (au) au.pause(); btn(); }
     function play() {
-      const c = ac(), b = B(); if (!c || !b) return;
-      if (off >= b.len - .05) off = 0;
-      src = c.createBufferSource(); src.buffer = b.buf; src.playbackRate.value = speed;
-      if (!an) { an = c.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = .5; an.connect(c.destination); }
-      const vol = c.createGain(); vol.gain.value = 1.4; src.connect(vol).connect(an); src.start(0, off); startAt = c.currentTime; playing = true;
-      src.onended = () => { if (playing && cur() >= b.len - .1) { playing = false; off = 0; el.querySelector(".aud-play").innerHTML = "&#9654; Play"; } };
-      el.querySelector(".aud-play").innerHTML = "&#10074;&#10074; Pause";
-      loop();
+      const a = audio(); if (!a) return;
+      try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+      a.playbackRate = speed; a.defaultPlaybackRate = speed;
+      const p = a.play();
+      if (p && p.catch) p.catch(err => { el.querySelector(".aud-play").innerHTML = "&#9654; Tap to play"; console.warn("audio", err); });
+      btn(); loop();
     }
     function draw() {
       const b = B(); if (!b) return; const t = Math.min(cur(), b.len), W = cv.width, Hh = cv.height;
@@ -290,24 +315,23 @@ ${finish("mem")}</svg>`;
         for (const [a0, d] of b.ev) { if (a0 + d < x0 || a0 > x0 + win) continue; if (a0 > t) continue; const x = (a0 - x0) / win * W, w = Math.min(d, t - a0) / win * W; g.fillRect(x, Hh * .3, Math.max(2, w), Hh * .4); }
         g.fillStyle = "#f4b942"; g.fillRect(W * .7, 0, 2, Hh);
         g.fillStyle = "#8c9bb8"; g.font = "18px -apple-system,sans-serif"; g.fillText("pulses as heard", 8, 22);
-      } else if (meta.spectrum && an) {
-        const c = ac(), bins = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(bins);
-        const hz = i => i * c.sampleRate / an.fftSize, lo = 400, hi = 1700, xi = f => (f - lo) / (hi - lo) * W;
+      } else if (meta.spectrum) {
+        const lo = 400, hi = 1700, xi = f => (f - lo) / (hi - lo) * W, sp = spectrum(b.data, t, lo, hi, 5);
         g.strokeStyle = "#1c2b44"; g.fillStyle = "#8c9bb8"; g.font = "15px -apple-system,sans-serif";
         for (let f = 500; f < hi; f += 100) { const x = xi(f); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Hh - 24); g.stroke(); if (f % 200 === 100) g.fillText(f, x - 14, Hh - 6); }
         g.strokeStyle = "#3ec6b4"; g.lineWidth = 2; g.beginPath();
         const peaks = [];
-        for (let i = 0; i < bins.length; i++) { const f = hz(i); if (f < lo || f > hi) continue; const v = Math.max(0, (bins[i] + 100) / 70), y = (Hh - 26) * (1 - Math.min(1, v)); i && hz(i - 1) >= lo ? g.lineTo(xi(f), y) : g.moveTo(xi(f), y); if (bins[i] > -48 && bins[i] > bins[i - 1] && bins[i] >= bins[i + 1]) peaks.push([bins[i], f]); }
+        sp.forEach(([f, db], i) => { const v = Math.max(0, (db + 70) / 62), y = (Hh - 26) * (1 - Math.min(1, v)); i ? g.lineTo(xi(f), y) : g.moveTo(xi(f), y); if (i && i < sp.length - 1 && db > -28 && db > sp[i - 1][1] && db >= sp[i + 1][1]) peaks.push([db, f]); });
         g.stroke(); g.lineWidth = 1;
-        if (playing && pk) { const top = peaks.sort((p, q) => q[0] - p[0]).slice(0, 2).map(p => Math.round(p[1])).sort((p, q) => p - q); pk.textContent = top.length === 2 && top[1] - top[0] > 200 ? "Strongest tones: " + top[0] + " Hz and " + top[1] + " Hz" : "Strongest tones: none"; }
+        if (pk && (playing() || t > 0)) { const top = peaks.sort((p, q) => q[0] - p[0]).slice(0, 2).map(p => Math.round(p[1])).sort((p, q) => p - q); pk.textContent = top.length === 2 && top[1] - top[0] > 200 ? "Strongest tones: " + top[0] + " Hz and " + top[1] + " Hz" : "Strongest tones: none"; }
       }
     }
-    function loop() { cancelAnimationFrame(raf); draw(); if (playing || an) raf = requestAnimationFrame(loop); }
-    el.querySelector(".aud-play").onclick = () => playing ? stop(true) : play();
-    el.querySelectorAll(".aud-sp").forEach(b => b.onclick = () => { const was = playing; stop(true); speed = +b.dataset.s; el.querySelectorAll(".aud-sp").forEach(x => x.classList.toggle("on", x === b)); if (was) play(); else draw(); });
-    pos.oninput = () => { const b = B(); if (!b) return; const was = playing; stop(false); off = pos.value / 1000 * b.len; if (was) play(); else draw(); };
+    function loop() { cancelAnimationFrame(raf); draw(); if (playing()) raf = requestAnimationFrame(loop); }
+    el.querySelector(".aud-play").onclick = () => playing() ? stop() : play();
+    el.querySelectorAll(".aud-sp").forEach(b => b.onclick = () => { speed = +b.dataset.s; el.querySelectorAll(".aud-sp").forEach(x => x.classList.toggle("on", x === b)); if (au) { au.playbackRate = speed; au.defaultPlaybackRate = speed; } draw(); });
+    pos.oninput = () => { const b = B(), a = audio(); if (!b || !a) return; try { a.currentTime = pos.value / 1000 * b.len; } catch (e) {} draw(); };
     setTimeout(() => { try { draw(); } catch (e) {} }, 0);
-    return { stop() { stop(false); cancelAnimationFrame(raf); } };
+    return { stop() { stop(); cancelAnimationFrame(raf); } };
   }
 
   window.UT_MEDIA = { PHOTOS, AUDIO, SFX, ring, player, ac, hiss, ringback, hang, amb, sleepAudio };
