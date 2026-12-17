@@ -123,11 +123,29 @@ ${finish("mem")}</svg>`;
 
   // ---------------- sound ----------------
   let ctx = null;
+  // iPhone: Web Audio is muted by the Silent switch unless the page asks for a playback session
+  // (Safari 17+) or has a playing <audio> element. Do both, from the first tap.
+  let unlockEl = null;
+  function silentWav() {
+    const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+    w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true); b.fill(128, 44);
+    let str = ""; b.forEach(x => str += String.fromCharCode(x)); return "data:audio/wav;base64," + btoa(str);
+  }
+  function unlock() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+    try {
+      if (!unlockEl) { unlockEl = document.createElement("audio"); unlockEl.src = silentWav(); unlockEl.loop = true; unlockEl.setAttribute("playsinline", ""); unlockEl.setAttribute("x-webkit-airplay", "deny"); }
+      if (unlockEl.paused) { const p = unlockEl.play(); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) {}
+  }
   function ac() {
     if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
-    if (ctx.state === "suspended") ctx.resume();
+    unlock();
+    if (ctx.state === "suspended" || ctx.state === "interrupted") ctx.resume();
     return ctx;
   }
+  function sleepAudio() { try { if (unlockEl) unlockEl.pause(); } catch (e) {} amb(false); hiss(false); }
   function tone(f, t0, dur, vol, type) {
     const c = ac(); if (!c) return;
     const o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.value = f;
@@ -142,6 +160,49 @@ ${finish("mem")}</svg>`;
     beep() { tone(1000, 0, .4, .12); },
     busy() { for (let i = 0; i < 3; i++) { tone(480, i * .5, .25, .08); tone(620, i * .5, .25, .08); } }
   };
+  // ---- noise beds: the line during a call, and the harbour outside ----
+  let noiseBuf = null;
+  function noise() {
+    const c = ac(); if (!c) return null;
+    if (!noiseBuf) { const n = c.sampleRate * 4; noiseBuf = c.createBuffer(1, n, c.sampleRate); const d = noiseBuf.getChannelData(0); let br = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; br = (br + .02 * w) / 1.02; d[i] = w * .5 + br * 3; } }
+    const s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s;
+  }
+  let line = null;
+  function hiss(on) {
+    const c = ctx;
+    if (!on) { if (line && c) { const L = line; line = null; L.g.gain.setTargetAtTime(0, c.currentTime, .05); clearInterval(L.t); setTimeout(() => { try { L.s.stop(); } catch (e) {} }, 400); } return; }
+    if (line) return; const cc = ac(); if (!cc) return;
+    const s = noise(), bp = cc.createBiquadFilter(), g = cc.createGain();
+    bp.type = "bandpass"; bp.frequency.value = 1700; bp.Q.value = .7; g.gain.value = 0; g.gain.setTargetAtTime(.035, cc.currentTime, .1);
+    s.connect(bp).connect(g).connect(cc.destination); s.start();
+    const t = setInterval(() => { if (Math.random() < .35) { const k = cc.createGain(), o = noise(); k.gain.setValueAtTime(.05 + Math.random() * .05, cc.currentTime); k.gain.exponentialRampToValueAtTime(.0001, cc.currentTime + .03); o.connect(k).connect(cc.destination); o.start(); o.stop(cc.currentTime + .05); } }, 700);
+    line = { s, g, t };
+  }
+  // ringback: how many rings before they pick up, then cb
+  function ringback(n, cb) {
+    let i = 0;
+    const one = () => { if (i++ >= n) { cb && cb(); return; } tone(440, 0, 2, .06); tone(480, 0, 2, .06); setTimeout(one, 3200); };
+    one();
+  }
+  function hang() { tone(300, 0, .05, .1, "square"); tone(150, .03, .06, .08, "square"); }
+  let harb = null;
+  function amb(on) {
+    const c = ctx;
+    if (!on) { if (harb && c) { const H = harb; harb = null; H.g.gain.setTargetAtTime(0, c.currentTime, .6); clearTimeout(H.t); setTimeout(() => { try { H.s.stop(); H.lfo.stop(); } catch (e) {} }, 3000); } return; }
+    if (harb) return; const cc = ac(); if (!cc) return;
+    const s = noise(), lp = cc.createBiquadFilter(), sw = cc.createGain(), g = cc.createGain(), lfo = cc.createOscillator(), lg = cc.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 520; sw.gain.value = .5; lfo.frequency.value = .11; lg.gain.value = .45;
+    lfo.connect(lg).connect(sw.gain); g.gain.value = 0; g.gain.setTargetAtTime(.05, cc.currentTime, 1.5);
+    s.connect(lp).connect(sw).connect(g).connect(cc.destination); s.start(); lfo.start();
+    harb = { s, g, lfo, t: 0 };
+    const far = () => { // a distant buoy bell or a foghorn, now and then
+      if (!harb) return;
+      if (Math.random() < .6) { const f = 520 + Math.random() * 40; tone(f, 0, 3.5, .012, "sine"); tone(f * 2.76, 0, 2, .005, "sine"); }
+      else { tone(110, 0, 2.6, .02, "sawtooth"); tone(111.5, 0, 2.6, .015, "sawtooth"); }
+      harb.t = setTimeout(far, 25000 + Math.random() * 50000);
+    };
+    harb.t = setTimeout(far, 8000 + Math.random() * 12000);
+  }
   let ringT = 0;
   function ring(on) {
     clearInterval(ringT); if (!on) return;
@@ -248,5 +309,5 @@ ${finish("mem")}</svg>`;
     return { stop() { stop(false); cancelAnimationFrame(raf); } };
   }
 
-  window.UT_MEDIA = { PHOTOS, AUDIO, SFX, ring, player, ac };
+  window.UT_MEDIA = { PHOTOS, AUDIO, SFX, ring, player, ac, hiss, ringback, hang, amb, sleepAudio };
 })();
