@@ -228,10 +228,11 @@ ${finish("mem")}</svg>`;
     if (id === "rec0412") {
       const m = morseTiming("NINE AWAKE", .6), n = Math.ceil(m.len * sr), b = c.createBuffer(1, n, sr), x = b.getChannelData(0);
       let br = 0;
-      for (let i = 0; i < n; i++) { br = (br + (Math.random() * 2 - 1) * .02) * .995; x[i] = br * 1.6 + Math.sin(i / sr * 2 * Math.PI * 121) * .025 + Math.sin(i / sr * 2 * Math.PI * 243) * .01; }
+      for (let i = 0; i < n; i++) { const tt = i / sr; br = (br + (Math.random() * 2 - 1) * .02) * .995; x[i] = br * 1.6 + (Math.random() * 2 - 1) * .018 + Math.sin(2 * Math.PI * 121 * tt) * .025 + Math.sin(2 * Math.PI * 243 * tt) * .02 + Math.sin(2 * Math.PI * 364 * tt) * .012; }
       for (const [t0, d] of m.ev) {
         const a = Math.floor(t0 * sr), z = Math.floor((t0 + d) * sr), att = .08 * sr;
-        for (let i = a; i < z && i < n; i++) { const e = Math.min(1, (i - a) / att, (z - i) / att); const tt = i / sr; x[i] += e * (Math.sin(2 * Math.PI * 70 * tt) * .5 + Math.sin(2 * Math.PI * 140 * tt) * .2 + Math.sin(2 * Math.PI * 210 * tt) * .08); }
+        for (let i = a; i < z && i < n; i++) { const e = Math.min(1, (i - a) / att, (z - i) / att); const tt = i / sr, w = .75 + .25 * Math.sin(2 * Math.PI * 5 * tt);
+          x[i] += e * w * (Math.sin(2 * Math.PI * 70 * tt) * .4 + Math.sin(2 * Math.PI * 140 * tt) * .2 + Math.sin(2 * Math.PI * 210 * tt) * .2 + Math.sin(2 * Math.PI * 280 * tt) * .16 + Math.sin(2 * Math.PI * 350 * tt) * .12 + Math.sin(2 * Math.PI * 420 * tt) * .08); }
       }
       BUF[id] = { buf: b, ev: m.ev, len: m.len }; return BUF[id];
     }
@@ -272,7 +273,7 @@ ${finish("mem")}</svg>`;
       if (off >= b.len - .05) off = 0;
       src = c.createBufferSource(); src.buffer = b.buf; src.playbackRate.value = speed;
       if (!an) { an = c.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = .5; an.connect(c.destination); }
-      src.connect(an); src.start(0, off); startAt = c.currentTime; playing = true;
+      const vol = c.createGain(); vol.gain.value = 1.4; src.connect(vol).connect(an); src.start(0, off); startAt = c.currentTime; playing = true;
       src.onended = () => { if (playing && cur() >= b.len - .1) { playing = false; off = 0; el.querySelector(".aud-play").innerHTML = "&#9654; Play"; } };
       el.querySelector(".aud-play").innerHTML = "&#10074;&#10074; Pause";
       loop();
