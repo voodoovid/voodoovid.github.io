@@ -330,7 +330,7 @@
         api.flag("fakeCaught"); api.trust("mara", 1); return true;
       }
       if (api.has("crossed") || api.asking("mara")) return false;   // dark, or a question is open
-      api.sms("mara", ["I can't talk now.", "Not now.", "Do what I asked. Then write.", "Keep your messages short. Someone reads them."][Math.floor(Math.random() * 4)], { tide: true, delay: 3 }); return true;
+      api.sms("mara", maraRemind(api.S), { tide: true, delay: 3 }); return true;
     }
     if (who === "varga") {
       if (api.has("baitSent")) { api.mail("varga", "Re: Mara Quill", "Thank you again, " + api.name + ". We are following up on everything.\n\nEllis", { delay: 6 }); return true; }
@@ -379,7 +379,7 @@
       hints: ["Captures take about a week. Tidemark emails you when it's done.", "Open the finished capture on tidemark.org and read every line.", "The badge log shows BRANDT, I. used Station 9's door three days ago, and links to the door panel."] },
     { id: "crew", title: "Name the old Station 9 crew for Dex", open: S => S.a.brandt, done: S => S.f.brandtDone,
       hints: ["Saltmere's page doesn't list a crew now. It used to.", "Tidemark's oldest snapshot of the Station 9 page has the crew list. One name is marked in memoriam.", "Reply to Dex: Ilse Brandt."],
-      nudge: { after: 6, run: api => api.mail("dex", "Re: Station 9 crew", "Don't read their site as it is today. Read it as it was. Somebody must keep old copies.\n\nDex", {}) } },
+      nudge: { after: 3, run: api => api.mail("dex", "Re: Station 9 crew", "Don't read their site as it is today. Read it as it was. Somebody must keep old copies.\n\nDex", {}) } },
     { id: "buoy", title: "Watch Buoy 46 at midnight", open: S => S.f.digits, done: S => S.f.wxB,
       hints: ["The harbour site's Buoy 46 log only keeps twelve hours. Check it after midnight.", "Find the 00:00 row and read the visibility, in kilometres. Tell Mara.", "Midnight one reads 4.2 km. Midnight two reads 12.6 km. Reply to Mara with the number."] },
     { id: "bait", title: "Bait Varga, then find his car", open: S => S.f.baitOn, done: S => S.f.baitDone,
@@ -391,6 +391,29 @@
       hints: ["The voicemail's tones are three digits. Play it with the spectrum showing.", "Each tone is two pitches, one low and one high. Seek can find a phone-tone table. Then use the door panel linked from Tidemark's capture.", "The tones are 2, 9, 0. Enter 418290 on saltmere-energy.com/ops/s9-door."],
       nudge: { after: 6, run: api => api.mail("dex", "Those tones", "If Mara sent you phone tones: every key on a phone makes two notes at once, one low and one high. There are tables for it. I learned that chasing a story about a hacked switchboard.\n\nDex", {}) } }
   ];
+
+  // When nothing is asked of you, Mara says again what she is waiting for, instead of a stock line.
+  const MARA_SAYS = {
+    car: "Not now. The car at Pier 6: whose is it? Find the plate, find the name, send me the name.",
+    post: "My locked post. The password is on the page itself, in the part browsers don't show you.",
+    water: "The recording. Tell me what the water says.",
+    drop: "My ad in the Ledger. Read it and do what it says. Don't tell me here.",
+    archive: "Two things on that Station 9 page. The old copy has a crew list: Dex wants the name that never left. And the page as it is now has a note in its source, the </> button. It points somewhere you can't go. Tidemark can.",
+    geo: "The field card. Go and stand where I sent you, then send me the answer.",
+    wait: "Tidemark is capturing that page for you. Wait for their email, then read every line.",
+    crew: "Dex asked you for a name. Answer him, not me.",
+    buoy: "Buoy 46. Read it after midnight and send me the visibility.",
+    bait: "Varga. Feed him a place, then watch where his car goes.",
+    juno: "Dex is asking about Juno. Help him.",
+    door: "The door takes six digits. You have three. The rest came from someone who can't text."
+  };
+  function maraRemind(S) {
+    const l = LEADS.find(x => MARA_SAYS[x.id] && x.open(S) && !x.done(S));
+    if (l) return MARA_SAYS[l.id];
+    const w = WAITS.find(x => x.show(S));
+    if (w) return "Nothing to do but wait. " + w.text + ".";
+    return ["Not now.", "Keep your messages short. Someone reads them."][Math.floor(Math.random() * 2)];
+  }
 
   // Things the player is waiting on, shown on the Stuck? page so a wait never looks like being stuck.
   const WAITS = [

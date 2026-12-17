@@ -39,7 +39,7 @@
     { u: "saltmere-energy.com", t: "Saltmere Energy | Power from the tide", s: "Tidal power for the northern coast.", k: "saltmere energy tidal power company" },
     { u: "saltmere-energy.com/station-9", t: "Station 9 | Saltmere Energy", s: "Our offshore monitoring platform in the Harrow Channel.", k: "station 9 nine platform offshore saltmere" },
     { u: "saltmere-energy.com/people", t: "Our people | Saltmere Energy", s: "Who to contact at Saltmere.", k: "saltmere staff people directory contact phone varga warden security" },
-    { u: "tidemark.org", t: "Tidemark: the web, remembered", s: "A volunteer archive of old web pages. Look up any address.", k: "tidemark archive old pages wayback snapshot history capture" },
+    { u: "tidemark.org", t: "Tidemark: the web, remembered", s: "A volunteer archive of old web pages. Look up any address.", k: "tidemark archive old older pages page wayback snapshot history capture past previous earlier version versions compare used before cache copy copies remember deleted changed" },
     { u: "ref.signals.org/morse", t: "Morse code: the full table", s: "Letters, numbers and timing for International Morse.", k: "morse code dots dashes table signal" },
     { u: "ref.signals.org/tones", t: "Phone keypad tones (DTMF)", s: "Every key on a phone keypad is two tones played together.", k: "dtmf phone tones keypad touch tone frequencies beeps dial" },
     { u: "hpledger.news/2023/brandt", t: "Station 9 engineer lost in storm", s: "Ilse Brandt, 39, was swept from the Station 9 landing...", k: "brandt ilse obituary station 9 storm 2023", show: S => S.f.brandtDone },
@@ -48,10 +48,35 @@
   function seek(q, S) {
     const qs = q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1);
     if (!qs.length) return [];
-    return INDEX.filter(e => !(e.hide && e.hide(S)) && (!e.show || e.show(S)) && qs.every(w => (e.k + " " + e.t.toLowerCase()).split(/[^a-z0-9]+/).some(k => k.startsWith(w))));
+    const vis = INDEX.filter(e => !(e.hide && e.hide(S)) && (!e.show || e.show(S)));
+    const hit = (e, w) => (e.k + " " + e.t.toLowerCase()).split(/[^a-z0-9]+/).some(k => k.startsWith(w));
+    const all = vis.filter(e => qs.every(w => hit(e, w)));
+    if (all.length || qs.length < 2) return all;
+    // nothing matches every word: show pages that match most of them, best first
+    const out = vis.map(e => [e, qs.filter(w => w.length > 2 && !STOP.has(w) && hit(e, w)).length]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 6).map(x => x[0]);
+    out.partial = true; return out;
   }
+  const STOP = new Set("the and how can see does what where who why for with from into this that are was new".split(" "));
 
   // ---------- Tidemark snapshots ----------
+  // Typed words instead of an address ("station 9", "saltmere"): suggest archived addresses that match.
+  const TM_KNOWN = [
+    { u: "saltmere-energy.com/station-9", t: "Station 9 | Saltmere Energy", k: "saltmere energy station 9 nine platform offshore s9" },
+    { u: "saltmere-energy.com", t: "Saltmere Energy | Power from the tide", k: "saltmere energy home tide turbines" },
+    { u: "hpledger.news", t: "The Harrow Point Ledger", k: "ledger harrow point news hpledger newspaper" },
+    { u: "saltmere-energy.com/ops/s9-access", t: "S9 badge access | internal", k: "saltmere ops s9 station 9 nine badge access log", need: S => S.f.capDone }
+  ];
+  function tmGuess(target, api) {
+    if (/^[a-z0-9-]+\.[a-z]{2,}(\/|$)/.test(target) && !/\s/.test(target)) {
+      // an address: suggest only if it is a near miss of a known one (same site, wrong page)
+      const site = target.split("/")[0];
+      return TM_KNOWN.filter(e => (!e.need || e.need(api.S)) && e.u.startsWith(site) && e.u !== target && (() => { const tp = target.split("/").slice(1).join("").replace(/[^a-z0-9]/g, ""), ep = e.u.split("/").slice(1).join("").replace(/[^a-z0-9]/g, ""); return tp.length > 1 && ep.length > 1 && (tp.includes(ep) || ep.includes(tp) || e.k.split(" ").some(k => k.length > 3 && tp.includes(k))); })());
+    }
+    const ws = target.split(/[^a-z0-9]+/).filter(Boolean).map(w => w === "nine" ? "9" : w);
+    if (!ws.length) return [];
+    return TM_KNOWN.map(e => [e, ws.filter(w => (e.k + " " + e.u).split(/[^a-z0-9]+/).some(k => k === w || (w.length > 2 && k.startsWith(w)))).length])
+      .filter(x => (!x[0].need || x[0].need(api.S)) && x[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 3).map(x => x[0]);
+  }
   function snaps(u, api) {
     const S = api.S;
     if (u === "saltmere-energy.com/station-9") return [
@@ -134,7 +159,7 @@ ${lead}
     if (path === "seek.search" || path === "") {
       const res = q.q ? seek(q.q, S) : null;
       return { title: "Seek", cls: "st-seek", html: `<div class="sk-logo">seek</div><form data-form="seek"><input name="q" value="${esc(q.q || "")}" placeholder="Search the web" autocomplete="off" autocapitalize="off"><button>Search</button></form>
-${res ? (res.length ? res.map(r => `<div class="sk-r">${a(r.u, r.t)}<small>${r.u}</small><p>${r.s}</p></div>`).join("") : `<p class="sk-none">No results for <b>${esc(q.q)}</b>. Try fewer or different words.</p>`) : `<p class="sk-none">Search for anything. Seek finds pages by their words.</p>`}` };
+${res ? (res.length ? (res.partial ? `<p class="sk-none">No page has all of those words. Closest matches:</p>` : "") + res.map(r => `<div class="sk-r">${a(r.u, r.t)}<small>${r.u}</small><p>${r.s}</p></div>`).join("") : `<p class="sk-none">No results for <b>${esc(q.q)}</b>. Try fewer or different words.</p>`) : `<p class="sk-none">Search for anything. Seek finds pages by their words.</p>`}` };
     }
 
     // Town
@@ -242,6 +267,10 @@ ${ads.map(x => `<div class="lg-ad"><b>${x[0]}</b> ${x[1]}</div>`).join("")}<p cl
         const list = snaps(target, api);
         if (target.startsWith("quillnotes.net")) out = `<p>This site is excluded from the archive at the request of its owner.</p><!-- exclusion requested by: legal@saltmere-energy.com -->`;
         else if (list && list.length) out = `<h3>${esc(target)}</h3><p>${list.length} capture${list.length > 1 ? "s" : ""}:</p><ul class="tm-l">${list.map(s => `<li>${a("tidemark.org?snap=" + s.id + "&from=" + encodeURIComponent(target), s.date)}</li>`).join("")}</ul>`;
+        else if (tmGuess(target, api).length) {
+          const g = tmGuess(target, api);
+          out = `<h3>${esc(target)}</h3><p>Tidemark looks pages up by their web address. Did you mean:</p><ul class="tm-l">${g.map(e => `<li>${a("tidemark.org?url=" + encodeURIComponent(e.u), e.u)}<br><small>${esc(e.t)}</small></li>`).join("")}</ul>`;
+        }
         else {
           const can = target.startsWith("saltmere-energy.com/ops/");
           out = `<h3>${esc(target)}</h3><p>No captures of this address.</p>`;
