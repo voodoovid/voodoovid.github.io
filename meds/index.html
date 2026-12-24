@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meds</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meds">
+<meta name="theme-color" content="#16204a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1530);--ink:light-dark(#16204a,#eef0ff);--soft:light-dark(#545c80,#b3b9dc);--line:light-dark(#d9dcea,#323a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+header,section{padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}
+header{padding-top:calc(18px + env(safe-area-inset-top));background:#16204a;color:#fff}
+header,section,.in{max-width:none}.in{max-width:680px;margin:auto}
+h1{font-size:17px;font-weight:600;margin:0}
+#next{font-size:clamp(26px,7.6vw,44px);font-weight:800;line-height:1.08;margin:6px 0 2px}
+#when{margin:0;min-height:1.45em}
+#set{display:none;margin-top:12px}
+button,.btn{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:12px;padding:10px 16px;background:light-dark(#e6e8f4,#2a3260);text-decoration:none;display:inline-block;font-weight:600}
+.btn.main,button.main{background:#ffd23f;color:#16204a}
+:focus-visible{outline:3px solid #ff7a59;outline-offset:-3px}
+#doses{display:grid}
+#doses button{border-radius:0;padding:14px max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left));min-height:124px;color:#16204a;text-align:left}
+#doses button:active{filter:brightness(.92)}
+#d0{background:#ffd23f}#d1{background:#7fd0f5}#d2{background:#ff9478}#doses #d3{background:#3b3f94;color:#fff}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.t{font-size:34px;font-weight:800;line-height:1.05;display:block}
+.m{display:block;font-weight:500;font-size:16px;line-height:1.3;margin-top:4px}
+.s{display:block;font-size:15px;font-weight:700;margin-top:5px}
+.pics{display:flex;gap:5px;align-items:center}.pics svg{height:46px;display:block}
+h2{font-size:22px;line-height:1.15;margin:0 0 10px}
+h3{font-size:16px;margin:16px 0 2px;color:var(--soft)}
+#log button{display:grid;grid-template-columns:6em minmax(0,1fr) auto;width:100%;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;text-align:left;font-weight:400;gap:8px}
+#log b{font-weight:700}#log i{font-style:normal;color:var(--soft)}
+section+section{border-top:1px solid var(--line)}
+ol{padding-left:1.3em}li{margin:7px 0}p{margin:8px 0}
+label{display:flex;gap:12px;align-items:center;min-height:44px}input[type=radio],input[type=checkbox]{width:22px;height:22px;accent-color:#3b3f94;flex:none}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+input[type=datetime-local]{font:inherit;width:100%;min-height:46px;padding:8px;border:1px solid var(--soft);border-radius:10px;background:var(--bg);color:var(--ink)}
+dialog{border:0;border-radius:20px;padding:22px;width:min(92vw,400px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0b1030b0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:#16204a;color:#fff;border-radius:16px;padding:10px 12px 10px 18px;display:none;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 0 0 2px #fff}
+#toast button{background:#ffd23f;color:#16204a}
+small{color:var(--soft);font-size:14px}
+#plan label{display:block;font-weight:600;margin-top:12px}#plan input{display:block;font:inherit;width:100%;min-height:46px;padding:8px 10px;margin-top:4px;border:1px solid var(--soft);border-radius:10px;background:var(--bg);color:var(--ink)}#plan[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="ti">Meds</h1><div id="next">Loading</div><p id="when" aria-live="polite"></p><a id="set" class="btn main" href="#setup">Set the alarm</a></div></header>
+<section id="plan" hidden><div class="in"><h2>Name and medications</h2>
+<p>These are saved only on this device. Add the app to your Home Screen first, then fill this in there. You can paste all five lines into the first box.</p>
+<form id="pf"><label>Name<input id="p-name" autocomplete="off"></label><label>7 AM<input id="p0" autocomplete="off"></label><label>3 PM<input id="p1" autocomplete="off"></label><label>7 PM<input id="p2" autocomplete="off"></label><label>11 PM<input id="p3" autocomplete="off"></label>
+<p><small>Separate medications with commas, for example: 2 pills, 1 injection.</small></p><div class="acts"><button class="main">Save</button></div></form></div></section>
+<main id="doses" aria-label="Log a dose"></main>
+<section><div class="in"><h2>Doses given</h2><div id="log"></div><div class="acts"><button id="copy">Copy the log</button><button id="replan">Change name or meds</button></div></div></section>
+<section id="setup"><div class="in"><h2>Alarm setup, once per iPhone</h2>
+<p>The app hands each alarm to a shortcut, which puts it in the iPhone Clock. Clock alarms ring in Silent mode.</p>
+<ol>
+<li>In the Shortcuts app, tap + and name the new shortcut <b>Dose Alarm</b>, spelled exactly like that.</li>
+<li>Add <b>Find Alarms</b>, with the filter Label contains <b>Meds dose</b>.</li>
+<li>Add <b>Delete Alarms</b> for the alarms it found, so an old alarm never rings.</li>
+<li>Add <b>Get Dates from Input</b>, and set its input to <b>Shortcut Input</b>.</li>
+<li>Add <b>Create Alarm</b>. Set the time to <b>Dates</b> and the label to <b>Meds dose</b>.</li>
+<li>Run the test below, then check the Clock app. Allow anything the iPhone asks.</li>
+</ol>
+<p><small>If it asks before deleting each time: Settings, Apps, Shortcuts, Advanced, Allow Deleting Without Confirmation.</small></p>
+<div class="acts"><a class="btn" id="test" href="#setup">Test: alarm in 2 minutes</a></div>
+<p><small>The test replaces the current dose alarm. Tap Set the alarm afterwards to put it back.</small></p>
+<label><input type="checkbox" id="auto"> The test worked. Set an alarm every time I tap a dose.</label>
+</div></section>
+<section><div class="in"><fieldset><legend>When is the next dose due?</legend>
+<label><input type="radio" name="rule" id="r-tap" value="tap"> Hours after I tap (8, 4, 4, 8)</label>
+<label><input type="radio" name="rule" id="r-clock" value="clock"> Always 7 AM, 3 PM, 7 PM and 11 PM</label></fieldset>
+<p><small>Counting from the tap moves every later dose when one is late. The log is stored only on this device. <span id="ver"></span></small></p></div></section>
+<div id="toast" role="status"><span></span><button id="undo">Undo</button></div>
+<dialog id="ask"><h2></h2><p></p><div class="acts"><button class="main" id="yes">Log it anyway</button><button id="no">Don't log</button></div></dialog>
+<dialog id="edit"><h2></h2><p><input type="datetime-local" id="at" aria-label="Time given"></p><div class="acts"><button class="main" id="save">Save</button><button id="del">Delete</button><button id="cancel">Cancel</button></div></dialog>
+<script>
+{
+const H=36e5,$=i=>document.getElementById(i);
+const VERSION='v0.3';
+const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
+const pic={s:'<svg viewBox="0 0 22 46" aria-hidden="true"><rect x="2" y="2" width="18" height="42" rx="9" fill="#fff"/><path d="M2 23h18v12a9 9 0 0 1-18 0z" fill="#7a3fc4"/><rect x="2" y="2" width="18" height="42" rx="9" fill="none" stroke="#16204a" stroke-width="2.5"/></svg>',
+b:'<svg viewBox="0 0 32 46" aria-hidden="true"><circle cx="16" cy="23" r="13.5" fill="#e5344e" stroke="#16204a" stroke-width="2.5"/><path d="M8 23h16" stroke="#fff" stroke-width="2.5"/></svg>',
+i:'<svg viewBox="0 0 22 46" aria-hidden="true"><path d="M11 34v11M11 2v8M5 2h12" stroke="#16204a" stroke-width="2.5"/><rect x="4" y="9" width="14" height="25" rx="2" fill="#fff" stroke="#16204a" stroke-width="2.5"/><path d="M5.3 19h11.4v13.7H5.3z" fill="#2fa7a0"/></svg>'};
+const framed=self!==top;
+let logs=[],db,lastId=null,tt;
+const get=(k,v)=>{try{return localStorage.getItem('meds.'+k)??v}catch{return v}},put=(k,v)=>{try{localStorage.setItem('meds.'+k,v)}catch{}};
+const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\u202f/g,' ');
+const day=t=>new Date(t).toDateString()===new Date().toDateString()?'Today':new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+// Next dose from the latest one given, by the chosen rule.
+function due(l,rule=get('rule','tap')){
+  const d=D[l.dose],n=(l.dose+1)%4;
+  if(rule==='tap')return{n,at:l.at+d.gap*H};
+  const near=[-1,0,1].map(k=>{const x=new Date(l.at);x.setDate(x.getDate()+k);x.setHours(d.h,0,0,0);return x}).sort((a,b)=>Math.abs(a-l.at)-Math.abs(b-l.at))[0];
+  if(n===0)near.setDate(near.getDate()+1);near.setHours(D[n].h,0,0,0);return{n,at:+near};
+}
+const link=t=>'shortcuts://run-shortcut?name='+encodeURIComponent('Dose Alarm')+'&input=text&text='+encodeURIComponent(clock(t));
+const span=ms=>{const m=Math.max(1,Math.round(Math.abs(ms)/6e4)),h=Math.floor(m/60);return((h?h+' h ':'')+(m%60||!h?m%60+' min':'')).trim()};
+function draw(){
+  const now=Date.now(),l=logs[0],x=l&&due(l);
+  if(!l){$('next').textContent='Ready for the first dose';$('when').textContent='Tap a time below when it is given.'}
+  else{const late=x.at<=now;$('next').textContent=late?D[x.n].n+' dose is due':'Next dose at '+clock(x.at);
+    $('when').textContent=late?'Was due '+(day(x.at)==='Today'?'':day(x.at)+' ')+'at '+clock(x.at)+', '+span(now-x.at)+' ago.':'The '+D[x.n].n+' dose, in '+span(x.at-now)+'.'}
+  const can=x&&x.at-now>6e4;$('set').style.display=can&&!framed?'inline-block':'none';if(can){$('set').href=link(x.at);$('set').textContent='Set the alarm for '+clock(x.at)}
+  // Doses given in the current round: walk back while the order still descends.
+  const done={};let prev=4;for(const g of logs){if(g.dose>=prev||l.at-g.at>24*H)break;done[g.dose]=g.at;prev=g.dose}
+  D.forEach((d,i)=>{const s=$('d'+i).querySelector('.s');s.textContent=x&&x.n===i?(x.at<=now?'Due now':'Next, due '+clock(x.at)):done[i]?'✓ Given '+(day(done[i])==='Today'?'':day(done[i])+' ')+clock(done[i]):'Tap when given'});
+  let h='',dd='';for(const g of logs.slice(0,120)){const k=day(g.at);if(k!==dd)h+='<h3>'+k+'</h3>',dd=k;h+=`<button data-id="${+g.id}"><b>${clock(g.at)}</b><span>${D[g.dose].n} dose</span><i>Edit</i></button>`}
+  $('log').innerHTML=h||'<p>Nothing logged yet. Each dose you tap appears here, and you can change its time.</p>';
+}
+const tx=f=>new Promise((ok,no)=>{const t=db.transaction('doses','readwrite');f(t.objectStore('doses'));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
+const load=()=>new Promise((ok,no)=>{const r=db.transaction('doses').objectStore('doses').getAll();r.onsuccess=()=>{logs=r.result.sort((a,b)=>b.at-a.at);draw();ok()};r.onerror=()=>no(r.error)});
+function toast(m,undo){const t=$('toast');t.firstChild.textContent=m;$('undo').style.display=undo?'':'none';t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',12e3)}
+const failed=e=>{console.error(e);toast('Not saved. Write the time down and reload the app.')};
+function warn(i,now){
+  const same=logs.find(g=>g.dose===i&&Math.abs(now-g.at)<16*H);
+  if(same)return['Already given',`The ${D[i].n} dose was logged ${day(same.at).toLowerCase()==='today'?'today':day(same.at)} at ${clock(same.at)}.`];
+  if(!logs[0])return;const x=due(logs[0]);
+  if(now-logs[0].at<24*H&&x.n!==i)return['Out of order',`The next dose is ${D[x.n].n}, not ${D[i].n}.`];
+  if(x.n===i&&x.at-now>H)return['Early',`The ${D[i].n} dose isn't due until ${clock(x.at)}.`];
+}
+async function log(i){
+  try{const g={id:Date.now(),dose:i,at:Date.now(),meds:D[i].m};await tx(s=>s.put(g));lastId=g.id;await load();
+    toast(`${D[i].n} dose logged at ${clock(g.at)}.`,true);alarm()}catch(e){failed(e)}
+}
+function alarm(){const x=logs[0]&&due(logs[0]);if(!framed&&get('auto')==='1'&&x&&x.at-Date.now()>6e4)location.href=link(x.at)}
+let want;
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+$('doses').innerHTML=D.map((d,i)=>`<button id="d${i}"><span class="in row"><span><span class="t">${d.n}</span><span class="m"></span><span class="s"></span></span><span class="pics"></span></span></button>`).join('');
+// The name and medications live only in this device's storage, never in this file.
+function plan(){
+  let p=null;try{p=JSON.parse(get('plan','null'))}catch{}
+  const name=p?.name||'';document.title=$('ti').textContent=name?name+"'s meds":'Meds';
+  const kinds=[];// each different medication keeps its own picture on every button
+  D.forEach((d,i)=>{d.m=(p?.m?.[i]||'').split(',').map(x=>x.trim()).filter(Boolean);
+    $('d'+i).querySelector('.m').innerHTML=esc(d.m.join(', '));
+    $('d'+i).querySelector('.pics').innerHTML=d.m.map(x=>{const k=x.toLowerCase().replace(/^\d+\s*/,'').replace(/s$/,'');if(!/inject|shot|needle/.test(k)&&!kinds.includes(k))kinds.push(k);
+      return pic[/inject|shot|needle/.test(k)?'i':kinds.indexOf(k)%2?'b':'s'].repeat(Math.min(3,parseInt(x)||1))}).join('');
+    $('p'+i).value=p?.m?.[i]||''});
+  $('p-name').value=name;$('plan').hidden=!!p;
+}
+$('pf').onsubmit=e=>{e.preventDefault();put('plan',JSON.stringify({name:$('p-name').value.trim(),m:D.map((d,i)=>$('p'+i).value.trim())}));plan();draw();if(get('plan',null)===null)toast('Not saved. This browser is blocking storage.');else scrollTo(0,0)};
+$('p-name').onpaste=e=>{const l=e.clipboardData.getData('text').trim().split(/\r?\n/);if(l.length<2)return;e.preventDefault();['p-name','p0','p1','p2','p3'].forEach((k,i)=>$(k).value=(l[i]||'').trim())};
+$('replan').onclick=()=>{$('plan').hidden=false;$('plan').scrollIntoView()};
+$('ver').textContent=VERSION;plan();
+D.forEach((d,i)=>$('d'+i).onclick=()=>{if(!db)return failed('no database');const w=warn(i,Date.now());if(!w)return log(i);want=i;$('ask').children[0].textContent=w[0];$('ask').children[1].textContent=w[1];$('ask').showModal()});
+$('yes').onclick=()=>{$('ask').close();log(want)};$('no').onclick=()=>$('ask').close();
+$('undo').onclick=async()=>{try{await tx(s=>s.delete(lastId));await load();toast('Removed. The alarm may need setting again.')}catch(e){failed(e)}};
+let cur;
+$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=logs.find(g=>g.id===+b.dataset.id);$('edit').children[0].textContent=D[cur.dose].n+' dose';const t=new Date(cur.at);$('at').value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,16);$('edit').showModal()};
+$('save').onclick=async()=>{const v=+new Date($('at').value);if(!v||v>Date.now()+6e4)return toast('Pick a time that has already passed.');$('edit').close();try{await tx(s=>s.put({...cur,at:v}));await load();toast('Time changed. Set the alarm again if the next dose moved.')}catch(e){failed(e)}};
+$('del').onclick=async()=>{$('edit').close();try{await tx(s=>s.delete(cur.id));await load();toast('Deleted. Set the alarm again if the next dose moved.')}catch(e){failed(e)}};
+$('cancel').onclick=()=>$('edit').close();
+$('copy').onclick=async()=>{const c='Date,Time given,Dose,Medications\n'+[...logs].reverse().map(g=>[new Date(g.at).toLocaleDateString('en-CA'),clock(g.at),D[g.dose].n,'"'+(g.meds||D[g.dose].m).join('; ')+'"'].join()).join('\n');try{await navigator.clipboard.writeText(c);toast('Log copied. Paste it anywhere.')}catch{toast('Copying was blocked here.')}};
+$('test').onclick=()=>{$('test').href=link(Date.now()+12e4)};
+$('auto').checked=get('auto')==='1';$('auto').onchange=e=>put('auto',e.target.checked?'1':'0');
+for(const r of document.querySelectorAll('[name=rule]')){r.checked=r.value===get('rule','tap');r.onchange=()=>{put('rule',r.value);draw();toast('Changed. Set the alarm again if the next dose moved.')}}
+const o=indexedDB.open('dose-log',1);o.onupgradeneeded=()=>o.result.createObjectStore('doses',{keyPath:'id'});
+o.onsuccess=()=>{db=o.result;load().catch(failed)};o.onerror=()=>{$('next').textContent='Storage is off';$('when').textContent='Doses cannot be saved in this browser.'};
+navigator.storage?.persist?.().catch(()=>{});
+setInterval(draw,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+if(!framed&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
