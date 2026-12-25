@@ -125,17 +125,21 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 .empty{color:#777;text-align:center;padding:30px 0;font-size:14px}
 
 /* currency rows (v1.4) */
-.cy .cc{width:auto;flex:0 0 auto;display:flex;align-items:center;gap:8px}
-.cy .cn{display:flex;flex-direction:column;width:66px}
-.cy .cc b{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.5px;line-height:1.05}
-.cy .cn small{width:66px;font:500 10.5px/1.12 -apple-system,system-ui,sans-serif;color:var(--dim);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#curList .cy{display:grid;grid-template-columns:70px 78px minmax(0,1fr) 26px;grid-template-rows:auto auto;column-gap:6px;align-content:center;height:var(--rh,56px);box-sizing:border-box;padding:0;scroll-snap-align:start}
+#curList .cy .cd{grid-area:1/1;font:700 26px/1 -apple-system,system-ui,sans-serif;letter-spacing:.5px;color:var(--amb);align-self:end}
+#curList .cy .rt{grid-area:1/2;font:500 12px -apple-system,system-ui,sans-serif;color:var(--dim);line-height:1.15;white-space:nowrap;overflow:hidden;align-self:end}
+#curList .cy .rt i{display:block;font:600 17px var(--mono);font-style:normal;color:var(--amb);opacity:.85;overflow:hidden;text-overflow:ellipsis}
+#curList .cy .nm{grid-area:2/1/3/3;font:500 11px/1.25 -apple-system,system-ui,sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:1px}
+#curList .cy .v{grid-area:1/3/3/4;align-self:center;min-width:0}
+#curList .cy .v svg{height:min(38px,calc(var(--rh,56px) - 14px))}
+#curList .cy .x,.cy .pin{grid-area:1/4/3/5;align-self:center}
+.base.cy .cc b{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.5px}
+.base.cy{padding:6px 0}
+#curList{scroll-snap-type:y mandatory}
+#curList.dragging{scroll-snap-type:none}
 #curList .crow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;transition:background .15s}
 #curList .crow.drag{z-index:5;background:var(--key);box-shadow:0 8px 24px rgba(0,0,0,.55);transform-origin:center;transition:none;border-radius:8px}
 #curList .crow.held{background:rgba(255,255,255,.06)}
-.cy .rt{font:500 12px -apple-system,system-ui,sans-serif;color:var(--dim);line-height:1.15;width:76px;white-space:nowrap;overflow:hidden}
-.cy .rt i{display:block;font:600 17px var(--mono);font-style:normal;color:var(--amb);opacity:.85;overflow:hidden;text-overflow:ellipsis}
-.cy{padding:6px 0}
-.cy .v svg{height:38px}
 #vCur .base .expr{font-size:30px;min-height:36px}
 #vCur .sub{font-size:14px}
 /* skins (v1.4): body[data-skin] */
@@ -291,7 +295,7 @@ body.lightskin #app:before{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 "use strict";
-const VERSION = "v1.7";
+const VERSION = "v1.8";
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("calc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -858,10 +862,11 @@ function renderCur() {
   $("curList").innerHTML = shownCurs().map(c => {
     const rc = rateOf(c);
     const v = rb && rc ? a * rc / rb : null;
-    return `<div class="crow cy" data-c="${c}"><div class="cc"><span class="cn"><b>${c}</b><small>${esc(CURS[c] || "")}</small></span><span class="rt">1 ${base} =<i>${rb && rc ? rateTxt(rc / rb) : "–"}</i></span></div>
+    return `<div class="crow cy" data-c="${c}"><b class="cd">${c}</b><span class="rt">1 ${base} =<i>${rb && rc ? rateTxt(rc / rb) : "–"}</i></span><small class="nm">${esc(CURS[c] || "")}</small>
       <div class="v">${v == null ? segSVG("----", 7) : segNum(+v.toFixed(curDP(c)), 7, { dp: curDP(c), sig: 12 })}</div>
       ${PIN.includes(c) ? '<span class="pin" aria-hidden="true">•</span>' : `<button class="x" data-x="${c}" aria-label="Remove">×</button>`}</div>`;
   }).join("") || `<div class="empty" style="color:var(--dim)">Tap “+ Add currency”</div>`;
+  fitRows();
   // where the rates came from
   const srcs = [...new Set(shownCurs().concat(base).filter(c => c !== "CAD").map(c => rates.src[c] && rates.src[c].s).filter(Boolean))];
   const ts = [base, ...shownCurs()].filter(c => c !== "CAD" && rates.src[c]).map(c => rates.src[c].t);
@@ -874,6 +879,16 @@ function renderCur() {
   $("rateSrc").innerHTML = txt;
   $("fSrc").textContent = "";
 }
+// v1.8: exactly three whole currencies show in the window; scrolling snaps a row at a time
+function fitRows() {
+  const L = $("curList"), st = L.scrollTop;
+  L.style.flex = ""; L.style.height = "";
+  const h = L.clientHeight; if (h <= 60) return;
+  const rh = Math.floor(h / 3);
+  L.style.setProperty("--rh", rh + "px");
+  L.style.flex = "0 0 auto"; L.style.height = 3 * rh + "px"; L.scrollTop = st;
+}
+addEventListener("resize", () => { if (tab === "cur" && !dragC) fitRows(); });
 function ago(t) {
   if (!t) return "";
   const m = Math.round((Date.now() - t) / 60000);
@@ -984,6 +999,7 @@ function dragStop() {
   if (!dragC) return;
   clearInterval(dragC.iv);
   const r = dragC.row; r.classList.remove("drag"); r.style.transform = "";
+  $("curList").classList.remove("dragging");
   cState.order = [...$("curList").querySelectorAll(".crow")].map(x => x.dataset.c);
   saveC(); dragC = null; dragEnd = Date.now(); renderCur();
 }
@@ -1005,7 +1021,7 @@ $("curList").addEventListener("pointerdown", e => {
       const max = [...L.children].reduce((h, r) => h + r.offsetHeight, 0) - L.clientHeight;
       if (v) { const s0 = L.scrollTop; L.scrollTop = Math.max(0, Math.min(max, s0 + v)); if (L.scrollTop !== s0) dragTo(y); }
     }, 16);
-    hold.row.classList.add("drag"); hold.row.style.transform = ""; haptic(); click("op");
+    hold.row.classList.add("drag"); L.classList.add("dragging"); hold.row.style.transform = ""; haptic(); click("op");
     try { $("curList").setPointerCapture(hold.id); } catch (_) {}
     hold = null;
   }, 420);
