@@ -133,8 +133,10 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 #curList .cy .v{grid-area:1/3/3/4;align-self:center;min-width:0}
 #curList .cy .v svg{height:min(38px,calc(var(--rh,56px) - 14px))}
 #curList .cy .x,.cy .pin{grid-area:1/4/3/5;align-self:center}
-.base.cy .cc b{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.5px}
-.base.cy{padding:6px 0}
+.base.cy .cc b{font:700 26px/1 -apple-system,system-ui,sans-serif;letter-spacing:.5px}
+.base.cy{padding:0 0 4px;align-items:flex-end}
+#vCur .base .sub:empty{display:none}
+#vCur .base .v{align-self:center}
 .base.cy .cc{width:auto;max-width:48%}
 .base.cy .cc small.bnm{width:auto;font:500 12px/1.25 -apple-system,system-ui,sans-serif;margin-top:2px}
 #curList{scroll-snap-type:y mandatory}
@@ -142,7 +144,7 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 #curList .crow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;transition:background .15s}
 #curList .crow.drag{z-index:5;background:var(--key);box-shadow:0 8px 24px rgba(0,0,0,.55);transform-origin:center;transition:none;border-radius:8px}
 #curList .crow.held{background:rgba(255,255,255,.06)}
-#vCur .base .expr{font-size:30px;min-height:36px}
+#vCur .base .expr{font-size:30px;min-height:0;line-height:1.1}
 #vCur .sub{font-size:14px}
 /* skins (v1.4): body[data-skin] */
 #ears{display:none}
@@ -297,7 +299,7 @@ body.lightskin #app:before{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 "use strict";
-const VERSION = "v1.9";
+const VERSION = "v1.10";
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("calc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
