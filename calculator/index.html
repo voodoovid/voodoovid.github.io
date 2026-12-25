@@ -135,6 +135,8 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 #curList .cy .x,.cy .pin{grid-area:1/4/3/5;align-self:center}
 .base.cy .cc b{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.5px}
 .base.cy{padding:6px 0}
+.base.cy .cc{width:auto;max-width:48%}
+.base.cy .cc small.bnm{width:auto;font:500 12px/1.25 -apple-system,system-ui,sans-serif;margin-top:2px}
 #curList{scroll-snap-type:y mandatory}
 #curList.dragging{scroll-snap-type:none}
 #curList .crow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;transition:background .15s}
@@ -295,7 +297,7 @@ body.lightskin #app:before{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 "use strict";
-const VERSION = "v1.8";
+const VERSION = "v1.9";
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("calc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -854,7 +856,7 @@ function curDP(c) { return ZERO_DP.has(c) ? 0 : 2; }
 function renderCur() {
   if (tab !== "cur" || dragC) return;
   const f = fields.cur, base = cState.base, amt = valueOf(f);
-  $("cBase").innerHTML = `<b>${base}</b>`;
+  $("cBase").innerHTML = `<b>${base}</b><small class="bnm">${esc(CURS[base] || "")}</small>`;
   $("kExpr").innerHTML = f.expr ? exprHTML(f.expr, f.done) : `<bdi><span style="opacity:.4">1</span><span class="cur"></span></bdi>`;
   const hasOp = /[+×÷%()]|.−/.test(f.expr) && !f.done;
   $("kSub").textContent = hasOp && tryEval(f.expr) != null ? "= " + fmt(amt) : "";
