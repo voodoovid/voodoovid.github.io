@@ -126,7 +126,12 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 
 /* currency rows (v1.4) */
 .cy .cc{width:auto;flex:0 0 auto;display:flex;align-items:center;gap:8px}
-.cy .cc b{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.5px;width:64px}
+.cy .cn{display:flex;flex-direction:column;width:66px}
+.cy .cc b{font:700 26px -apple-system,system-ui,sans-serif;letter-spacing:.5px;line-height:1.05}
+.cy .cn small{width:66px;font:500 10.5px/1.12 -apple-system,system-ui,sans-serif;color:var(--dim);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#curList .crow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;transition:background .15s}
+#curList .crow.drag{z-index:5;background:var(--key);box-shadow:0 8px 24px rgba(0,0,0,.55);transform-origin:center;transition:none;border-radius:8px}
+#curList .crow.held{background:rgba(255,255,255,.06)}
 .cy .rt{font:500 12px -apple-system,system-ui,sans-serif;color:var(--dim);line-height:1.15;width:76px;white-space:nowrap;overflow:hidden}
 .cy .rt i{display:block;font:600 17px var(--mono);font-style:normal;color:var(--amb);opacity:.85;overflow:hidden;text-overflow:ellipsis}
 .cy{padding:6px 0}
@@ -286,7 +291,7 @@ body.lightskin #app:before{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 "use strict";
-const VERSION = "v1.6";
+const VERSION = "v1.7";
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("calc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -638,7 +643,9 @@ const HOUR = 3600e3;
 function rateOf(c) { return c === "CAD" ? 1 : rates.r[c]; }
 const PIN = ["CAD", "USD", "GBP"];
 cState.list = cState.list.filter(c => !PIN.includes(c));
-const shownCurs = () => [...new Set([...PIN, ...cState.list])].filter(c => c !== cState.base);
+if (!cState.order) cState.order = [...PIN, ...cState.list];
+// v1.7: the shown currencies keep the order you dragged them into (cState.order)
+const shownCurs = () => { const all = [...PIN, ...cState.list]; return [...new Set([...(cState.order || []).filter(c => all.includes(c)), ...all])].filter(c => c !== cState.base); };
 function needed() { return [...new Set([cState.base, ...PIN, ...cState.list])].filter(c => c !== "CAD"); }
 function setBase(c) {
   const old = cState.base; if (c === old) return;
@@ -841,7 +848,7 @@ function rateTxt(r) {
 }
 function curDP(c) { return ZERO_DP.has(c) ? 0 : 2; }
 function renderCur() {
-  if (tab !== "cur") return;
+  if (tab !== "cur" || dragC) return;
   const f = fields.cur, base = cState.base, amt = valueOf(f);
   $("cBase").innerHTML = `<b>${base}</b>`;
   $("kExpr").innerHTML = f.expr ? exprHTML(f.expr, f.done) : `<bdi><span style="opacity:.4">1</span><span class="cur"></span></bdi>`;
@@ -851,7 +858,7 @@ function renderCur() {
   $("curList").innerHTML = shownCurs().map(c => {
     const rc = rateOf(c);
     const v = rb && rc ? a * rc / rb : null;
-    return `<div class="crow cy" data-c="${c}"><div class="cc"><b>${c}</b><span class="rt">1 ${base} =<i>${rb && rc ? rateTxt(rc / rb) : "–"}</i></span></div>
+    return `<div class="crow cy" data-c="${c}"><div class="cc"><span class="cn"><b>${c}</b><small>${esc(CURS[c] || "")}</small></span><span class="rt">1 ${base} =<i>${rb && rc ? rateTxt(rc / rb) : "–"}</i></span></div>
       <div class="v">${v == null ? segSVG("----", 7) : segNum(+v.toFixed(curDP(c)), 7, { dp: curDP(c), sig: 12 })}</div>
       ${PIN.includes(c) ? '<span class="pin" aria-hidden="true">•</span>' : `<button class="x" data-x="${c}" aria-label="Remove">×</button>`}</div>`;
   }).join("") || `<div class="empty" style="color:var(--dim)">Tap “+ Add currency”</div>`;
@@ -942,6 +949,7 @@ const curItems = (on) => Object.keys(CURS).map(c => ({ v: c, label: `${flag(c)} 
 $("cBase").onclick = () => { click(); haptic(); picker("Convert from", curItems(c => c === cState.base), v => { setBase(v); refreshRates(); renderCur(); }); };
 $("cAdd").onclick = () => { click(); haptic(); picker("Add currency", curItems(c => cState.list.includes(c)).filter(it => it.v !== cState.base && !PIN.includes(it.v)), v => { if (!cState.list.includes(v)) cState.list.push(v); saveC(); refreshRates(); renderCur(); }); };
 $("curList").onclick = e => {
+  if (Date.now() - dragEnd < 400) return;
   const x = e.target.closest("[data-x]");
   if (x) { click(); haptic(); cState.list = cState.list.filter(c => c !== x.dataset.x); saveC(); renderCur(); return; }
   const r = e.target.closest(".crow"); if (!r) return;
@@ -954,6 +962,62 @@ $("curList").onclick = e => {
   renderCur();
 };
 $("rateSrc").onclick = () => { click(); refreshRates(true); };
+/* v1.7: press and hold a currency, then drag it up or down */
+let dragC = null, dragEnd = 0, holdT = 0, hold = null;
+function dragTo(y) {
+  const L = $("curList"), r = dragC.row;
+  const rows = [...L.querySelectorAll(".crow")].filter(x => x !== r);
+  let before = null;
+  for (const x of rows) { const b = x.getBoundingClientRect(); if (y < b.top + b.height / 2) { before = x; break; } }
+  if (r.nextElementSibling !== before || (before === null && r !== L.lastElementChild)) {
+    L.insertBefore(r, before); haptic(); click("fn");
+    dragC.y0 += r.offsetTop - dragC.off; dragC.off = r.offsetTop;
+  }
+  dragC.last = y;
+  const lb = L.getBoundingClientRect(), hh = r.offsetHeight / 2;
+  y = Math.max(lb.top + hh, Math.min(lb.bottom - hh, y));   // the lifted row stays inside the window
+  const dy = y - dragC.y0 + (L.scrollTop - dragC.s0);
+  r.style.transform = `translateY(${dy}px)`;
+}
+function dragStop() {
+  clearTimeout(holdT); if (hold) hold.row.classList.remove("held"); hold = null;
+  if (!dragC) return;
+  clearInterval(dragC.iv);
+  const r = dragC.row; r.classList.remove("drag"); r.style.transform = "";
+  cState.order = [...$("curList").querySelectorAll(".crow")].map(x => x.dataset.c);
+  saveC(); dragC = null; dragEnd = Date.now(); renderCur();
+}
+$("curList").addEventListener("pointerdown", e => {
+  const row = e.target.closest(".crow"); if (!row || e.target.closest("[data-x]") || e.button > 0) return;
+  hold = { row, x: e.clientX, y: e.clientY, id: e.pointerId }; row.classList.add("held");
+  clearTimeout(holdT);
+  holdT = setTimeout(() => {
+    if (!hold) return;
+    hold.row.classList.remove("held");
+    const L = $("curList");
+    dragC = { row: hold.row, y0: hold.y, off: hold.row.offsetTop, s0: L.scrollTop, last: hold.y };
+    // near the top or bottom of the list it scrolls by itself
+    dragC.iv = setInterval(() => {
+      if (!dragC) return;
+      const b = L.getBoundingClientRect(), y = dragC.last;
+      const v = y < b.top + 34 ? -7 : y > b.bottom - 34 ? 7 : 0;
+      // the lifted row's offset would stretch the list, so stop at the real end of the rows
+      const max = [...L.children].reduce((h, r) => h + r.offsetHeight, 0) - L.clientHeight;
+      if (v) { const s0 = L.scrollTop; L.scrollTop = Math.max(0, Math.min(max, s0 + v)); if (L.scrollTop !== s0) dragTo(y); }
+    }, 16);
+    hold.row.classList.add("drag"); hold.row.style.transform = ""; haptic(); click("op");
+    try { $("curList").setPointerCapture(hold.id); } catch (_) {}
+    hold = null;
+  }, 420);
+});
+$("curList").addEventListener("pointermove", e => {
+  if (dragC) { e.preventDefault(); dragTo(e.clientY); return; }
+  if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 8) dragStop();
+});
+["pointerup", "pointercancel", "lostpointercapture"].forEach(n => $("curList").addEventListener(n, dragStop));
+// stop the list scrolling while a currency is being dragged
+$("curList").addEventListener("touchmove", e => { if (dragC) e.preventDefault(); }, { passive: false });
+$("curList").addEventListener("contextmenu", e => e.preventDefault());
 
 /* ================= history sheet ================= */
 $("tape").onclick = $("bHist").onclick = () => { click("fn"); haptic(); drawHist(); open("shHist"); };
