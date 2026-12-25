@@ -97,6 +97,8 @@ body{font:15px -apple-system,system-ui,sans-serif;color:#ddd;-webkit-user-select
 /* sheets */
 .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.on{display:flex}
+#shPick{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 8px)}
+#shPick .card{border-radius:18px;max-height:calc(100% - 16px);margin:0 8px}
 .card{width:100%;max-width:480px;max-height:88%;background:#1b1b1b;border-radius:18px 18px 0 0;border-top:1px solid #444;
   padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px;overflow:hidden}
 .card.mid{align-self:center;border-radius:16px;margin:0 16px;border:1px solid #444;max-height:80%}
@@ -621,7 +623,7 @@ const CURS = {
   TWD: "Taiwan dollar", THB: "Thai baht", MYR: "Malaysian ringgit", IDR: "Indonesian rupiah", PHP: "Philippine peso", VND: "Vietnamese dong",
   ZAR: "South African rand", NGN: "Nigerian naira", KES: "Kenyan shilling", EGP: "Egyptian pound", MAD: "Moroccan dirham", TRY: "Turkish lira",
   PLN: "Polish złoty", CZK: "Czech koruna", HUF: "Hungarian forint", RON: "Romanian leu", BGN: "Bulgarian lev", UAH: "Ukrainian hryvnia",
-  ILS: "Israeli shekel", AED: "UAE dirham", SAR: "Saudi riyal", QAR: "Qatari riyal", KWD: "Kuwaiti dinar", JMD: "Jamaican dollar",
+  ILS: "Israeli shekel", AED: "UAE dirham", SAR: "Saudi riyal", QAR: "Qatari riyal", KWD: "Kuwaiti dinar", JMD: "Jamaican dollar", ALL: "Albanian lek",
   DOP: "Dominican peso", CRC: "Costa Rican colón", XCD: "East Caribbean dollar", FJD: "Fiji dollar"
 };
 const ZERO_DP = new Set(["JPY", "KRW", "VND", "IDR", "CLP", "ISK", "HUF", "COP", "CRC", "PKR", "NGN"]);
@@ -924,7 +926,18 @@ function drawPick() {
     .map(it => `<div class="li${it.on ? " on" : ""}" data-v="${it.v}"><span>${it.label}</span><span class="s">${it.sub}</span></div>`).join("") || `<div class="empty">Nothing matches</div>`;
 }
 $("pSearch").oninput = drawPick;
-$("pList").onclick = e => { const r = e.target.closest(".li"); if (!r) return; click(); haptic(); const fn = pickFn; close("shPick"); fn(r.dataset.v); };
+function pickRow(r) { if (!r || !pickFn) return; click(); haptic(); const fn = pickFn; pickFn = null; $("pSearch").blur(); close("shPick"); fn(r.dataset.v); }
+// remember the row a finger went down on, so a page shift as the keyboard closes can't lose the pick
+let downRow = null, downY = 0;
+$("pList").addEventListener("pointerdown", e => { downRow = e.target.closest(".li"); downY = e.clientY; });
+$("pList").addEventListener("pointerup", e => { if (downRow && Math.abs(e.clientY - downY) < 10 && document.activeElement === $("pSearch")) { e.preventDefault(); pickRow(downRow); } downRow = null; });
+$("pList").onclick = e => pickRow(e.target.closest(".li"));
+// Return in the search box picks the first match
+$("pSearch").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); pickRow($("pList").querySelector(".li")); } });
+let kbT = 0;
+$("pSearch").addEventListener("focus", () => { kbT = Infinity; });
+$("pSearch").addEventListener("blur", () => { kbT = Date.now(); });
+function keyboardUp() { return Date.now() - kbT < 700; }
 const curItems = (on) => Object.keys(CURS).map(c => ({ v: c, label: `${flag(c)} ${c}`, sub: esc(CURS[c]), on: on(c) }));
 $("cBase").onclick = () => { click(); haptic(); picker("Convert from", curItems(c => c === cState.base), v => { setBase(v); refreshRates(); renderCur(); }); };
 $("cAdd").onclick = () => { click(); haptic(); picker("Add currency", curItems(c => cState.list.includes(c)).filter(it => it.v !== cState.base && !PIN.includes(it.v)), v => { if (!cState.list.includes(v)) cState.list.push(v); saveC(); refreshRates(); renderCur(); }); };
@@ -1012,7 +1025,13 @@ $("nHow").onclick = () => { close("shNag"); open("shHow"); };
 function open(id) { $(id).classList.add("on"); }
 function close(id) { $(id).classList.remove("on"); }
 document.querySelectorAll(".sheet").forEach(s => {
-  s.addEventListener("click", e => { if (e.target === s || e.target.closest("[data-close]")) { click("fn"); close(s.id); } });
+  // v1.6: with the iPhone keyboard up, the first tap on a list closes the keyboard and the page moves,
+  // so the click could land on the backdrop: only a tap that STARTS on the backdrop closes the sheet
+  let downBack = false;
+  s.addEventListener("pointerdown", e => { downBack = e.target === s; });
+  s.addEventListener("click", e => {
+    if (e.target.closest("[data-close]") || (e.target === s && downBack && !keyboardUp())) { click("fn"); close(s.id); }
+  });
 });
 let toastT = 0;
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 1600); }
