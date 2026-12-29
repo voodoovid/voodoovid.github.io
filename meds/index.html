@@ -25,7 +25,7 @@ html{background:var(--bg);height:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
 button,.btn,input{font:inherit;color:inherit}
 button,.btn{cursor:pointer;border:0;background:none;text-decoration:none;padding:0}
-:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}dialog:focus{outline:none}#bar button,.list button{outline-offset:-3px}#bar button{border-radius:22px}
 h1,h2,p{margin:0}
 /* sky */
 #sky{position:relative;flex:1 0 270px;overflow:hidden;color:#fff;background:linear-gradient(var(--a),var(--b) 58%,var(--c));padding:calc(env(safe-area-inset-top) + 14px) 20px 40px}
@@ -74,9 +74,11 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 @keyframes up{from{transform:translateY(40%);opacity:.3}}
 #menu.first{height:100dvh;max-width:none;border-radius:0;padding-top:env(safe-area-inset-top)}
 #bar{display:grid;grid-template-columns:84px 1fr 84px;align-items:center;min-height:56px;padding:4px 10px;flex:none}
-#bar h2{font-size:17px;font-weight:650;text-align:center}
+#bar h2{font-size:17px;line-height:1.2;font-weight:650;text-align:center}#bar small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
 #bar button{min-height:44px;padding:0 10px;color:var(--key);font-weight:600;justify-self:start}#bar button+h2+button{justify-self:end}
-.first #back,.first #done{visibility:hidden}
+.first #done,.first #bsec{display:none}
+#v-hi{text-align:center}#v-hi svg{height:min(30vh,250px);display:block;margin:0 auto -6px}#v-hi .big{display:block;margin-bottom:4px}#v-hi .plain{box-shadow:none;background:none;margin-top:4px}
+#tab{margin:16px 0 4px;padding:13px 16px;border-radius:16px;background:var(--card);box-shadow:var(--sh);text-align:left;font-size:15px}#tab b{display:block;font-size:17px;margin-bottom:2px}
 .v{overflow-y:auto;flex:1;padding:6px 18px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:auto}.v[hidden]{display:none}
 .list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
 .list>*{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:9px 16px;text-align:left}
@@ -126,7 +128,6 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <path d="M296 200l2-9 8 7zM346 200l-2-9-8 7z" fill="#a8677c"/>
 <path d="M344 262c11 24 17 56 11 88" fill="none" stroke="var(--glow)" stroke-width="2" stroke-linecap="round" opacity=".45"/>
 <path d="M320 318v36M301 350c3 5 13 6 18 3M322 353c5 3 15 2 18-3" fill="none" stroke="#3a3845" stroke-width="2" stroke-linecap="round"/>
-<circle cx="300" cy="298" r="5" fill="#f3f3f6"/><circle cx="300" cy="298" r="1.4" fill="#b9bac6"/>
 <g class="open"><ellipse cx="308" cy="223" rx="7" ry="7.5" fill="#f1c84a"/><ellipse cx="334" cy="223" rx="7" ry="7.5" fill="#f1c84a"/><ellipse cx="308" cy="223" rx="2.4" ry="6" fill="#0c0b10"/><ellipse cx="334" cy="223" rx="2.4" ry="6" fill="#0c0b10"/><circle cx="310" cy="220" r="1.4" fill="#fff"/><circle cx="336" cy="220" r="1.4" fill="#fff"/>
 <rect class="lids" x="300" y="214" width="16" height="17" fill="#17161e"/><rect class="lids" x="326" y="214" width="16" height="17" fill="#17161e"/></g>
 <path class="shut" d="M301 224q7 6 14 0M327 224q7 6 14 0" fill="none" stroke="#8d8a9c" stroke-width="2.2" stroke-linecap="round"/>
@@ -139,11 +140,14 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 </header>
 <main id="doses"><button id="med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g transform="rotate(45 12 12)"><rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/></g></svg>Medicated</button><button id="fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h4l3-8 5 15 3-9 1.500 2H22"/></svg>Record seizure</button><button id="nudge" hidden></button></main>
 
-<dialog id="menu" aria-labelledby="mt">
-<div id="bar"><button id="back">‹ Back</button><h2 id="mt">Settings</h2><button id="done">Done</button></div>
-<div class="v" id="v-home"><div class="list">
+<dialog id="menu" aria-labelledby="mt" tabindex="-1">
+<div id="bar"><button id="back">‹ Back</button><h2 id="mt"><span></span><small id="ver1"></small></h2><button id="done">Done</button></div>
+<div class="v" id="v-hi" hidden><svg viewBox="222 176 182 186" aria-hidden="true"><use href="#cat"/></svg><p class="big">Set up the meds</p><p class="note">A records file fills in the name, the doses and the history.</p>
+<div id="tab" hidden><b>Add it to the Home Screen first</b>Tap Share, then Add to Home Screen, and open it from the new icon. The icon keeps its own records, so anything set up in this browser tab won't be there.</div>
+<label class="btn main" for="file">Choose the records file</label><button class="btn" id="hi-paste">Paste copied records</button><button class="btn" id="hi-type">Type it in instead</button><button class="btn plain" id="skip">Skip for now</button></div>
+<div class="v" id="v-home" hidden><div class="list">
 <button data-go="log">History<i id="i-log"></i></button><button data-go="plan">Name and default doses<i>›</i></button><button data-go="alarm">Alarm<i id="i-alarm"></i></button><button data-go="rule">Dose timing<i id="i-rule"></i></button><button data-go="move">Import and backup<i>›</i></button></div>
-<p class="note">Everything is stored only on this device. <span id="ver"></span></p></div>
+<p class="note">Everything is stored only on this device. <span id="ver"></span></p><p class="note" id="tab2" hidden>This is a browser tab. The Home Screen icon keeps its own separate records, so use only the icon.</p></div>
 <div class="v" id="v-fit" hidden><div id="pick"><p class="note" id="zlast"></p><div class="sv"><button data-k="mild" style="--o:.4"><span>Small</span><i>2 to 3 seconds</i></button><button data-k="medium" style="--o:.7"><span>Medium</span><i>6 to 8 seconds</i></button><button data-k="full"><span>Full</span><i>8 to 12 seconds</i></button><button class="other" id="type"><span>Other</span></button></div><p class="note">One tap saves it with the time now. You can add a comment next. Other lets you type the length.</p></div>
 <div id="run" hidden><div id="clock"><b role="timer">0:00</b></div><p id="urgent" hidden>Over 5 minutes is an emergency. Call an emergency vet or doctor now.</p><button class="btn main" id="stop">Stop and save</button><button class="btn" id="drop">Cancel the timer</button></div></div>
 <div class="v" id="v-one" hidden><p class="big" style="display:block" id="zt"></p><p class="note" id="zs"></p>
@@ -153,8 +157,8 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <div class="v" id="v-log" hidden><div class="seg" id="seg"><button data-f="all" aria-pressed="true">All</button><button data-f="dose" aria-pressed="false">Doses</button><button data-f="fit" aria-pressed="false">Seizures</button></div><div id="log"></div><button class="btn" id="copy">Copy the history</button></div>
 <div class="v" id="v-plan" hidden><p class="big">Who are the meds for?</p><p class="note">One medication per line. These show each time you tap Medicated.</p>
 <form id="pf"><label class="field">Name<input id="p-name" autocomplete="off"></label><label class="field">7 AM<textarea id="p0" rows="3"></textarea></label><label class="field">3 PM<textarea id="p1" rows="2"></textarea></label><label class="field">7 PM<textarea id="p2" rows="3"></textarea></label><label class="field">11 PM<textarea id="p3" rows="2"></textarea></label><button class="btn main">Save</button></form>
-<button class="btn" id="toimp">Import instead</button><p class="note">Saved only on this device. Past doses keep the medications they were logged with.</p></div>
-<div class="v" id="v-move" hidden><h3>Backup</h3><button class="btn main" id="save-up">Save a backup file</button><button class="btn" id="back-up">Copy a backup as text</button><p class="note"><span id="bk"></span> Choose Save to Files, then iCloud Drive, so it survives losing this phone. The file holds the name, doses and every record.</p>
+<p class="note">Saved only on this device. Past doses keep the medications they were logged with.</p></div>
+<div class="v" id="v-move" hidden><div id="bsec"><h3>Backup</h3><button class="btn main" id="save-up">Save a backup file</button><button class="btn" id="back-up">Copy a backup as text</button><p class="note"><span id="bk"></span> Choose Save to Files, then iCloud Drive, so it survives losing this phone. The file holds the name, doses and every record.</p></div>
 <h3>Restore or import</h3><button class="btn" id="paste">Paste copied records</button><label class="btn">Choose a file<input type="file" id="file" accept=".txt,text/plain" hidden></label>
 <textarea id="raw" aria-label="Records to import" placeholder="Or paste here" style="margin-top:12px" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
 <div id="found" hidden><p class="note" id="fnote" role="status"></p><button class="btn main" id="imp">Import</button></div>
@@ -170,12 +174,12 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <div class="v" id="v-rule" hidden><div class="list"><label>Count hours from my tap<input type="radio" name="rule" id="r-tap" value="tap"></label><label>Always 7, 3, 7 and 11<input type="radio" name="rule" id="r-clock" value="clock"></label></div>
 <p class="note">Counting from the tap waits 8, 4, 4 and 8 hours, so a late dose moves every dose after it. Set times never move.</p></div>
 </dialog>
-<dialog id="give" class="box" aria-labelledby="gt"><svg class="ic" viewBox="0 0 46 46" aria-hidden="true" id="gi"></svg><h2 id="gt"></h2><p id="gw"></p><ul class="list" id="gm"></ul><p id="gx" role="alert"></p><button class="btn main" id="ok">OK</button><button class="btn" id="no">Cancel</button><p class="note" style="margin-bottom:0">A different dose?</p><div id="gc"></div></dialog>
-<dialog id="edit" class="box"><h2></h2><input type="datetime-local" id="at" aria-label="Time given"><button class="btn main" id="save">Save time</button><button class="btn bad" id="del">Delete this dose</button><button class="btn" id="cancel">Cancel</button></dialog>
+<dialog id="give" class="box" aria-labelledby="gt" tabindex="-1"><svg class="ic" viewBox="0 0 46 46" aria-hidden="true" id="gi"></svg><h2 id="gt"></h2><p id="gw"></p><ul class="list" id="gm"></ul><p id="gx" role="alert"></p><button class="btn main" id="ok">OK</button><button class="btn" id="no">Cancel</button><p class="note" style="margin-bottom:0">A different dose?</p><div id="gc"></div></dialog>
+<dialog id="edit" class="box" tabindex="-1"><h2></h2><input type="datetime-local" id="at" aria-label="Time given"><button class="btn main" id="save">Save time</button><button class="btn bad" id="del">Delete this dose</button><button class="btn" id="cancel">Cancel</button></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v0.6',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v0.7',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
@@ -223,7 +227,7 @@ function draw(){
   $('log').innerHTML=h?h+'</div><p class="note">Tap an entry to change or delete it.</p>':'<p class="note">Nothing logged yet.</p>';
   const m30=fits.filter(g=>now-g.at<30*24*H),mon=(m30.some(g=>g.count)?'At least ':'')+m30.reduce((a,g)=>a+(parseInt(g.count)||1),0);$('zlast').textContent=fits[0]?`Last one logged: ${day(fits[0].at)}, ${tm(fits[0])}. ${mon} in the last 30 days.`:'None logged yet.';
   const bk=+get('backed','0'),newer=[...logs,...misses,...fits].some(g=>(g.got||g.id)>bk);$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
-  $('nudge').hidden=!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H);$('nudge').textContent=bk?'Last backup was '+Math.floor((now-bk)/24/H)+' days ago. Save a new one':'No backup yet. Save one';
+  const bare=!get('plan','');$('nudge').hidden=!bare&&(!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H));$('nudge').textContent=bare?'Not set up yet. Set it up':bk?'Last backup was '+Math.floor((now-bk)/24/H)+' days ago. Save a new one':'No backup yet. Save one';
   $('i-log').textContent='›';$('i-alarm').textContent=(get('auto')==='1'?'On':'Off')+' ›';$('i-rule').textContent=(get('rule','tap')==='tap'?'From my tap':'Set times')+' ›';
 }
 const tx=(f,d=db,n='doses')=>new Promise((ok,no)=>{const t=d.transaction(n,'readwrite');f(t.objectStore(n));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
@@ -266,11 +270,14 @@ function plan(){
   kinds.length=0;D.forEach((d,i)=>{d.m=(p?.m?.[i]||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);d.m.forEach(medPic);$('p'+i).value=d.m.join('\n')});
   $('p-name').value=name;return!!p;
 }
-const T={fit:'Record seizure',one:'Seizure',home:'Settings',log:'History',plan:'Name and default doses',move:'Import and backup',alarm:'Alarm',rule:'Dose timing'};let view;
-function show(v,first){view=v;const m=$('menu');m.classList.toggle('first',!!first);for(const k in T)$('v-'+k).hidden=k!==v;$('mt').textContent=first?'':T[v];$('back').style.visibility=v==='home'||v==='fit'?'hidden':'';$('later').hidden=!first;if(!m.open)m.showModal();$('v-'+v).scrollTop=0}
-$('gear').onclick=()=>show('home');$('back').onclick=()=>{plan();draw();if(draft){draft=false;show('fit')}else show(view==='one'?'log':'home')};$('done').onclick=()=>view==='one'?$('zsave').click():$('menu').close();$('later').onclick=()=>$('menu').close();
-$('menu').onclose=()=>{keep();plan();draw()};
-$('menu').oncancel=e=>{if($('menu').classList.contains('first')&&view==='plan')e.preventDefault()};
+const open=m=>{m.showModal();m.focus({preventScroll:true})};// focus the sheet, not its first button, or iPhone draws a ring round it
+const T={hi:'Meds',fit:'Record seizure',one:'Seizure',home:'Settings',log:'History',plan:'Name and default doses',move:'Import and backup',alarm:'Alarm',rule:'Dose timing'};let view;
+function show(v,first){view=v;const m=$('menu');m.classList.toggle('first',!!first);for(const k in T)$('v-'+k).hidden=k!==v;$('mt').firstChild.textContent=T[v];$('back').style.visibility=['hi','home','fit'].includes(v)?'hidden':'';$('later').hidden=!first;if(!m.open)open(m);$('v-'+v).scrollTop=0}
+$('gear').onclick=()=>show('home');const setup=()=>$('menu').classList.contains('first');
+$('back').onclick=()=>{if(setup())return show(view==='alarm'?'plan':'hi',true);plan();draw();if(draft){draft=false;show('fit')}else show(view==='one'?'log':'home')};$('done').onclick=()=>view==='one'?$('zsave').click():$('menu').close();$('later').onclick=()=>$('menu').close();
+$('menu').onclose=()=>{if(setup())put('skip','1');keep();plan();draw()};
+// First setup: import, paste, type or skip. Every one of its screens has a way back.
+$('hi-type').onclick=()=>show('plan',true);$('hi-paste').onclick=()=>{show('move',true);$('paste').click()};$('skip').onclick=()=>$('menu').close();
 $('v-home').onclick=e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)};
 for(const m of document.querySelectorAll('dialog'))m.addEventListener('click',e=>{const r=m.getBoundingClientRect();if(e.target===m&&!m.classList.contains('first')&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))m.close()});
 $('set').onclick=e=>{if($('set').getAttribute('href')==='#'){e.preventDefault();show('alarm')}else setTimeout(sent,0)};
@@ -280,7 +287,7 @@ const slot=t=>{const h=new Date(t).getHours();return h<3?3:h<11?0:h<17?1:h<21?2:
 function give(i){want=i;const w=warn(i,when),m=D[i].m;$('gi').innerHTML=icon[i];$('gt').textContent=D[i].n+' dose';$('gw').textContent='Given now, '+clock(when);
   $('gm').innerHTML=m.length?m.map(x=>`<li>${medPic(x)}<span>${esc(x)}</span></li>`).join(''):'<li>No medications set. Add them in Settings.</li>';
   $('gx').hidden=!w;$('gx').textContent=w?w.join('. '):'';$('ok').textContent=w?'Log it anyway':'OK';
-  $('gc').innerHTML=D.map((d,k)=>`<button data-d="${k}" aria-pressed="${k===i}">${d.n}</button>`).join('');if(!$('give').open)$('give').showModal()}
+  $('gc').innerHTML=D.map((d,k)=>`<button data-d="${k}" aria-pressed="${k===i}">${d.n}</button>`).join('');if(!$('give').open)open($('give'))}
 $('med').onclick=()=>{if(!db)return failed('no database');when=Date.now();draw();give(slot(when))};
 $('gc').onclick=e=>{const b=e.target.closest('button');if(b)give(+b.dataset.d)};
 $('ok').onclick=()=>{$('give').close();log(want,when)};$('no').onclick=()=>$('give').close();
@@ -309,12 +316,14 @@ $('zsave').onclick=async()=>{const g=edited();if(typeof g==='string')return toas
 $('zdel').onclick=async()=>{if(draft){draft=false;return show('fit')}try{await ztx(s=>s.delete(one.id));$('menu').close();toast('Seizure deleted.')}catch(e){failed(e)}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;only=b.dataset.f;for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);draw()};
 let cur;
-$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)return open1(fits.find(g=>g.id===+b.dataset.z));cur=[...logs,...misses].find(g=>g.id===+b.dataset.id);$('edit').children[0].textContent=cur.missed?'Not taken':dn(cur);$('at').value=local(cur.at);$('edit').showModal()};
+$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)return open1(fits.find(g=>g.id===+b.dataset.z));cur=[...logs,...misses].find(g=>g.id===+b.dataset.id);$('edit').children[0].textContent=cur.missed?'Not taken':dn(cur);$('at').value=local(cur.at);open($('edit'))};
 $('save').onclick=()=>{const v=+new Date($('at').value);if(!v||v>Date.now()+6e4)return toast('Pick a time that has already passed.');$('edit').close();moved(s=>s.put(v===+new Date(local(cur.at))?cur:{...cur,at:v,tt:undefined}),'Time changed')};
 $('del').onclick=()=>{$('edit').close();moved(s=>s.delete(cur.id),'Dose deleted')};
 $('cancel').onclick=()=>$('edit').close();
 $('copy').onclick=async()=>{const q=t=>'"'+String(t).replace(/"/g,'""')+'"',c='Date,Time,Entry,Details,Length in seconds,Comment\n'+[...logs,...misses,...fits].sort((a,b)=>a.at-b.at).map(g=>[new Date(g.at).toLocaleDateString('en-CA'),q(g.tt||clock(g.at)),...(g.kind?[name(g),q(g.count?len(g):''),old(g)?old(g).join(' to '):g.secs??'',q(g.note||'')]:[dn(g)+(g.missed?' not taken':''),q((g.meds||[]).join('; ')),'',q(g.note||'')])].join()).join('\n');try{await navigator.clipboard.writeText(c);toast('History copied. Paste it anywhere.')}catch{toast('Copying was blocked here.')}};
-$('pf').onsubmit=e=>{e.preventDefault();const first=$('menu').classList.contains('first');put('plan',JSON.stringify({name:$('p-name').value.trim(),m:D.map((d,i)=>$('p'+i).value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).join(', '))}));if(!plan())return toast('Not saved. This browser is blocking storage.');draw();if(first)show('alarm',true);else{show('home');toast('Saved.')}};
+const savePlan=()=>put('plan',JSON.stringify({name:$('p-name').value.trim(),m:D.map((d,i)=>$('p'+i).value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).join(', '))}));
+$('pf').onchange=()=>{if(!setup()){savePlan();draw()}};// typed changes are kept however the sheet is closed
+$('pf').onsubmit=e=>{e.preventDefault();const first=setup();savePlan();if(!plan())return toast('Not saved. This browser is blocking storage.');draw();if(first)show('alarm',true);else{show('home');toast('Saved.')}};
 // Import and backup share one plain text format, a record per line (or split by ;;). It never leaves the device.
 const names=D.map(d=>d.n),put2=n=>String(n).padStart(2,'0'),flat=t=>String(t||'').replace(/\s*\n\s*/g,' ').replace(/\|/g,'/').replace(/;;+/g,';');
 const stamp=t=>{const d=new Date(t);return`${d.getFullYear()}-${put2(d.getMonth()+1)}-${put2(d.getDate())} ${put2(d.getHours())}:${put2(d.getMinutes())}:${put2(d.getSeconds())}`};
@@ -346,25 +355,26 @@ function look(){const t=$('raw').value.trim();$('found').hidden=!t;if(!t)return;
   $('imp').hidden=!(imp.name||imp.plan.length||imp.doses.length||imp.fits.length);$('found').scrollIntoView({block:'nearest'})}
 $('raw').oninput=look;
 $('paste').onclick=async()=>{try{$('raw').value=await navigator.clipboard.readText();look()}catch{$('raw').focus();toast('Hold a finger in the box and choose Paste.')}};
-$('file').onchange=async e=>{const f=e.target.files[0];if(f){$('raw').value=await f.text();look()}e.target.value=''};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f){if(view==='hi')show('move',true);$('raw').value=await f.text();look()}e.target.value=''};
 $('imp').onclick=async()=>{if(!db||!zdb)return failed('no database');imp=parse($('raw').value);
   try{const free=(g,list)=>{if(g.old){delete g.old;return g}while(list.some(x=>x.id===g.id))g.id++;return g};
     if(imp.doses.length)await tx(s=>imp.doses.forEach(g=>s.put(free(g,[...logs,...misses]))));if(imp.fits.length)await tx(s=>imp.fits.forEach(g=>s.put(free(g,fits))),zdb,'seizures');
     if(imp.name||imp.plan.length){let p={};try{p=JSON.parse(get('plan','{}'))}catch{}put('plan',JSON.stringify({name:imp.name||p.name||'',m:D.map((d,i)=>imp.plan[i]??p.m?.[i]??'')}))}
-    await load();await zload();plan();$('raw').value='';look();$('menu').classList.remove('first');show('log');toast('Import finished.')}catch(e){failed(e)}};
+    await load();await zload();plan();$('raw').value='';const was=setup();look();if(was)$('menu').close();else show('log');toast('Import finished.')}catch(e){failed(e)}};
 // The share sheet offers Save to Files (iCloud Drive), which outlives the phone and this browser's storage.
 async function saveUp(){const f=new File([backup()],`meds-backup-${stamp(Date.now()).slice(0,10)}.txt`,{type:'text/plain'});
   try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
     put('backed',Date.now());draw();toast('Backup handed over. Check that it was saved.')}catch(e){if(e.name!=='AbortError')toast('No backup was made. Try Copy a backup as text in Settings.')}}
-$('save-up').onclick=$('nudge').onclick=()=>saveUp();
+$('save-up').onclick=()=>saveUp();$('nudge').onclick=()=>get('plan','')?saveUp():show('hi',true);
 $('back-up').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('Backup copied. Paste it into Notes to keep it.')}catch{toast('Copying was blocked here.')}};
-$('toimp').onclick=()=>show('move',$('menu').classList.contains('first'));
 $('test').onclick=()=>{$('test').href=link(Date.now()+12e4);put('sent','');draw()};
 $('auto').checked=get('auto')==='1';$('auto').onchange=e=>{put('auto',e.target.checked?'1':'0');draw()};
 for(const r of document.querySelectorAll('[name=rule]')){r.checked=r.value===get('rule','tap');r.onchange=()=>{put('rule',r.value);draw()}}
-$('ver').textContent='Meds '+VERSION;$('ver0').textContent=VERSION;
+$('ver').textContent='Meds '+VERSION;$('ver0').textContent=$('ver1').textContent=VERSION;
+$('tab').hidden=$('tab2').hidden=navigator.standalone!==false;// false only in an iPhone or iPad browser tab
+try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch{}
 if(!+get('from','0'))put('from',Date.now());
-if(!plan())show('plan',true);
+if(!plan()&&get('skip')!=='1')show('hi',true);
 draw();
 // Same database as v0.3: never rename it or its store, or logged doses are lost.
 const o=indexedDB.open('dose-log',1);o.onupgradeneeded=()=>o.result.createObjectStore('doses',{keyPath:'id'});
@@ -374,7 +384,12 @@ zo.onsuccess=()=>{zdb=zo.result;zload().catch(failed)};
 if(+get('timer','0')&&!$('menu').open){ticker();show('fit')}
 navigator.storage?.persist?.().catch(()=>{});
 setInterval(draw,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
-window.__updBusy=()=>!!document.querySelector('dialog[open]')||$('toast').classList.contains('on');
+const idle=()=>!$('give').open&&!$('edit').open&&!$('toast').classList.contains('on')&&(!$('menu').open||['hi','home','log'].includes(view));
+window.__updBusy=()=>!idle();
+// A saved copy can open first, and update.js would take it for current: compare it with the live page and reload when nothing is being typed.
+let live;const renew=()=>{if(!live||live===VERSION||!idle())return;try{if(sessionStorage.getItem('meds.tried')===live)return;sessionStorage.setItem('meds.tried',live)}catch{return}location.reload()};
+const ask=async()=>{if(document.hidden||framed||!/^http/.test(location.protocol))return;try{live=/VERSION='(v[\d.]+)'/.exec(await(await fetch('./?t='+Date.now(),{cache:'no-store'})).text())?.[1];renew()}catch{}};
+ask();document.addEventListener('visibilitychange',ask);setInterval(renew,5e3);
 if(!framed&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 }
 </script>
