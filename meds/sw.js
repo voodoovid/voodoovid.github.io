@@ -1,6 +1,6 @@
 // Network first and always checked with the server, so updates arrive at once. The saved copy opens the app
 // offline, or when the network takes over 4 seconds.
-const C='dose-v0.9',F=['./','manifest.webmanifest','icon.png','../lib/update.js'];
+const C='dose-v1.0',F=['./','manifest.webmanifest','icon.png','../lib/update.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dose-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;

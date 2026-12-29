@@ -22,7 +22,7 @@ html[data-sky=dusk],html[data-sky=night]{--bg:#12141f;--card:#1e2130;--ink:#f1f2
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);height:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:22px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
 button,.btn,input{font:inherit;color:inherit}
 button,.btn{cursor:pointer;border:0;background:none;text-decoration:none;padding:0}
 :focus-visible{outline:3px solid var(--key);outline-offset:2px}dialog:focus{outline:none}#bar button,.list button{outline-offset:-3px}#bar button{border-radius:22px}
@@ -34,7 +34,7 @@ h1,h2,p{margin:0}
 [data-sky=night] .stars,[data-sky=night] .moon,[data-sky=day] .clouds,[data-sky=dawn] .clouds,[data-sky=day] .sun,[data-sky=dawn] .low,[data-sky=dusk] .low{display:inline}
 [data-sky=dawn] .clouds{opacity:.45}
 #top{position:relative;text-shadow:0 1px 8px #0005}
-h1{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;max-width:58vw;overflow-wrap:anywhere}#ver0{font-size:15px}
+h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em;max-width:60vw;overflow-wrap:anywhere}#ver0{font-size:20px}
 /* cat */
 .tail{transform-box:view-box;transform-origin:348px 350px;animation:sway 5s ease-in-out infinite alternate}
 .lids{animation:blink 6s infinite}.due .tail{animation-duration:.9s}
@@ -45,90 +45,107 @@ h1{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;max-widt
 /* main page: a dose card, a seizure card, and a tab bar for everything else */
 #doses{position:relative;flex:1 0 auto;width:100%;max-width:560px;margin:-22px auto 0;padding:0 14px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .pane{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:16px}
-#now{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}
-#now p{font-size:16px;color:var(--soft)}#now #lead{color:var(--ink);font-weight:650;font-size:17px}
-#now #next{color:var(--ink);font-size:clamp(38px,11vw,48px);font-weight:700;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-#set{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border-radius:22px;background:var(--bg);color:var(--key);text-decoration:none;font-weight:650;font-size:15px;white-space:nowrap}
-#set.done{color:var(--ok)}#set svg{width:19px}
+#now{padding:0 2px}#now>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px}
+#now p{font-size:22px;line-height:1.25;color:var(--soft)}#now #lead{color:var(--ink);font-weight:650;font-size:24px}
+#tw{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+#now #next{color:var(--ink);font-size:clamp(46px,14vw,62px);font-weight:700;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#set{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 15px 0 11px;border-radius:23px;background:var(--bg);color:var(--key);text-decoration:none;font-weight:650;font-size:21px;white-space:nowrap}
+#set.done{color:var(--ok)}#set svg{width:23px}
 #med,#fit{display:flex;align-items:center;justify-content:center;width:100%;transition:transform .15s}
-#med{gap:13px;margin-top:14px;min-height:clamp(74px,14vh,132px);border-radius:20px;background:var(--key);color:var(--keyink);font-size:28px;font-weight:700;letter-spacing:-.02em}
-#med:active,#fit:active{transform:scale(.975)}#med svg{width:34px}
-#last{padding:0 4px}#last p{font-size:16px;color:var(--soft)}#last b{display:block;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
-#fit{gap:9px;margin-top:14px;min-height:clamp(58px,9.5vh,84px);border-radius:20px;font-size:20px;font-weight:650;color:var(--hot);background:var(--hotbg)}
-#fit svg{width:24px;flex:none}
+#med{gap:13px;margin-top:14px;min-height:clamp(74px,14vh,132px);border-radius:20px;background:var(--key);color:var(--keyink);font-size:36px;font-weight:700;letter-spacing:-.02em}
+#med:active,#fit:active{transform:scale(.975)}#med svg{width:40px}
+#last{padding:0 4px}#last p{font-size:20px;color:var(--soft)}#last b{display:block;font-size:29px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+#fit{gap:10px;margin-top:12px;min-height:clamp(60px,9.5vh,84px);border-radius:20px;font-size:28px;font-weight:650;color:var(--hot);background:var(--hotbg)}
+#fit svg{width:29px;flex:none}
 #tabs{flex:none;background:var(--card);border-top:1px solid var(--line);padding:0 14px env(safe-area-inset-bottom)}#tabs div{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:auto}
-#tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;font-size:14px;font-weight:600;color:var(--ink);outline-offset:-4px;border-radius:14px}#tabs svg{width:25px;color:var(--key)}
+#tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:70px;font-size:20px;font-weight:600;color:var(--ink);outline-offset:-4px;border-radius:14px}#tabs svg{width:29px;color:var(--key)}
 html{--hot:#b23a2e;--hotbg:#f9e1da}html[data-sky=dusk],html[data-sky=night]{--hot:#ff9f8c;--hotbg:#3a2228}
-.sv{display:grid;gap:10px}.sv button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:0 20px;border-radius:20px;background:var(--card);box-shadow:var(--sh);font-size:21px;font-weight:650;text-align:left}
-.sv button i{font-style:normal;font-size:17px;font-weight:500;color:var(--soft)}
+.sv{display:grid;gap:10px}.sv button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:0 20px;border-radius:20px;background:var(--card);box-shadow:var(--sh);font-size:26px;font-weight:650;text-align:left}
+.sv button i{font-style:normal;font-size:22px;font-weight:500;color:var(--soft)}
 .sv button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--hot);opacity:var(--o,1);box-shadow:0 0 0 calc(var(--o,1)*5px) var(--hotbg);margin-right:4px}.sv button span{flex:1}
 #clock{text-align:center;padding:8px 0}#clock b{display:block;font-size:92px;line-height:1.1;letter-spacing:-.04em;font-weight:700;font-variant-numeric:tabular-nums}
 #urgent{margin:0 0 6px;padding:14px 16px;border-radius:16px;background:#b3261e;color:#fff;font-weight:600;text-align:left}
-#stop{min-height:84px;font-size:24px;background:var(--hot);color:var(--bg)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--line);margin-bottom:14px}.seg button{min-height:44px;border-radius:11px;font-size:15px;font-weight:600}.seg [aria-pressed=true]{background:var(--card);box-shadow:var(--sh)}
-#log span small{display:block;font-size:15px;color:var(--soft);overflow-wrap:anywhere}#log .z span b{color:var(--hot);font-weight:600}#log i{flex:0 0 auto;max-width:46%}#log span{flex:1}
+#stop{min-height:84px;font-size:29px;background:var(--hot);color:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--line);margin-bottom:14px}.seg button{min-height:44px;border-radius:11px;font-size:20px;font-weight:600}.seg [aria-pressed=true]{background:var(--card);box-shadow:var(--sh)}
+#log span small{display:block;font-size:20px;color:var(--soft);overflow-wrap:anywhere}#log .z span b{color:var(--hot);font-weight:600}#log>.list>button{align-items:flex-start}#log i{flex:0 0 auto;max-width:44%}#log span{flex:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-textarea{display:block;width:100%;min-height:96px;margin-top:5px;padding:11px 14px;font-family:inherit;font-size:17px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;resize:none;field-sizing:content}
+textarea{display:block;width:100%;min-height:96px;margin-top:5px;padding:11px 14px;font-family:inherit;font-size:22px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;resize:none;field-sizing:content}
 input[type=datetime-local]{-webkit-appearance:none;appearance:none}::-webkit-date-and-time-value{text-align:left}
 /* sheets */
 dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop{background:#05081299}
-#menu{width:100%;max-width:560px;height:min(86dvh,760px);max-height:none;margin:auto auto 0;border-radius:26px 26px 0 0;overflow:hidden}
+#menu{width:100%;max-width:620px;height:min(90dvh,900px);max-height:none;margin:auto auto 0;border-radius:26px 26px 0 0;overflow:hidden}.list i,.sv i{flex:none}
 #menu[open]{display:flex;flex-direction:column;animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(40%);opacity:.3}}
 #menu.first{height:100dvh;max-width:none;border-radius:0;padding-top:env(safe-area-inset-top)}
-#bar{display:grid;grid-template-columns:84px 1fr 84px;align-items:center;min-height:56px;padding:4px 10px;flex:none}
-#bar h2{font-size:17px;line-height:1.2;font-weight:650;text-align:center}#bar small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+#bar{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;min-height:62px;padding:4px 6px;flex:none}
+#bar h2{font-size:22px;line-height:1.2;font-weight:650;text-align:center}#bar small{display:block;font-size:18px;font-weight:500;color:var(--soft)}
 #bar button{min-height:44px;padding:0 10px;color:var(--key);font-weight:600;justify-self:start}#bar button+h2+button{justify-self:end}
 .first #done,.first #bsec{display:none}
-#v-hi{text-align:center}#v-hi svg{width:min(28vh,220px);aspect-ratio:1;display:block;margin:4px auto 16px;border-radius:50%;background:linear-gradient(var(--a),var(--b) 58%,var(--c))}#v-hi .big{display:block;margin-bottom:4px}#v-hi .plain{box-shadow:none;background:none;margin-top:4px}
-#tab{margin:16px 0 4px;padding:13px 16px;border-radius:16px;background:var(--card);box-shadow:var(--sh);text-align:left;font-size:15px}#tab b{display:block;font-size:17px;margin-bottom:2px}
-.v{overflow-y:auto;flex:1;padding:6px 18px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:auto}.v[hidden]{display:none}
+#v-hi{text-align:center}#v-hi svg{width:min(23vh,200px);aspect-ratio:1;display:block;margin:4px auto 16px;border-radius:50%;background:linear-gradient(var(--a),var(--b) 58%,var(--c))}#v-hi .big{display:block;margin-bottom:4px}#v-hi .plain{box-shadow:none;background:none;margin-top:4px}
+#tab{margin:16px 0 4px;padding:13px 16px;border-radius:16px;background:var(--card);box-shadow:var(--sh);text-align:left;font-size:20px}#tab b{display:block;font-size:22px;margin-bottom:2px}
+.v{overflow-y:auto;flex:1;padding:6px 14px calc(28px + env(safe-area-inset-bottom));max-width:620px;width:100%;margin:auto}.v[hidden]{display:none}
 .list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
 .list>*{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:9px 16px;text-align:left}
 .list>*+*{border-top:1px solid var(--line)}
 .list i{font-style:normal;color:var(--soft);text-align:right}
-.v h3{font-size:15px;font-weight:600;color:var(--soft);margin:20px 4px 7px}.v h3:first-child{margin-top:4px}
-.note{font-size:15px;color:var(--soft);margin:10px 4px}
-.big{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em;margin:10px 4px 8px;display:none}.first .big{display:block}
-.field{display:block;font-size:15px;font-weight:600;color:var(--soft);margin-top:13px}
-.v input:not([type=radio],[type=checkbox],[type=file]),#at{display:block;width:100%;min-height:50px;margin-top:5px;padding:9px 14px;font-size:17px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px}
+.v h3{font-size:20px;font-weight:600;color:var(--soft);margin:20px 4px 7px}.v h3:first-child{margin-top:4px}
+.note{font-size:20px;color:var(--soft);margin:10px 4px}
+.big{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em;margin:10px 4px 8px;display:none}.first .big{display:block}
+.field{display:block;font-size:20px;font-weight:600;color:var(--soft);margin-top:13px}
+.v input:not([type=radio],[type=checkbox],[type=file]),#at{display:block;width:100%;min-height:50px;margin-top:5px;padding:9px 14px;font-size:22px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;font-weight:650;margin-top:12px;padding:0 16px;background:var(--card);box-shadow:var(--sh);color:var(--key)}
 .btn.main{background:var(--key);color:var(--keyink);box-shadow:none}.btn.bad{color:light-dark(#b3261e,#ff9d94)}
-ol{margin:0;padding:6px 16px 6px 38px;background:var(--card);border-radius:18px;box-shadow:var(--sh)}li{padding:8px 0}li::marker{color:var(--key);font-weight:700}
-input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(--key);flex:none;margin:0}
-.box{width:min(88vw,360px);border-radius:24px;padding:22px}.box h2{font-size:21px;margin-bottom:6px}
-#toast{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 14px auto;width:auto;max-width:460px;margin:auto;border:0;background:#0c1020;color:#fff;border-radius:18px;padding:8px 8px 8px 18px;min-height:56px;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 0 0 1px #ffffff24,0 10px 30px #0006;display:none}
-#toast.on{display:flex}#undo{min-height:44px;padding:0 16px;border-radius:12px;background:#ffc46b;color:#2a1c05;font-weight:650}
-#give .ic{width:54px;height:54px;border-radius:50%;display:block;margin-bottom:10px}#give h2{font-size:26px;letter-spacing:-.02em;margin:0}
+ol{margin:0;padding:6px 14px 6px 40px;background:var(--card);border-radius:18px;box-shadow:var(--sh)}li{padding:8px 0}li::marker{color:var(--key);font-weight:700}
+input[type=radio],input[type=checkbox]{width:30px;height:30px;accent-color:var(--key);flex:none;margin:0}
+.box{max-height:94dvh;overflow-y:auto;width:min(93vw,430px);border-radius:24px;padding:18px}.box h2{font-size:26px;margin-bottom:6px}
+#toast{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 14px auto;width:auto;max-width:460px;margin:auto;border:0;background:#0c1020;color:#fff;border-radius:18px;padding:8px 10px 8px 16px;min-height:60px;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 0 0 1px #ffffff24,0 10px 30px #0006;display:none}
+#toast.on{display:flex}#undo{flex:none;min-height:48px;padding:0 16px;border-radius:12px;background:#ffc46b;color:#2a1c05;font-weight:650}
+#give .ic{width:54px;height:54px;border-radius:50%;display:block;margin-bottom:10px}#give h2{font-size:30px;letter-spacing:-.02em;margin:0}
 #pf textarea{min-height:0;field-sizing:content}
-#gm{list-style:none;margin:14px 0 0;padding:4px 14px}#gm li{display:flex;justify-content:flex-start;align-items:center;gap:11px;font-size:18px;font-weight:550;padding:10px 0}#gm li+li{border-top:1px solid var(--line)}#gm svg{width:26px;flex:none}
+#gm{list-style:none;margin:14px 0 0;padding:4px 14px}#gm li{display:flex;justify-content:flex-start;align-items:center;gap:11px;font-size:23px;font-weight:550;padding:10px 0}#gm li+li{border-top:1px solid var(--line)}#gm svg{width:26px;flex:none}
 #gx{margin-top:12px;padding:11px 14px;border-radius:14px;background:var(--hotbg);color:var(--hot);font-weight:600}
-#gc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}#gc button{min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--soft)}#gc [aria-pressed=true]{background:var(--line);color:var(--ink)}
-.sv .other{min-height:52px;justify-content:center;font-size:17px;font-weight:600;width:60%;margin:4px auto 0}.sv .other::before{display:none}.sv .other span{flex:none}
-#raw{field-sizing:fixed;height:120px}input:focus-visible,textarea:focus-visible{outline-width:2px;outline-offset:-1px}
-#nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:0 20px;border-radius:18px;border:1px solid var(--line);font-size:15px;color:var(--soft)}#nudge b{color:var(--key);font-weight:650;white-space:nowrap}
+#gc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}#gc button{min-height:44px;border-radius:11px;font-size:20px;font-weight:600;color:var(--soft)}#gc [aria-pressed=true]{background:var(--line);color:var(--ink)}
+#hi-type{line-height:1.15}.sv .other{min-height:58px;justify-content:center;font-size:22px;font-weight:600;width:60%;margin:4px auto 0}.sv .other::before{display:none}.sv .other span{flex:none}
+#raw{field-sizing:fixed;height:140px}input:focus-visible,textarea:focus-visible{outline-width:2px;outline-offset:-1px}
+#nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:4px 16px;border-radius:18px;border:1px solid var(--line);font-size:21px;text-align:left;color:var(--soft)}#nudge b{color:var(--key);font-weight:650;white-space:nowrap}
 @media(max-width:699px){.far{display:none}}@media(min-width:700px){#doses{justify-content:flex-start;gap:22px}}
 /* small iPhones, or Safari with its bars showing */
-@media(max-height:640px){#sky{flex-basis:96px;min-height:calc(96px + env(safe-area-inset-top));padding-top:calc(env(safe-area-inset-top) + 8px)}#doses{gap:10px;padding-bottom:10px}.pane{padding:12px 14px;border-radius:22px}#now #next{font-size:36px}#now p{line-height:1.25}#med{min-height:66px;margin-top:10px;font-size:25px}#last{display:flex;justify-content:space-between;align-items:baseline}#last b{font-size:18px}#stl{display:none}#fit{min-height:56px;margin-top:8px}#tabs button{min-height:52px;gap:1px}#nudge{min-height:44px}}
-@media(max-width:350px){#now #next{font-size:30px}#now{padding:0}#set{padding:0 11px 0 9px;font-size:14px}}
-/* stats */
+@media(min-height:740px) and (min-width:400px){#now #lead{font-size:28px}#now p{font-size:25px}#set{font-size:23px;min-height:50px}#last{font-size:24px}#last b{font-size:33px}#stl{font-size:23px}#nudge{font-size:23px}#tabs button{font-size:22px}#fit{font-size:30px}#med{font-size:39px}}
+@media(max-height:700px){#sky{flex-basis:78px;min-height:calc(78px + env(safe-area-inset-top));padding-top:calc(env(safe-area-inset-top) + 5px)}#doses{gap:10px;padding-bottom:10px}.pane{padding:10px 13px 12px;border-radius:22px}#med{min-height:64px;margin-top:8px;font-size:32px}#now #next{font-size:44px}#last{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#last b{font-size:24px}#stl{display:none}#fit{min-height:58px;margin-top:7px;font-size:26px}#tabs button{min-height:62px;gap:0}h1{font-size:26px}#ver0{display:inline-block;margin-top:-2px}}
+@media(max-height:600px){#now #next{font-size:38px}#now p,#now #lead{font-size:21px}#set{font-size:20px;min-height:44px}#now>div:first-child{min-height:44px}#nudge{min-height:44px;padding-block:2px}#doses{gap:8px;padding-bottom:8px}.pane{padding-block:8px 10px}#tabs button{min-height:56px}#tabs svg{width:25px}}
+@media(max-width:350px){#med{font-size:29px}#fit{font-size:23px}#set{padding:0 10px 0 8px;font-size:19px}}
+/* stats. A hold on any card opens the list of views, so text there can't be selected and iOS shows no callout. */
+#v-stats,#how{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#v-stats .card{transition:transform .2s}#v-stats .card.held{transform:scale(.975)}
+.card header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.card header p{line-height:1.2}
+.how{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 10px;border-radius:22px;background:var(--bg);color:var(--key);font-size:20px;font-weight:650}.how svg{width:22px}
+.val{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.val b{font-size:38px;line-height:1.15;font-weight:700;letter-spacing:-.025em}.val span{font-size:20px;color:var(--soft)}
+#ho{display:grid;gap:8px;margin-top:12px}#ho button{display:flex;align-items:center;gap:14px;min-height:60px;padding:0 16px;border-radius:16px;background:var(--card);box-shadow:var(--sh);font-size:25px;font-weight:600;text-align:left}#ho svg{width:29px;color:var(--key);flex:none}#ho span{flex:1}#ho [aria-pressed=true]{outline:3px solid var(--key);outline-offset:-3px}#ho i{font-style:normal;color:var(--key)}
+html{--p1:#257de0;--p2:#f47230;--p3:#00b894;--p4:#f2a600;--pm:#8b93a3}html[data-sky=dusk],html[data-sky=night]{--p1:#338ced;--p2:#e76624;--p3:#00a888;--p4:#d28e05;--pm:#858da3}
+.pie{width:min(100%,270px);height:auto;margin:8px auto 4px}.pie circle{fill:none;stroke-width:36}.pie .sel{stroke-width:46}.plot.pie text{font-size:46px;font-weight:700;fill:var(--ink);text-anchor:middle}.plot.pie .fit{font-size:34px}.plot.pie .tight{font-size:27px}.plot.pie .u{font-size:21px;font-weight:400;fill:var(--soft)}
+.parts{display:grid;gap:9px;margin-top:8px}.parts div{display:grid;grid-template-columns:20px 1fr auto;gap:11px;align-items:baseline;font-size:21px;line-height:1.2}.parts i{width:18px;height:18px;border-radius:5px;align-self:center}.parts b{font-weight:650;text-align:right;white-space:nowrap}
+.hb{display:grid;gap:14px;margin-top:10px}.hb p{display:flex;justify-content:space-between;gap:10px;font-size:21px;line-height:1.2}.hb b{white-space:nowrap;flex:none}.hb small{display:block;font-size:19px;color:var(--soft)}.hb u:not([hidden]){display:flex;gap:2px;height:16px;margin-top:6px;text-decoration:none}.hb u i{background:var(--hot);border-radius:0 5px 5px 0;min-width:0}.hb u i+i{background:var(--hot2)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;text-align:center}.cal span{font-size:19px;color:var(--soft)}.cal button{aspect-ratio:1;border-radius:11px;font-size:21px;font-weight:600;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cal .no,.key .no{background:repeating-linear-gradient(135deg,var(--line) 0 5px,transparent 5px 11px);color:var(--soft);font-weight:400}.cal .l0,.key .l0{border:2px dashed var(--hot)}.cal .l1,.key .l1{background:color-mix(in srgb,var(--hot) 24%,var(--card))}.cal .l2,.key .l2{background:color-mix(in srgb,var(--hot) 50%,var(--card))}.cal .l3,.key .l3{background:var(--hot);color:var(--card)}.cal .sel{outline:3px solid var(--ink)}
+#v-stats .cal+h4,#v-stats h4{font-size:22px;font-weight:650;margin:12px 0 0}
+.plot .band{fill:var(--hot2);opacity:.55}.plot .lin{fill:none;stroke:var(--hot);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.plot .dot{fill:var(--hot)}.plot .dot2{fill:var(--hot2)}.plot .ring{fill:none;stroke:var(--line)}
+
 #menu.tall{height:calc(100dvh - env(safe-area-inset-top) - 10px)}
 .card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-top:12px}
-#v-stats .card h3{margin:0;color:var(--ink);font-size:17px;font-weight:650}
-.rd{font-size:15px;color:var(--soft);min-height:21px;margin-top:2px}
+#v-stats .card h3{margin:0;color:var(--ink);font-size:24px;line-height:1.15;font-weight:650}
+.rd{font-size:21px;line-height:1.25;color:var(--soft);min-height:53px;margin-top:4px}#hero .rd,#runs .rd{min-height:0}
 .plot{display:block;width:100%;margin-top:8px;touch-action:pan-y;overflow:visible;-webkit-user-select:none;user-select:none}
-.plot text{font-size:13px;fill:var(--soft);font-variant-numeric:tabular-nums}
+.plot text{font-size:20px;fill:var(--soft);font-variant-numeric:tabular-nums}
 .plot .gl{stroke:var(--line)}.plot .no{fill:var(--line);opacity:.6}.plot .f1{fill:var(--hot)}.plot .f2{fill:var(--hot2)}.plot .z0{fill:var(--soft)}.plot .on{fill:var(--ink);opacity:.09}
-.plot .ln{stroke:var(--hot);stroke-width:4;stroke-linecap:round;opacity:.6}.plot .ln.sel{stroke:var(--ink);opacity:1}
-.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin-top:8px}.key span{display:flex;align-items:center;gap:7px}.key i{width:12px;height:12px;border-radius:3px}
-.fine{font-size:14px;color:var(--soft);margin-top:8px}
+.plot .ln{stroke:var(--hot);stroke-width:5;stroke-linecap:round;opacity:.6}.plot .ln.sel{stroke:var(--ink);opacity:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:19px;color:var(--soft);margin-top:8px}.key span{display:flex;align-items:center;gap:7px}.key i{width:20px;height:20px;border-radius:5px;flex:none;border:1px solid var(--line)}
+.fine{font-size:19px;color:var(--soft);margin-top:8px}
 html{--hot2:#e39a8d}html[data-sky=dusk],html[data-sky=night]{--hot2:#96544c}
-#hero b{display:block;font-size:48px;line-height:1.08;font-weight:700;letter-spacing:-.035em}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.tiles .card{margin:0;padding:12px 14px}.tiles p{font-size:14px;color:var(--soft)}.tiles b{display:block;font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
-#runs .list{box-shadow:none;border-radius:0;margin:6px -16px 0}#runs .list small,#days small{display:block;font-size:15px;color:var(--soft)}#runs .list b{font-size:20px}
+#hero>b{display:block;font-size:56px;line-height:1.08;font-weight:700;letter-spacing:-.035em}
+#runs .list{box-shadow:none;border-radius:0;margin:6px -16px 0}#runs .list small,#days small{display:block;font-size:20px;color:var(--soft)}#runs .list b{font-size:25px}
 #v-stats .card .btn{box-shadow:none;background:var(--bg);min-height:46px}
-#meds{width:auto;margin-top:10px;padding:3px;gap:3px;display:flex;border-radius:12px;background:var(--line)}#meds button{flex:1;min-height:44px;border-radius:9px;font-size:15px;font-weight:600;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#meds [aria-pressed=true]{background:var(--card);box-shadow:var(--sh)}
-#days{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}#days td,#days th{padding:9px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}#days td{text-align:right}
+#meds{width:auto;margin-top:10px;padding:3px;gap:3px;display:flex;flex-wrap:wrap;border-radius:12px;background:var(--line)}#meds button{flex:1;min-height:44px;border-radius:9px;font-size:20px;font-weight:600;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#meds [aria-pressed=true]{background:var(--card);box-shadow:var(--sh)}
+#days{width:100%;border-collapse:collapse;font-size:20px;font-variant-numeric:tabular-nums}#days td,#days th{padding:9px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}#days td{text-align:right}
 details summary{font-weight:650;min-height:32px;display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}details summary::after{content:"›";color:var(--soft);transition:transform .15s}details[open] summary::after{transform:rotate(90deg)}
 #log .miss{color:var(--hot)}
 .gap{text-align:center;margin:18px 4px}
@@ -142,7 +159,7 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <g class="only stars" fill="#fff"><g id="stars"></g></g>
 <g class="only sun"><circle cx="232" cy="246" r="85" fill="url(#gl)"/><circle cx="232" cy="246" r="23" fill="var(--orb)"/></g>
 <g class="only low"><circle cx="222" cy="290" r="150" fill="url(#gl)"/><circle cx="222" cy="290" r="36" fill="var(--orb)"/></g>
-<g class="only moon"><circle cx="322" cy="272" r="120" fill="url(#gl)" opacity=".42"/><circle cx="232" cy="244" r="75" fill="url(#gl)" opacity=".45"/><path transform="translate(-62 145) scale(.78)" d="M362 82a33 33 0 1 0 20 46 27 27 0 0 1-20-46z" fill="var(--orb)"/></g>
+<g class="only moon"><circle cx="322" cy="272" r="120" fill="url(#gl)" opacity=".42"/><circle cx="232" cy="244" r="75" fill="url(#gl)" opacity=".45"/><path transform="translate(20 186) scale(.62)" d="M362 82a33 33 0 1 0 20 46 27 27 0 0 1-20-46z" fill="var(--orb)"/></g>
 <g class="only clouds" fill="#fff" opacity=".55"><path transform="translate(98 178) scale(.45)" d="M236 196h92a15 15 0 0 0-3-30 25 25 0 0 0-47-8 19 19 0 0 0-29 13 13 13 0 0 0-13 25z"/><path class="far" d="M-190 290h70a12 12 0 0 0-2-24 20 20 0 0 0-37-6 15 15 0 0 0-22 10 10 10 0 0 0-9 20z" opacity=".7"/></g>
 <path d="M-1400 330C-1100 280-800 300-600 326S-120 340 0 322C60 288 120 290 190 316S330 300 440 270V500H-1400z" fill="var(--h1)"/>
 <path d="M-1400 352c300-40 500-30 800-8s400 24 600 6c70-28 130-20 210 2s150-6 230-24v172H-1400z" fill="var(--h2)"/>
@@ -163,7 +180,7 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <div id="top"><h1 id="ti">Meds</h1><small id="ver0"></small></div>
 </header>
 <main id="doses">
-<section class="pane"><div id="now"><div aria-live="polite"><p id="lead">&nbsp;</p><p id="next">&nbsp;</p><p id="when">&nbsp;</p></div><a id="set" hidden></a></div><button id="med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g transform="rotate(45 12 12)"><rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/></g></svg>Medicated</button></section>
+<section class="pane"><div id="now"><div><p id="lead">&nbsp;</p><a id="set" hidden></a></div><div id="tw" aria-live="polite"><p id="next">&nbsp;</p><p id="when">&nbsp;</p></div></div><button id="med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g transform="rotate(45 12 12)"><rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/></g></svg>Medicated</button></section>
 <button id="nudge" hidden></button>
 <section class="pane"><div id="last"><p>Last seizure</p><b id="ago"></b><p id="stl"></p></div><button id="fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h4l3-8 5 15 3-9 1.500 2H22"/></svg>Record seizure</button></section>
 </main>
@@ -205,10 +222,11 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 </dialog>
 <dialog id="give" class="box" aria-labelledby="gt" tabindex="-1"><svg class="ic" viewBox="0 0 46 46" aria-hidden="true" id="gi"></svg><h2 id="gt"></h2><p id="gw"></p><ul class="list" id="gm"></ul><p id="gx" role="alert"></p><button class="btn main" id="ok">OK</button><button class="btn" id="no">Cancel</button><p class="note" style="margin-bottom:0">A different dose?</p><div id="gc"></div></dialog>
 <dialog id="edit" class="box" tabindex="-1"><h2></h2><input type="datetime-local" id="at" aria-label="Time given"><button class="btn main" id="save">Save time</button><button class="btn bad" id="del">Delete this dose</button><button class="btn" id="cancel">Cancel</button></dialog>
+<dialog id="how" class="box" aria-labelledby="hw" tabindex="-1"><h2 id="hw"></h2><p>Show this as</p><div id="ho"></div><button class="btn" id="hx">Cancel</button></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v0.9',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v1.0',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
@@ -245,7 +263,7 @@ function next(now){const f=+get('from','0')||now,l=logs.find(g=>g.dose!=null);if
 function draw(){
   const now=Date.now(),hr=new Date().getHours(),l=logs[0],x=next(now),late=x.at<=now;
   root.dataset.sky=hr<5||hr>=21?'night':hr<10?'dawn':hr<17?'day':'dusk';
-  $('lead').textContent=D[x.n].n+' dose'+(late?'':' due at');
+  $('lead').textContent=D[x.n].n+' dose';
   $('next').textContent=late?'Due now':clock(x.at);
   $('when').textContent=late?'Since '+(day(x.at)==='Today'?'':day(x.at)+', ')+clock(x.at)+', '+span(now-x.at)+' ago':'in '+span(x.at-now);
   // the cat fidgets when a dose is due and sleeps after the last one of the day
@@ -258,7 +276,7 @@ function draw(){
   $('log').innerHTML=h?h+'</div><p class="note">Tap an entry to change or delete it.</p>':'<p class="note">Nothing logged yet.</p>';
   const mon=fits.filter(g=>g.at>=plus(mid(now),-29)).reduce(([p,q],g)=>{const[a,b]=num2(g);return[p+a,q+b]},[0,0]);$('zlast').textContent=fits[0]?`Last one logged: ${day(fits[0].at)}, ${tm(fits[0])}. ${upto(...mon)} in the last 30 days.`:'None logged yet.';
   const bk=+get('backed','0'),newer=[...logs,...misses,...fits].some(g=>(g.got||g.id)>bk);const z=fits[0];$('ago').textContent=z?ago(z,now):'None recorded';$('stl').hidden=!z;$('stl').textContent=z?`${day(z.at)}, ${z.tt||clock(z.at)}`:'';$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
-  const bare=!get('plan','');$('nudge').hidden=!bare&&(!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H));$('nudge').innerHTML=(bare?'Not set up yet':bk?'Last backup '+Math.floor((now-bk)/24/H)+' days ago':'No backup yet')+`<b>${bare?'Set up':'Save one'}</b>`;
+  const bare=!get('plan','');$('nudge').hidden=!bare&&(!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H));$('nudge').innerHTML=(bare?'Not set up yet':bk?'Backup is '+Math.floor((now-bk)/24/H)+' days old':'No backup yet')+`<b>${bare?'Set up':'Save one'}</b>`;
   $('i-alarm').textContent=(get('auto')==='1'?'On':'Off')+' ›';$('i-rule').textContent=(get('rule','tap')==='tap'?'From my tap':'Set times')+' ›';
 }
 const tx=(f,d=db,n='doses')=>new Promise((ok,no)=>{const t=d.transaction(n,'readwrite');f(t.objectStore(n));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
@@ -421,26 +439,53 @@ const longs=s=>s==null?'':s<60?s+' s':ms(s)+' min',hour=h=>h%12||12,ampm=h=>hour
 const plots={};
 const nice=m=>{const s=[1,2,5,10,20,30,60,120,300,600].find(x=>m/x<=4)||Math.ceil(m/4);return[Math.max(s,Math.ceil(m/s)*s),s]};
 // Columns: solid for certain, lighter for possible. `no` shades a slot with nothing recorded, `z` marks a recorded zero.
-function cols(id,v,ticks,label){const W=Math.max(240,$('v-stats').clientWidth-68),H=156,L=24,B=22,T=8,[top,step]=nice(Math.max(1,...v.map(x=>x.b))),sl=(W-L)/v.length,w=Math.max(2,Math.min(24,sl-2)),y=n=>T+(H-T-B)*(1-n/top);let o='';
+function cols(id,v,ticks,label,kind='bars'){const W=Math.max(240,$('v-stats').clientWidth-60),H=230,B=30,T=12,[top,step]=nice(Math.max(1,...v.map(x=>x.b))),L=16+12*String(top).length,sl=(W-L)/v.length,w=Math.max(2,Math.min(30,sl-2)),y=n=>T+(H-T-B)*(1-n/top);let o='';
   for(let i=0;i<v.length;i++)if(v[i].no){let j=i;while(v[j+1]?.no)j++;o+=`<rect class="no" x="${L+i*sl}" y="${T}" width="${(j-i+1)*sl}" height="${H-T-B}"/>`;i=j}
-  for(let n=0;n<=top;n+=step)o+=`<path class="gl" d="M${L} ${y(n)}H${W}"/><text x="${L-7}" y="${y(n)+4.500}" text-anchor="end">${n}</text>`;
+  for(let n=0;n<=top;n+=step)o+=`<path class="gl" d="M${L} ${y(n)}H${W}"/><text x="${L-7}" y="${y(n)+6.5}" text-anchor="end">${n}</text>`;
   o+=`<rect class="on" x="-99" y="${T}" width="${sl}" height="${H-T-B}" rx="3"/>`;
   const bar=(x,a,b,c,cap)=>{const y0=y(a),y1=y(b),r=cap?Math.min(4,w/2,y0-y1):0;return`<path class="${c}" d="M${x} ${y0}V${y1+r}q0 ${-r} ${r} ${-r}H${x+w-r}q${r} 0 ${r} ${r}V${y0}z"/>`};
-  v.forEach((x,i)=>{const X=L+i*sl+(sl-w)/2;if(x.a)o+=bar(X,0,x.a,'f1',x.b===x.a);if(x.b>x.a)o+=bar(X,x.a+(x.a?2*top/(H-T-B):0),x.b,'f2',true);if(!x.b&&x.z)o+=`<circle class="z0" cx="${X+w/2}" cy="${y(0)}" r="${Math.min(2.5,w/2)}"/>`});
+  if(kind!=='bars'){// a line stops at days with nothing recorded, except in a running total
+    const X=i=>L+(i+.5)*sl;for(let i=0;i<v.length;i++){if(v[i].no&&kind==='line')continue;let j=i;while(v[j+1]&&!(v[j+1].no&&kind==='line'))j++;const k=[];for(let q=i;q<=j;q++)k.push(q);
+      if(j>i){if(k.some(q=>v[q].b>v[q].a))o+=`<path class="band" d="M${k.map(q=>X(q)+' '+y(v[q].b)).join('L')}L${[...k].reverse().map(q=>X(q)+' '+y(v[q].a)).join('L')}z"/>`;o+=`<path class="lin" d="M${k.map(q=>X(q)+' '+y(v[q].a)).join('L')}"/>`}
+      if(j===i||kind==='line'&&v.length<40)for(const q of k){if(v[q].b>v[q].a)o+=`<circle class="dot2" cx="${X(q)}" cy="${y(v[q].b)}" r="4"/>`;o+=`<circle class="dot" cx="${X(q)}" cy="${y(v[q].a)}" r="4"/>`}i=j}
+  }else v.forEach((x,i)=>{const X=L+i*sl+(sl-w)/2;if(x.a)o+=bar(X,0,x.a,'f1',x.b===x.a);if(x.b>x.a)o+=bar(X,x.a+(x.a?2*top/(H-T-B):0),x.b,'f2',true);if(!x.b&&x.z)o+=`<circle class="z0" cx="${X+w/2}" cy="${y(0)}" r="${Math.min(2.5,w/2)}"/>`});
   for(const[i,t,a]of ticks)o+=`<text x="${L+(i+(a==='l'?0:.5))*sl}" y="${H-4}" text-anchor="${a==='l'?'start':a==='r'?'end':'middle'}">${t}</text>`;
   plots[id]={W,at:x=>{const i=Math.floor((x-L)/sl);return v[i]?i:-1},pick:(e,i)=>{e.querySelector('.on').setAttribute('x',L+i*sl);return v[i].t}};
   return`<svg class="plot" id="${id}" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(label)}">${o}</svg>`}
+// Parts of a whole. Uncertain counts get their own grey slice, so no slice claims more than was recorded.
+const PC=['var(--p1)','var(--p2)','var(--p3)','var(--p4)'],GREY='var(--pm)',EMPTY='var(--line)';
+function pie(id,parts,unit,mid){const P=parts.filter(p=>p.n),sum=P.reduce((s,p)=>s+p.n,0);if(!sum)return'<p class="fine">Nothing to show in this period.</p>';const R=96,C=2*Math.PI*R,big=String(mid??sum),pc=n=>{const q=100*n/sum;return q<1?'under 1%':Math.round(q)+'%'};let at=0,o='';const ends=[];
+  P.forEach(p=>{const l=C*p.n/sum,g=P.length>1?Math.min(3,l/2):0;o+=`<circle cx="125" cy="125" r="${R}" stroke="${p.c}" stroke-dasharray="${l-g} ${C-l+g}" stroke-dashoffset="${-at}" transform="rotate(-90 125 125)"/>`;at+=l;ends.push(at/C)});
+  plots[id]={W:250,at:(x,y)=>{const d=Math.hypot(x-125,y-125);if(d<60||d>125)return-1;const a=(Math.atan2(x-125,125-y)/2/Math.PI+1)%1;return ends.findIndex(e=>a<=e+1e-9)},pick:(e,i)=>{e.querySelectorAll('circle').forEach((n,k)=>n.classList.toggle('sel',k===i));return`${P[i].t}: ${P[i].n} of ${sum}, ${pc(P[i].n)}`}};
+  return`<svg class="plot pie" id="${id}" viewBox="0 0 250 250" role="img" aria-label="${esc(P.map(p=>`${p.t}: ${p.n}`).join(', '))}">${o}<text x="125" y="${unit?131:140}"${big.length>8?' class="tight"':big.length>4?' class="fit"':''}>${big}</text>${unit?`<text class="u" x="125" y="157">${unit}</text>`:''}</svg><div class="parts">${P.map(p=>`<div><i style="background:${p.c}"></i><span>${esc(p.t)}</span><b>${p.n} · ${pc(p.n)}</b></div>`).join('')}</div>`}
+// Bars lying down, with the words above each one: solid up to the lower number, lighter up to the higher.
+function hbars(rows){const m=Math.max(1,...rows.map(x=>x.b));return`<div class="hb">${rows.map(x=>`<div><p><span>${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</span><b>${x.v??upto(x.a,x.b)}</b></p>${x.b?'<u>':'<u hidden>'}<i style="width:${100*x.a/m}%"></i>${x.b>x.a?`<i style="width:${100*(x.b-x.a)/m}%"></i>`:''}</u></div>`).join('')}</div>`}
+// A 24-hour dial, midnight at the top.
+function dial(id,v){const top=Math.max(1,...v.map(x=>x.b)),r0=34,r1=112,rad=n=>r0+(r1-r0)*n/top,pt=(h,r)=>{const a=h/12*Math.PI;return(150+r*Math.sin(a)).toFixed(1)+' '+(150-r*Math.cos(a)).toFixed(1)},w=(i,a,b,c)=>`<path class="${c}" d="M${pt(i+.06,a)}L${pt(i+.06,b)}A${b} ${b} 0 0 1 ${pt(i+.94,b)}L${pt(i+.94,a)}A${a} ${a} 0 0 0 ${pt(i+.06,a)}z"/>`;
+  let o=`<path class="on" d=""/>`;for(const n of[...new Set([Math.ceil(top/2),top])])o+=`<circle class="ring" cx="150" cy="150" r="${rad(n)}"/>`;o+=`<circle class="ring" cx="150" cy="150" r="${r0}"/>`;
+  v.forEach((x,i)=>{if(x.a)o+=w(i,r0,rad(x.a),'f1');if(x.b>x.a)o+=w(i,rad(x.a)+(x.a?1:0),rad(x.b),'f2')});
+  o+='<text x="150" y="26" text-anchor="middle">12 AM</text><text x="150" y="288" text-anchor="middle">12 PM</text><text x="299" y="152" text-anchor="end">6</text><text x="1" y="152">6</text><text x="299" y="174" text-anchor="end">AM</text><text x="1" y="174">PM</text>';
+  plots[id]={W:300,at:(x,y)=>Math.hypot(x-150,y-150)>r1+20?-1:Math.floor(((Math.atan2(x-150,150-y)/Math.PI*12)+24)%24),pick:(e,i)=>{e.querySelector('.on').setAttribute('d',`M${pt(i,r0)}L${pt(i,r1)}A${r1} ${r1} 0 0 1 ${pt(i+1,r1)}L${pt(i+1,r0)}z`);return v[i].t}};
+  return`<svg class="plot" id="${id}" viewBox="0 0 300 300" style="max-width:340px;margin:8px auto 0" role="img" aria-label="Seizures round a 24-hour clock">${o}</svg>`}
+// Months, latest first. The words come from the same day list as the bars.
+function calendar(D1){const by=[];for(const d of D1){const k=new Date(d.at).getFullYear()*12+new Date(d.at).getMonth();if(by.at(-1)?.k!==k)by.push({k,d:[]});by.at(-1).d.push(d)}const cut=by.length>3;
+  return by.reverse().slice(0,3).map(m=>`<h4>${new Date(m.d[0].at).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h4><div class="cal">${[...'SMTWTFS'].map(x=>`<span>${x}</span>`).join('')}${'<b></b>'.repeat(new Date(m.d[0].at).getDay())}${m.d.map(d=>`<button class="${d.no?'no':!d.b?'':!d.a?'l0':d.b<3?'l1':d.b<6?'l2':'l3'}" data-w="${esc(dayText(d))}">${new Date(d.at).getDate()}</button>`).join('')}</div>`).join('')+`<p class="key"><span><i class="l1"></i>1 or 2</span><span><i class="l2"></i>3 to 5</span><span><i class="l3"></i>6 or more</span>${D1.some(d=>d.b&&!d.a)?'<span><i class="l0"></i>Possible only</span>':''}<span><i></i>None recorded</span>${D1.some(d=>d.no)?'<span><i class="no"></i>No records</span>':''}</p>${cut?'<p class="fine">Shows the last 3 months of this period.</p>':''}`}
+const dayText=d=>wday(d.at)+': '+(d.no?'nothing recorded':d.b?say(d.a,d.b):'no seizures recorded');
+// The views each card offers, first one by default. Only ones that read correctly for that data.
+const VI={num:['Number','M9 4L7 20M17 4l-2 16M4 9h16M3.500 15h16'],bars:['Bars','M5 20v-7M12 20V4M19 20v-11'],line:['Line','M3 17l5-6 5 4 8-10'],pie:['Pie','M12 3v9h9M12 3a9 9 0 1 0 9 9'],cal:['Calendar','M4 6h16v14H4zM4 11h16M8 3v4M16 3v4'],clock:['Clock','M12 7v5l3.500 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],total:['Running total','M3 20h4v-4h5v-5h5V5h4'],week:['Days of the week','M4 5h11M4 12h16M4 19h7'],month:['By month','M4 5h11M4 12h16M4 19h7'],top:['Top 5','M4 5h16M4 12h11M4 19h7'],span:['Over time','M5 9v8M10 5v7M15 10v8M20 6v7'],list:['List','M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01']};
+const VS={hero:['num','cal'],sum:['num','pie','month'],most:['num','top'],had:['num','pie','cal'],long:['num','top'],day:['bars','line','cal','total','week','pie'],hr:['bars','clock','pie','line'],len:['span','bars','pie'],med:['bars','pie','line'],runs:['list','bars','pie']};
+const vof=k=>{const v=get('view.'+k,'');return VS[k].includes(v)?v:VS[k][0]},vic=v=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${VI[v][1]}"/></svg>`;
 // Lengths: a line from the shortest to the longest estimate, a dot when it was timed exactly.
-function lengths(id,f,from,to,shade,ticks,label){const W=Math.max(240,$('v-stats').clientWidth-68),H=170,L=30,B=22,T=8,[top,step]=nice(Math.max(4,...f.map(g=>secs(g)[1]))),x=t=>L+6+(W-L-12)*(t-from)/(to-from),y=n=>T+(H-T-B)*(1-n/top);let o='';
+function lengths(id,f,from,to,shade,ticks,label){const W=Math.max(240,$('v-stats').clientWidth-60),H=230,L=f.some(g=>secs(g)[1]>90)?56:38,B=30,T=12,[top,step]=nice(Math.max(4,...f.map(g=>secs(g)[1]))),x=t=>L+6+(W-L-12)*(t-from)/(to-from),y=n=>T+(H-T-B)*(1-n/top);let o='';
   for(const[a,b]of shade)o+=`<rect class="no" x="${x(a)}" y="${T}" width="${x(b)-x(a)}" height="${H-T-B}"/>`;
-  for(let n=0;n<=top;n+=step)o+=`<path class="gl" d="M${L} ${y(n)}H${W}"/><text x="${L-7}" y="${y(n)+4.500}" text-anchor="end">${f.some(g=>secs(g)[1]>90)?ms(n):n}</text>`;
+  for(let n=0;n<=top;n+=step)o+=`<path class="gl" d="M${L} ${y(n)}H${W}"/><text x="${L-7}" y="${y(n)+6.5}" text-anchor="end">${f.some(g=>secs(g)[1]>90)?ms(n):n}</text>`;
   const pt=f.map(g=>{const[a,b]=secs(g),X=x(g.at);o+=`<path class="ln" d="M${X} ${y(a)}V${y(b)-.01}"/>`;return[X,y((a+b)/2)]});
   for(const[t,s,a]of ticks)o+=`<text x="${x(t)}" y="${H-4}" text-anchor="${a==='l'?'start':a==='r'?'end':'middle'}">${s}</text>`;
   plots[id]={W,at:(X,Y)=>{let k=-1,d=1e9;pt.forEach(([a,b],i)=>{const q=Math.hypot(a-X,(b-Y)/2);if(q<d)d=q,k=i});return d<40?k:-1},pick:(e,i)=>{const l=e.querySelectorAll('.ln');for(const n of l)n.classList.toggle('sel',n===l[i]);const g=f[i];return`${wday(g.at)}, ${g.tt||clock(g.at)}: ${len(g)}`}};
   return`<svg class="plot" id="${id}" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(label)}">${o}</svg>`}
 // Everything the screen and the vet summary say comes from here.
-function figures(){
-  const now=Date.now(),today=mid(now),real=[...logs.filter(g=>!g.tt),...fits],first=real.length?mid(Math.min(...real.map(g=>g.at))):today,from=days?Math.max(first,plus(today,1-days)):first,end=plus(today,1);
+function figures(days2=days){
+  const now=Date.now(),today=mid(now),real=[...logs.filter(g=>!g.tt),...fits],first=real.length?mid(Math.min(...real.map(g=>g.at))):today,from=days2?Math.max(first,plus(today,1-days2)):first,end=plus(today,1);
   const f=fits.filter(g=>g.at>=from).reverse(),sum=a=>a.reduce(([p,q],g)=>{const[a,b]=num2(g);return[p+a,q+b]},[0,0]);
   const D1=[];for(let t=from;t<end;t=plus(t,1)){const e=plus(t,1),z=f.filter(g=>g.at>=t&&g.at<e),[a,b]=sum(z);D1.push({at:t,a,b,z:real.some(g=>g.at>=t&&g.at<e),no:!real.some(g=>g.at>=t&&g.at<e)})}
   // Runs: at least 3 seizures, each within 30 minutes of the one before. Entries recorded as a cluster always count.
@@ -453,39 +498,68 @@ function stats(){
   const el=$('v-stats'),keepTop=el.scrollTop,F=figures(),{f,D1,total,runs}=F,last=fits[0],n=D1.length;
   const seg=`<div class="seg" id="rng">${[[14,'14 days'],[30,'30 days'],[0,'All']].map(([d,t])=>`<button data-r="${d}" aria-pressed="${d===days}">${t}</button>`).join('')}</div>`;
   if(!last){el.innerHTML='<p class="note">No seizures recorded yet. Charts appear here after the first one.</p>';return}
-  const ago=F.now-last.at,dd=Math.floor(ago/24/H),hh=Math.floor(ago/H)%24;
   const best=D1.reduce((m,d)=>d.b>m.b?d:m,D1[0]),L=f.filter(g=>secs(g)&&!g.count),lg=L.reduce((m,g)=>!m||secs(g)[1]>=secs(m)[1]?g:m,null),had=D1.filter(d=>d.b).length,rec=D1.filter(d=>!d.no).length;
-  const tile=(t,b,x)=>`<div class="card"><p>${t}</p><b>${b}</b><p>${x}</p></div>`;
-  let h=`<div class="card" id="hero" style="margin-top:0"><p>Since the last recorded seizure</p><b>${dd?num(dd,'day'):hh?num(hh,'hour'):span(ago)}</b><p class="rd">${wday(last.at)}, ${tm(last)}${maybe(last)?', possible':''}</p></div><div style="height:14px"></div>${seg}`;
-  h+=`<div class="tiles">${tile('Seizures recorded',upto(...total),`${sday(F.from)} to today`)}${tile('Most in one day',best.b?upto(best.a,best.b):'0',best.b?wday(best.at):'None recorded')}${tile('Days with a seizure',had+' of '+rec,'days with records')}${tile('Longest',lg?secs(lg)[1]<60?upto(...secs(lg))+' s':longs(secs(lg)[1]):'–',lg?wday(lg.at):'No lengths recorded')}</div>`;
+  const card=(k,t,body,rd,big)=>{const v=vof(k),n=VI[v][0];return`<section class="card" data-k="${k}"${k==='hero'||k==='runs'?` id="${k}"`:''}><header>${big?`<p>${t}</p>`:`<h3>${t}</h3>`}<button class="how" data-how="${k}" aria-label="Change how ${esc(t)} is shown. Now: ${n}">${vic(v)}${n.length>10?'View':n}</button></header>${rd!=null?`<p class="rd" data-d="${esc(rd)}"></p>`:''}${body}</section>`};
+  const val=(b,x)=>`<div class="val"><b>${b}</b><span>${x}</span></div>`,TAP='Tap a day for its numbers.';
+  const inRun=runs.reduce((q,x)=>q+x.n[0],0),pos=total[1]-total[0],own=[{t:'On their own',n:total[0]-inRun,c:PC[0]},{t:'In clusters',n:inRun,c:PC[1]},{t:'Possible or uncertain',n:pos,c:GREY}];
+  const share=(v,G)=>[...G.map(([t,a,b],i)=>({t,n:v.slice(a,b).reduce((q,x)=>q+x.a,0),c:PC[i]})),{t:'Possible',n:v.reduce((q,x)=>q+x.b-x.a,0),c:GREY}];
+  const ownPie=id=>pie(id,own,'seizures',upto(...total));
+  let h=vof('hero')==='cal'?card('hero','Last recorded seizure',calendar(figures(35).D1),TAP,1):card('hero','Last recorded seizure',`<b>${ago(last,F.now)}</b><p class="rd">${wday(last.at)}, ${tm(last)}${maybe(last)?', possible':''}</p>`,null,1);
+  h+=`<p class="note" style="margin-block:14px">Press and hold anything here, or tap its button, to see it another way.</p>${seg}`;
+  const mon=[];for(const d of D1){const k=new Date(d.at).toLocaleDateString('en-US',{month:'long',year:'numeric'});let m=mon.find(m=>m.t===k);if(!m)mon.push(m={t:k,a:0,b:0,r:0,n:0});m.a+=d.a;m.b+=d.b;m.n++;m.r+=!d.no}
+  h+=card('sum','Seizures recorded',{num:()=>val(upto(...total),`${sday(F.from)} to today`),pie:()=>ownPie('c-sum'),month:()=>hbars(mon.reverse().map(m=>({...m,s:`${m.r} of ${m.n} days have records`})))}[vof('sum')](),vof('sum')==='pie'?`${sday(F.from)} to today`:null,1);
+  const top5=D1.filter(d=>d.b).sort((x,y)=>y.b-x.b||y.at-x.at).slice(0,5);
+  h+=card('most','Most in one day',vof('most')==='top'?hbars(top5.map(d=>({t:wday(d.at),a:d.a,b:d.b}))):val(best.b?upto(best.a,best.b):'0',best.b?wday(best.at):'None recorded'),null,1);
+  const sure=D1.filter(d=>d.a).length;
+  h+=card('had','Days with a seizure',{num:()=>val(had+' of '+rec,'days with records'),cal:()=>calendar(D1),pie:()=>pie('c-had',[{t:'Seizure recorded',n:sure,c:PC[1]},{t:'Possible seizure only',n:had-sure,c:GREY},{t:'Records, no seizure',n:rec-had,c:PC[0]},{t:'No records',n:n-rec,c:EMPTY}],n===1?'day':'days')}[vof('had')](),vof('had')==='num'?null:TAP.replace('day',vof('had')==='pie'?'slice':'day'),1);
+  const lt=g=>secs(g)[1]<60?upto(...secs(g))+' s':longs(secs(g)[1]),lens=[...L].sort((x,y)=>secs(y)[1]-secs(x)[1]||secs(y)[0]-secs(x)[0]||y.at-x.at).slice(0,5);
+  h+=card('long','Longest seizure',vof('long')==='top'&&L.length?hbars(lens.map(g=>({t:`${wday(g.at)}, ${g.tt||clock(g.at)}`,a:secs(g)[0],b:secs(g)[1],v:lt(g)}))):val(lg?lt(lg):'–',lg?wday(lg.at):'No lengths recorded'),null,1);
   // by day, or by week once there are too many days to tell apart
-  const wk=n>70,V=wk?[]:D1.map(d=>({...d,t:wday(d.at)+': '+(d.no?'nothing recorded':d.b?say(d.a,d.b):'no seizures recorded')}));
+  const wk=n>70,V=wk?[]:D1.map(d=>({...d,t:dayText(d)}));
   if(wk)for(let i=n%7?n%7-7:0;i<n;i+=7){const w=D1.slice(Math.max(0,i),i+7),a=w.reduce((s,d)=>s+d.a,0),b=w.reduce((s,d)=>s+d.b,0),no=w.every(d=>d.no),q=w.filter(d=>d.no).length;V.push({at:w[0].at,a,b,no,z:!no,t:`${sday(w[0].at)} to ${sday(w.at(-1).at)}: ${no?'nothing recorded':b?say(a,b):'no seizures recorded'}${q&&!no?`, ${num(q,'day')} without records`:''}`})}
-  const tk=(m,name)=>{const k=Math.min(4,m);return k<2?[[0,name(0),'l']]:Array.from({length:k},(_,i)=>{const j=Math.round(i*(m-1)/(k-1));return[j,name(j),i?i===k-1?'r2':'':'l']})};
+  const tk=(m,name)=>{const k=Math.min(3,m);return k<2?[[0,name(0),'l']]:Array.from({length:k},(_,i)=>{const j=Math.round(i*(m-1)/(k-1));return[j,name(j),i?i===k-1?'r2':'':'l']})};
   const dt=tk(V.length,i=>i===V.length-1&&!wk?'Today':sday(V[i].at)).map(([i,t,a])=>a==='r2'?[i+.5,t,'r']:[i,t,a]);
   const lowest=V.some(d=>d.b>d.a),none=V.some(d=>d.no),zero=V.some(d=>d.z&&!d.b);
-  h+=`<section class="card"><h3>Seizures per ${wk?'week':'day'}</h3><p class="rd" data-d="Tap a bar for its numbers."></p>${cols('c-day',V,dt,`Seizures per ${wk?'week':'day'}, ${sday(F.from)} to today. ${say(...total)}.`)}<p class="key"><span><i style="background:var(--hot)"></i>Seizure</span>${lowest?'<span><i style="background:var(--hot2)"></i>Possible, or uncertain count</span>':''}${zero?'<span><i style="background:var(--soft);width:5px;height:5px;border-radius:50%"></i>Doses only, no seizures</span>':''}${none?'<span><i style="background:var(--line)"></i>Nothing recorded</span>':''}</p></section>`;
+  const per=wk?'week':'day',lab=`Seizures per ${per}, ${sday(F.from)} to today. ${say(...total)}.`,dv=vof('day'),keyOf=line=>`<p class="key"><span><i style="background:var(--hot)"></i>Seizure</span>${lowest?'<span><i style="background:var(--hot2)"></i>Possible, or uncertain count</span>':''}${zero&&!line?'<span><i style="background:var(--soft);width:8px;height:8px;border-radius:50%;margin:0 6px"></i>Doses only, no seizures</span>':''}${none?'<span><i style="background:var(--line)"></i>Nothing recorded</span>':''}</p>`;
+  const dayV={bars:()=>[cols('c-day',V,dt,lab)+keyOf(),`Tap a bar for its numbers.`],line:()=>[cols('c-day',V,dt,lab,'line')+keyOf(1)+(none?'<p class="fine">The line breaks where nothing was recorded.</p>':''),`Tap a ${per} for its numbers.`],cal:()=>[calendar(D1),TAP],
+    total:()=>{let a=0,b=0;const T=V.map(x=>{a+=x.a;b+=x.b;return{...x,a,b,t:`By ${sday(wk?Math.min(plus(x.at,6),F.now):x.at)}: ${upto(a,b)} recorded`}});return[cols('c-day',T,dt,'Running total','total')+keyOf(1)+(none?'<p class="fine">It stays flat on shaded days because nothing was recorded, not because nothing happened.</p>':''),'Tap a day for the total so far.']},
+    week:()=>{const w=Array.from({length:7},(_,i)=>{const z=D1.filter(d=>new Date(d.at).getDay()===i),q=z.filter(d=>!d.no).length;return{t:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i],a:z.reduce((q,d)=>q+d.a,0),b:z.reduce((q,d)=>q+d.b,0),s:num(q,'day')+' with records'}});return[hbars(w),null]},
+    pie:()=>[pie('c-day',[{t:'1 or 2 seizures',n:D1.filter(d=>d.b>0&&d.b<3).length,c:PC[0]},{t:'3 to 5',n:D1.filter(d=>d.b>2&&d.b<6).length,c:PC[1]},{t:'6 or more',n:D1.filter(d=>d.b>5).length,c:PC[2]},{t:'None recorded',n:rec-had,c:PC[3]},{t:'No records',n:n-rec,c:EMPTY}],'days')+(lowest?'<p class="fine">Possible seizures are counted here.</p>':''),'Days, by how many seizures they had.']}[dv]();
+  h+=card('day',{week:'Seizures by day of the week',cal:'Seizures per day',pie:'Seizures per day',total:'Running total'}[dv]||`Seizures per ${per}`,...dayV);
   // time of day
   const tf=f.filter(timed),hr=Array.from({length:24},(_,i)=>{const z=tf.filter(g=>new Date(g.at).getHours()===i),a=z.filter(g=>!maybe(g)).length;return{a,b:z.length,t:`${ampm(i)} to ${ampm(i+1)}: ${z.length?say(a,z.length):'none'}`}}),out=f.length-tf.length;
-  h+=`<section class="card"><h3>Time of day</h3><p class="rd" data-d="Each bar is one hour."></p>${cols('c-hr',hr,[[0,'12 AM','l'],[6,'6 AM'],[12,'12 PM'],[18,'6 PM'],[23.5,'12 AM','r']],'Seizures by hour of the day')}${out?`<p class="fine">Leaves out ${num(out,'entry').replace('entrys','entries')} with no exact time.</p>`:''}</section>`;
+  const hv=vof('hr'),ht=[[0,'12 AM','l'],[12,'12 PM'],[23,'11 PM','r']],poss=hr.some(x=>x.b>x.a)?'<p class="key"><span><i style="background:var(--hot)"></i>Seizure</span><span><i style="background:var(--hot2)"></i>Possible</span></p>':'';
+  h+=card('hr','Time of day',(hv==='clock'?dial('c-hr',hr)+poss:hv==='pie'?pie('c-hr',share(hr,[['Night, 12 to 6 AM',0,6],['Morning, 6 AM to 12',6,12],['Afternoon, 12 to 6 PM',12,18],['Evening, 6 PM to 12',18,24]]),'seizures'):cols('c-hr',hr,ht,'Seizures by hour of the day',hv)+poss)+(out?`<p class="fine">Leaves out ${num(out,'entry').replace('entrys','entries')} with no exact time.</p>`:''),{clock:'Midnight is at the top. Tap an hour.',pie:'Tap a slice for its numbers.',line:'Tap an hour for its number.'}[hv]||'Each bar is one hour.');
   // length
   const shade=[];for(let i=0;i<n;i++)if(D1[i].no){let j=i;while(D1[j+1]?.no)j++;if(!wk||j-i>5)shade.push([D1[i].at,plus(D1[j].at,1)]);i=j}
-  const xt=[[F.from,sday(F.from),'l'],...(n>8?[[D1[Math.floor(n/3)].at,sday(D1[Math.floor(n/3)].at)],[D1[Math.floor(2*n/3)].at,sday(D1[Math.floor(2*n/3)].at)]]:[]),[F.end,'Today','r']],nl=f.filter(g=>!secs(g)&&!g.count).length;
-  h+=`<section class="card"><h3>Length in ${L.some(g=>secs(g)[1]>90)?'minutes':'seconds'}</h3>${L.length?`<p class="rd" data-d="Lines run from the lowest to the highest estimate."></p>${lengths('c-len',L,F.from,F.end,shade,xt,'Length of each seizure over time')}`:'<p class="rd">No lengths recorded in this period.</p>'}${nl?`<p class="fine">Leaves out ${num(nl,'seizure')} with no length recorded${none?'. Shaded days have no records':''}.</p>`:''}</section>`;
+  const xt=[[F.from,sday(F.from),'l'],...(n>8?[[D1[Math.floor(n/2)].at,sday(D1[Math.floor(n/2)].at)]]:[]),[F.end,'Today','r']],nl=f.filter(g=>!secs(g)&&!g.count).length;
+  const lv=vof('len'),LB=[['Up to 5 seconds',0,5],['6 to 8 seconds',6,8],['9 to 12 seconds',9,12],['Over 12 seconds',13,1e9]].map(([t,p,q],i)=>{const z=L.filter(g=>{const x=Math.ceil(secs(g)[1]);return x>=p&&x<=q}),b=z.length,a=z.filter(g=>!maybe(g)).length;return{t,a,b,n:a,c:PC[i]}}),byTop='Grouped by the highest estimate for each one.';
+  h+=card('len',lv==='span'?`Length in ${L.some(g=>secs(g)[1]>90)?'minutes':'seconds'}`:'How long they lasted',(!L.length?'':lv==='span'?lengths('c-len',L,F.from,F.end,shade,xt,'Length of each seizure over time'):lv==='bars'?hbars(LB):pie('c-len',[...LB,{t:'Possible',n:LB.reduce((q,x)=>q+x.b-x.a,0),c:GREY}],'seizures'))+(nl?`<p class="fine">Leaves out ${num(nl,'seizure')} with no length recorded${none&&lv==='span'?'. Shaded days have no records':''}.</p>`:''),!L.length?'No lengths recorded in this period.':lv==='span'?'Each line runs from the lowest to the highest estimate.':byTop);
   // hours since a medication
   const uses={};for(const g of logs)if(!g.tt)for(const x of new Set((g.meds||[]).map(drug)))if(x)(uses[x.toLowerCase()]??={n:x,c:0}).c++;
   const M=Object.values(uses).filter(m=>m.c>2).sort((a,b)=>b.c-a.c).slice(0,3);
   if(M.length){if(!M.some(m=>m.n===med))med=M[0].n;const takes=logs.filter(g=>(g.meds||[]).some(x=>drug(x).toLowerCase()===med.toLowerCase())),bin=Array.from({length:12},()=>[0,0]);let used=0;
     for(const g of tf){const d=takes.find(x=>x.at<=g.at),q=d&&!d.tt?(g.at-d.at)/H:99;if(q<12){bin[Math.floor(q)][maybe(g)?1:0]++;used++}}
-    h+=`<section class="card"><h3>Hours since the last ${esc(med)}</h3>${M.length>1?`<div id="meds">${M.map(m=>`<button data-m="${esc(m.n)}" aria-pressed="${m.n===med}">${esc(m.n)}</button>`).join('')}</div>`:''}${used?`<p class="rd" data-d="${num(used,'seizure')} after a dose with a known time."></p>${cols('c-med',bin.map(([a,b],i)=>({a,b:a+b,t:`${i} to ${i+1} hours after: ${a+b?say(a,a+b):'none'}`})),[[0,'0','l'],[3,'3'],[6,'6'],[9,'9'],[11.5,'12 h','r']],'Seizures by hours since the last dose')}<p class="fine">This is a count, not a cause. The next dose restarts the clock, so later hours come up less often.</p>`:'<p class="rd">No seizure in this period follows a dose with a known time.</p>'}</section>`}
+    const mv=vof('med'),B=bin.map(([a,b],i)=>({a,b:a+b,t:`${i} to ${i+1} hours after: ${a+b?say(a,a+b):'none'}`}));
+    h+=card('med',`Hours since the last ${esc(med)}`,(M.length>1?`<div id="meds">${M.map(m=>`<button data-m="${esc(m.n)}" aria-pressed="${m.n===med}">${esc(m.n)}</button>`).join('')}</div>`:'')+(used?(mv==='pie'?pie('c-med',share(B,[['Under 2 hours',0,2],['2 to 4 hours',2,4],['4 to 6 hours',4,6],['6 to 12 hours',6,12]]),'seizures'):cols('c-med',B,[[0,'0','l'],[3,'3'],[6,'6'],[9,'9'],[11.5,'12 h','r']],'Seizures by hours since the last dose',mv))+'<p class="fine">This is a count, not a cause. The next dose restarts the clock, so later hours come up less often.</p>':''),used?`${num(used,'seizure')} after a dose with a known time.`:'No seizure in this period follows a dose with a known time.')}
   // runs
-  h+=`<section class="card" id="runs"><h3>Clusters</h3><p class="rd">3 or more, each within 30 minutes of the last.</p>${runs.length?`<div class="list">${(allRuns?runs:runs.slice(0,4)).map(x=>`<div><span>${wday(x.from)}<small>${esc(runTime(x))}</small></span><b>${upto(...x.n)}</b></div>`).join('')}</div>${runs.length>4&&!allRuns?`<button class="btn" id="more">Show all ${runs.length}</button>`:''}`:'<p class="fine">None in this period.</p>'}</section>`;
+  const rv=vof('runs'),shown=allRuns?runs:runs.slice(0,4),more=runs.length>4&&!allRuns?`<button class="btn" id="more">Show all ${runs.length}</button>`:'';
+  h+=card('runs','Clusters',rv==='pie'?ownPie('c-runs'):!runs.length?'<p class="fine">None in this period.</p>':(rv==='bars'?hbars(shown.map(x=>({t:wday(x.from),s:runTime(x),a:x.n[0],b:x.n[1]}))):`<div class="list">${shown.map(x=>`<div><span>${wday(x.from)}<small>${esc(runTime(x))}</small></span><b>${upto(...x.n)}</b></div>`).join('')}</div>`)+more,rv==='pie'?'How many came in clusters: 3 or more, each within 30 minutes of the last.':'3 or more, each within 30 minutes of the last.');
   h+=`<section class="card"><details><summary>Numbers by day</summary><table id="days"><tbody>${[...D1].reverse().map(d=>`<tr><th scope="row">${wday(d.at)}</th><td>${d.no?'<span style="color:var(--soft)">Nothing recorded</span>':d.b?say(d.a,d.b).replace(/ seizures?$/,''):'0'}</td></tr>`).join('')}</tbody></table></details></section>`;
   h+='<button class="btn main" id="vet">Share a summary with the vet</button>';
   el.innerHTML=h;for(const p of el.querySelectorAll('[data-d]'))p.textContent=p.dataset.d;el.scrollTop=keepTop}
-const touch=e=>{const s=e.target.closest?.('.plot');if(!s||e.type==='pointermove'&&e.pointerType==='mouse'&&!s)return;const p=plots[s.id],r=s.getBoundingClientRect(),i=p.at((e.clientX-r.left)*p.W/r.width,(e.clientY-r.top)*p.W/r.width);if(i>=0)s.parentElement.querySelector('.rd').textContent=p.pick(s,i)};
+const touch=e=>{const s=e.target.closest?.('.plot');if(!s||e.type==='pointermove'&&e.pointerType==='mouse'&&!s)return;const p=plots[s.id],r=s.getBoundingClientRect(),i=p.at((e.clientX-r.left)*p.W/r.width,(e.clientY-r.top)*p.W/r.width);if(i>=0)s.closest('.card').querySelector('.rd').textContent=p.pick(s,i)};
 $('v-stats').addEventListener('pointerdown',touch);$('v-stats').addEventListener('pointermove',touch);
-$('v-stats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r!=null){days=+b.dataset.r;allRuns=false;stats()}else if(b.dataset.m){med=b.dataset.m;stats()}else if(b.id==='more'){allRuns=true;stats()}else if(b.id==='vet')vet()};
+// Press and hold: half a second without moving opens the list of views. The lift of that same finger must not press anything.
+let ht,hp,held=false;const hs=$('v-stats'),drop=()=>{clearTimeout(ht);hs.querySelector('.held')?.classList.remove('held')};
+function how(k){if(!VS[k])return;const c=hs.querySelector(`[data-k="${k}"]`),now=vof(k);$('hw').textContent=(c.querySelector('h3')||c.querySelector('header p')).textContent;$('ho').innerHTML=VS[k].map(v=>`<button data-v="${v}" data-of="${k}" aria-pressed="${v===now}">${vic(v)}<span>${VI[v][0]}</span>${v===now?'<i aria-hidden="true">✓</i>':''}</button>`).join('');open($('how'))}
+hs.addEventListener('pointerdown',e=>{drop();held=false;const c=e.target.closest('[data-k]');if(!c||e.button||e.target.closest('.how'))return;hp=[e.clientX,e.clientY];c.classList.add('held');ht=setTimeout(()=>{drop();held=true;how(c.dataset.k)},500)});
+hs.addEventListener('pointermove',e=>{if(hp&&Math.hypot(e.clientX-hp[0],e.clientY-hp[1])>10)drop()});hs.addEventListener('scroll',drop,{passive:true});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{drop();if(held)setTimeout(()=>held=false,350)},true);
+document.addEventListener('click',e=>{if(held){e.preventDefault();e.stopPropagation();held=false}},true);
+hs.addEventListener('contextmenu',e=>e.preventDefault());$('how').addEventListener('contextmenu',e=>e.preventDefault());
+$('ho').onclick=e=>{const b=e.target.closest('button');if(!b)return;put('view.'+b.dataset.of,b.dataset.v);$('how').close();stats();const c=hs.querySelector(`[data-k="${b.dataset.of}"]`),q=c.getBoundingClientRect(),z=hs.getBoundingClientRect();if(q.top<z.top||q.bottom>z.bottom)hs.scrollTop+=q.top-z.top-8};$('hx').onclick=()=>$('how').close();
+$('v-stats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.how)return how(b.dataset.how);if(b.dataset.w){const c=b.closest('.card');c.querySelectorAll('.cal .sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');c.querySelector('.rd').textContent=b.dataset.w;return}if(b.dataset.r!=null){days=+b.dataset.r;allRuns=false;stats()}else if(b.dataset.m){med=b.dataset.m;stats()}else if(b.id==='more'){allRuns=true;stats()}else if(b.id==='vet')vet()};
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(view==='stats'&&$('menu').open)stats()}});
 function summary(){const F=figures(),nm=$('ti').textContent.replace(/'s meds$/,''),A=[`${nm==='Meds'?'S':nm+': s'}eizure summary, ${sday(F.from)} to ${sday(F.now)}, ${new Date(F.now).getFullYear()}`,'',
   `Seizures recorded: ${upto(...F.total)}${F.total[0]<F.total[1]?' (the range covers possible seizures and uncertain cluster counts)':''}`,`Days with a seizure: ${F.D1.filter(d=>d.b).length} of ${F.D1.filter(d=>!d.no).length} days with records (nothing was recorded on the other ${F.D1.filter(d=>d.no).length})`,
@@ -511,7 +585,7 @@ zo.onsuccess=()=>{zdb=zo.result;zload().catch(failed)};
 if(+get('timer','0')&&!$('menu').open){ticker();show('fit')}
 navigator.storage?.persist?.().catch(()=>{});
 setInterval(draw,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
-const idle=()=>!$('give').open&&!$('edit').open&&!$('toast').classList.contains('on')&&(!$('menu').open||['hi','home','log','stats'].includes(view));
+const idle=()=>!$('give').open&&!$('how').open&&!$('edit').open&&!$('toast').classList.contains('on')&&(!$('menu').open||['hi','home','log','stats'].includes(view));
 window.__updBusy=()=>!idle();
 // A saved copy can open first, and update.js would take it for current: compare it with the live page and reload when nothing is being typed.
 let live;const renew=()=>{if(!live||live===VERSION||!idle())return;try{if(sessionStorage.getItem('meds.tried')===live)return;sessionStorage.setItem('meds.tried',live)}catch{return}location.reload()};
