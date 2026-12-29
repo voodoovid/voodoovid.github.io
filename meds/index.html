@@ -28,21 +28,13 @@ button,.btn{cursor:pointer;border:0;background:none;text-decoration:none;padding
 :focus-visible{outline:3px solid var(--key);outline-offset:2px}dialog:focus{outline:none}#bar button,.list button{outline-offset:-3px}#bar button{border-radius:22px}
 h1,h2,p{margin:0}
 /* sky */
-#sky{position:relative;flex:1 0 270px;overflow:hidden;color:#fff;background:linear-gradient(var(--a),var(--b) 58%,var(--c));padding:calc(env(safe-area-inset-top) + 14px) 20px 40px}
-#sky>svg{position:absolute;inset:0;width:100%;height:100%}
+#sky{position:relative;flex:8 1 112px;min-height:calc(112px + env(safe-area-inset-top));max-height:calc(27vh + env(safe-area-inset-top));overflow:hidden;color:#fff;background:linear-gradient(var(--a),var(--b) 58%,var(--c));padding:calc(env(safe-area-inset-top) + 14px) 20px 0}
+#sky>svg{position:absolute;inset:env(safe-area-inset-top) 0 22px;width:100%;height:calc(100% - 22px - env(safe-area-inset-top));overflow:visible}
 .only{display:none}
 [data-sky=night] .stars,[data-sky=night] .moon,[data-sky=day] .clouds,[data-sky=dawn] .clouds,[data-sky=day] .sun,[data-sky=dawn] .low,[data-sky=dusk] .low{display:inline}
 [data-sky=dawn] .clouds{opacity:.45}
-#top{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:44px}
-h1{font-size:17px;font-weight:600}#ver0{font-size:15px;margin:0 auto 0 9px;white-space:nowrap;text-shadow:0 1px 6px #0006}
-#gear{width:44px;height:44px;border-radius:50%;background:#ffffff2b;display:grid;place-items:center}
-#gear svg{width:22px}
-#now{position:relative;margin-top:clamp(4px,2.5vh,26px);max-width:270px;text-shadow:0 1px 10px #0003}
-#lead{font-size:17px;font-weight:500}
-#next{font-size:clamp(42px,13vw,58px);font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums}
-#when{font-size:17px}
-#set{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;padding:0 18px 0 14px;border-radius:22px;background:#fff;color:#16243c;text-decoration:none;font-weight:600;font-size:16px;text-shadow:none}
-#set.done{background:#0003;color:#fff}#set svg{width:20px}#set[hidden]{display:none}
+#top{position:relative;text-shadow:0 1px 8px #0005}
+h1{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;max-width:58vw;overflow-wrap:anywhere}#ver0{font-size:15px}
 /* cat */
 .tail{transform-box:view-box;transform-origin:348px 350px;animation:sway 5s ease-in-out infinite alternate}
 .lids{animation:blink 6s infinite}.due .tail{animation-duration:.9s}
@@ -50,12 +42,22 @@ h1{font-size:17px;font-weight:600}#ver0{font-size:15px;margin:0 auto 0 9px;white
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(7deg)}}
 @keyframes blink{0%,95%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
 .lids{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
-/* doses */
-#doses{position:relative;margin-top:-26px;background:var(--bg);border-radius:26px 26px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:12px}
-#med{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:640px;margin:auto;min-height:clamp(96px,17vh,132px);border-radius:28px;background:var(--key);color:var(--keyink);font-size:30px;font-weight:700;letter-spacing:-.02em;box-shadow:0 10px 26px #0003;transition:transform .15s}
-#med:active,#fit:active{transform:scale(.975)}#med svg{width:38px}
-#fit{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;max-width:640px;margin:auto;min-height:68px;border-radius:24px;font-size:20px;font-weight:650;transition:transform .15s;color:var(--hot);background:var(--hotbg)}
-#fit svg,.sv svg{width:22px;flex:none}
+/* main page: a dose card, a seizure card, and a tab bar for everything else */
+#doses{position:relative;flex:1 0 auto;width:100%;max-width:560px;margin:-22px auto 0;padding:0 14px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.pane{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:16px}
+#now{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}
+#now p{font-size:16px;color:var(--soft)}#now #lead{color:var(--ink);font-weight:650;font-size:17px}
+#now #next{color:var(--ink);font-size:clamp(38px,11vw,48px);font-weight:700;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#set{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border-radius:22px;background:var(--bg);color:var(--key);text-decoration:none;font-weight:650;font-size:15px;white-space:nowrap}
+#set.done{color:var(--ok)}#set svg{width:19px}
+#med,#fit{display:flex;align-items:center;justify-content:center;width:100%;transition:transform .15s}
+#med{gap:13px;margin-top:14px;min-height:clamp(74px,14vh,132px);border-radius:20px;background:var(--key);color:var(--keyink);font-size:28px;font-weight:700;letter-spacing:-.02em}
+#med:active,#fit:active{transform:scale(.975)}#med svg{width:34px}
+#last{padding:0 4px}#last p{font-size:16px;color:var(--soft)}#last b{display:block;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+#fit{gap:9px;margin-top:14px;min-height:clamp(58px,9.5vh,84px);border-radius:20px;font-size:20px;font-weight:650;color:var(--hot);background:var(--hotbg)}
+#fit svg{width:24px;flex:none}
+#tabs{flex:none;background:var(--card);border-top:1px solid var(--line);padding:0 14px env(safe-area-inset-bottom)}#tabs div{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:auto}
+#tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;font-size:14px;font-weight:600;color:var(--ink);outline-offset:-4px;border-radius:14px}#tabs svg{width:25px;color:var(--key)}
 html{--hot:#b23a2e;--hotbg:#f9e1da}html[data-sky=dusk],html[data-sky=night]{--hot:#ff9f8c;--hotbg:#3a2228}
 .sv{display:grid;gap:10px}.sv button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:0 20px;border-radius:20px;background:var(--card);box-shadow:var(--sh);font-size:21px;font-weight:650;text-align:left}
 .sv button i{font-style:normal;font-size:17px;font-weight:500;color:var(--soft)}
@@ -97,7 +99,6 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 .box{width:min(88vw,360px);border-radius:24px;padding:22px}.box h2{font-size:21px;margin-bottom:6px}
 #toast{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 14px auto;width:auto;max-width:460px;margin:auto;border:0;background:#0c1020;color:#fff;border-radius:18px;padding:8px 8px 8px 18px;min-height:56px;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 0 0 1px #ffffff24,0 10px 30px #0006;display:none}
 #toast.on{display:flex}#undo{min-height:44px;padding:0 16px;border-radius:12px;background:#ffc46b;color:#2a1c05;font-weight:650}
-@media(max-height:620px){#sky{flex-basis:240px}}
 #give .ic{width:54px;height:54px;border-radius:50%;display:block;margin-bottom:10px}#give h2{font-size:26px;letter-spacing:-.02em;margin:0}
 #pf textarea{min-height:0;field-sizing:content}
 #gm{list-style:none;margin:14px 0 0;padding:4px 14px}#gm li{display:flex;justify-content:flex-start;align-items:center;gap:11px;font-size:18px;font-weight:550;padding:10px 0}#gm li+li{border-top:1px solid var(--line)}#gm svg{width:26px;flex:none}
@@ -105,11 +106,11 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 #gc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}#gc button{min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--soft)}#gc [aria-pressed=true]{background:var(--line);color:var(--ink)}
 .sv .other{min-height:52px;justify-content:center;font-size:17px;font-weight:600;width:60%;margin:4px auto 0}.sv .other::before{display:none}.sv .other span{flex:none}
 #raw{field-sizing:fixed;height:120px}input:focus-visible,textarea:focus-visible{outline-width:2px;outline-offset:-1px}
-#nudge{min-height:44px;font-size:15px;font-weight:600;color:var(--key);margin:-4px auto -6px;padding:0 16px}
-/* Stats sits between the two big buttons, so a slip of the thumb never records the wrong thing. */
-#st{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;margin:auto;min-height:62px;padding:8px 18px;border-radius:20px;background:var(--card);box-shadow:var(--sh);text-align:left;font-weight:650}
-#st svg{width:24px;flex:none;color:var(--key)}#st span{flex:1}#st small{display:block;font-size:15px;font-weight:400;color:var(--soft)}#st i{font-style:normal;color:var(--soft)}
-#doses #fit{margin-top:clamp(10px,2.6vh,24px)}
+#nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:0 20px;border-radius:18px;border:1px solid var(--line);font-size:15px;color:var(--soft)}#nudge b{color:var(--key);font-weight:650;white-space:nowrap}
+@media(max-width:699px){.far{display:none}}@media(min-width:700px){#doses{justify-content:flex-start;gap:22px}}
+/* small iPhones, or Safari with its bars showing */
+@media(max-height:640px){#sky{flex-basis:96px;min-height:calc(96px + env(safe-area-inset-top));padding-top:calc(env(safe-area-inset-top) + 8px)}#doses{gap:10px;padding-bottom:10px}.pane{padding:12px 14px;border-radius:22px}#now #next{font-size:36px}#now p{line-height:1.25}#med{min-height:66px;margin-top:10px;font-size:25px}#last{display:flex;justify-content:space-between;align-items:baseline}#last b{font-size:18px}#stl{display:none}#fit{min-height:56px;margin-top:8px}#tabs button{min-height:52px;gap:1px}#nudge{min-height:44px}}
+@media(max-width:350px){#now #next{font-size:30px}#now{padding:0}#set{padding:0 11px 0 9px;font-size:14px}}
 /* stats */
 #menu.tall{height:calc(100dvh - env(safe-area-inset-top) - 10px)}
 .card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-top:12px}
@@ -136,16 +137,16 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 </head>
 <body>
 <header id="sky">
-<svg viewBox="0 0 440 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<svg viewBox="140 168 300 212" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><radialGradient id="gl"><stop stop-color="var(--glow)" stop-opacity=".85"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient></defs>
 <g class="only stars" fill="#fff"><g id="stars"></g></g>
-<g class="only sun"><circle cx="352" cy="118" r="105" fill="url(#gl)"/><circle cx="352" cy="118" r="30" fill="var(--orb)"/></g>
-<g class="only low"><circle cx="268" cy="292" r="170" fill="url(#gl)"/><circle cx="268" cy="292" r="42" fill="var(--orb)"/></g>
-<g class="only moon"><circle cx="350" cy="122" r="95" fill="url(#gl)" opacity=".45"/><path d="M362 92a33 33 0 1 0 20 46 27 27 0 0 1-20-46z" fill="var(--orb)"/></g>
-<g class="only clouds" fill="#fff" opacity=".55"><path transform="translate(72 14)" d="M236 196h92a15 15 0 0 0-3-30 25 25 0 0 0-47-8 19 19 0 0 0-29 13 13 13 0 0 0-13 25z"/><path d="M20 268h70a12 12 0 0 0-2-24 20 20 0 0 0-37-6 15 15 0 0 0-22 10 10 10 0 0 0-9 20z" opacity=".7"/></g>
-<path d="M0 322C60 288 120 290 190 316S330 300 440 270V420H0z" fill="var(--h1)"/>
-<path d="M0 350c70-28 130-20 210 2s150-6 230-24v92H0z" fill="var(--h2)"/>
-<path d="M0 392c110-10 180-18 250-38 60-16 130-14 190 2v64H0z" fill="var(--h3)"/>
+<g class="only sun"><circle cx="232" cy="246" r="85" fill="url(#gl)"/><circle cx="232" cy="246" r="23" fill="var(--orb)"/></g>
+<g class="only low"><circle cx="222" cy="290" r="150" fill="url(#gl)"/><circle cx="222" cy="290" r="36" fill="var(--orb)"/></g>
+<g class="only moon"><circle cx="322" cy="272" r="120" fill="url(#gl)" opacity=".42"/><circle cx="232" cy="244" r="75" fill="url(#gl)" opacity=".45"/><path transform="translate(-62 145) scale(.78)" d="M362 82a33 33 0 1 0 20 46 27 27 0 0 1-20-46z" fill="var(--orb)"/></g>
+<g class="only clouds" fill="#fff" opacity=".55"><path transform="translate(98 178) scale(.45)" d="M236 196h92a15 15 0 0 0-3-30 25 25 0 0 0-47-8 19 19 0 0 0-29 13 13 13 0 0 0-13 25z"/><path class="far" d="M-190 290h70a12 12 0 0 0-2-24 20 20 0 0 0-37-6 15 15 0 0 0-22 10 10 10 0 0 0-9 20z" opacity=".7"/></g>
+<path d="M-1400 330C-1100 280-800 300-600 326S-120 340 0 322C60 288 120 290 190 316S330 300 440 270V500H-1400z" fill="var(--h1)"/>
+<path d="M-1400 352c300-40 500-30 800-8s400 24 600 6c70-28 130-20 210 2s150-6 230-24v172H-1400z" fill="var(--h2)"/>
+<path d="M-1400 380c400-26 900 20 1400 12 110-10 180-18 250-38 60-16 130-14 190 2v144H-1400z" fill="var(--h3)"/>
 <g id="cat">
 <path class="tail" d="M346 348c32 6 52-12 42-36-5-12 2-22 10-23" fill="none" stroke="#17161e" stroke-width="12" stroke-linecap="round"/>
 <path d="M285 356c-9-40-2-76 16-108h40c16 32 24 70 13 108-20 7-49 7-69 0z" fill="#17161e"/>
@@ -159,11 +160,14 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <path d="M318 235h6l-3 3.5z" fill="#a8677c"/><path d="M303 238l-20-3M303 242l-19 4M339 238l20-3M339 242l19 4" stroke="#d9d8e2" stroke-width="1" stroke-linecap="round" opacity=".6"/>
 </g>
 </svg>
-<div id="top"><h1 id="ti">Meds</h1><small id="ver0"></small><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-<div id="now" aria-live="polite"><p id="lead">&nbsp;</p><p id="next">&nbsp;</p><p id="when">&nbsp;</p></div>
-<a id="set" hidden></a>
+<div id="top"><h1 id="ti">Meds</h1><small id="ver0"></small></div>
 </header>
-<main id="doses"><button id="med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g transform="rotate(45 12 12)"><rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/></g></svg>Medicated</button><button id="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg><span>Stats<small id="stl"></small></span><i aria-hidden="true">›</i></button><button id="fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h4l3-8 5 15 3-9 1.500 2H22"/></svg>Record seizure</button><button id="nudge" hidden></button></main>
+<main id="doses">
+<section class="pane"><div id="now"><div aria-live="polite"><p id="lead">&nbsp;</p><p id="next">&nbsp;</p><p id="when">&nbsp;</p></div><a id="set" hidden></a></div><button id="med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g transform="rotate(45 12 12)"><rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/></g></svg>Medicated</button></section>
+<button id="nudge" hidden></button>
+<section class="pane"><div id="last"><p>Last seizure</p><b id="ago"></b><p id="stl"></p></div><button id="fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h4l3-8 5 15 3-9 1.500 2H22"/></svg>Record seizure</button></section>
+</main>
+<nav id="tabs"><div><button id="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>Stats</button><button id="hs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3.5 2M3.500 12a8.500 8.500 0 1 0 2.700-6.200M3.500 3.500v4h4"/></svg>History</button><button id="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Settings</button></div></nav>
 
 <dialog id="menu" aria-labelledby="mt" tabindex="-1">
 <div id="bar"><button id="back">‹ Back</button><h2 id="mt"><span></span><small id="ver1"></small></h2><button id="done">Done</button></div>
@@ -171,7 +175,7 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <div id="tab" hidden><b>Add it to the Home Screen first</b>Tap Share, then Add to Home Screen, and open it from the new icon. The icon keeps its own records, so anything set up in this browser tab won't be there.</div>
 <label class="btn main" for="file">Choose the records file</label><button class="btn" id="hi-paste">Paste copied records</button><button class="btn" id="hi-type">Type it in instead</button><button class="btn plain" id="skip">Skip for now</button></div>
 <div class="v" id="v-home" hidden><div class="list">
-<button data-go="log">History<i id="i-log"></i></button><button data-go="plan">Name and doses<i>›</i></button><button data-go="alarm">Alarm<i id="i-alarm"></i></button><button data-go="rule">Dose timing<i id="i-rule"></i></button><button data-go="move">Import and backup<i>›</i></button></div>
+<button data-go="plan">Name and doses<i>›</i></button><button data-go="alarm">Alarm<i id="i-alarm"></i></button><button data-go="rule">Dose timing<i id="i-rule"></i></button><button data-go="move">Import and backup<i>›</i></button></div>
 <p class="note">Everything is stored only on this device. <span id="ver"></span></p><p class="note" id="tab2" hidden>This is a browser tab. The Home Screen icon keeps its own separate records, so use only the icon.</p></div>
 <div class="v" id="v-fit" hidden><div id="pick"><p class="note" id="zlast"></p><div class="sv"><button data-k="mild" style="--o:.4"><span>Small</span><i>2 to 3 seconds</i></button><button data-k="medium" style="--o:.7"><span>Medium</span><i>6 to 8 seconds</i></button><button data-k="full"><span>Full</span><i>8 to 12 seconds</i></button><button class="other" id="type"><span>Other</span></button></div><p class="note">One tap saves it with the time now. You can add a comment next. Other lets you type the length.</p></div>
 <div id="run" hidden><div id="clock"><b role="timer">0:00</b></div><p id="urgent" hidden>Over 5 minutes is an emergency. Call an emergency vet or doctor now.</p><button class="btn main" id="stop">Stop and save</button><button class="btn" id="drop">Cancel the timer</button></div></div>
@@ -204,7 +208,7 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v0.8',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v0.9',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
@@ -222,6 +226,8 @@ const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\u202f/g,' ');
 const day=t=>new Date(t).toDateString()===new Date().toDateString()?'Today':new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const span=ms=>{const m=Math.max(1,Math.round(Math.abs(ms)/6e4)),h=Math.floor(m/60);return((h?h+' h ':'')+(m%60||!h?m%60+' min':'')).trim()};
+// Hours for the first day, then whole calendar days. A time that is only approximate gives days.
+const ago=(g,now)=>{const d=Math.round((mid(now)-mid(g.at))/24/H);return!g.tt&&now-g.at<24*H?span(now-g.at)+' ago':d<1?'Today':d<2?'Yesterday':d+' days ago'};
 // Next dose from the latest one given, by the chosen rule.
 function due(l,rule=get('rule','tap')){
   const d=D[l.dose],n=(l.dose+1)%4;
@@ -245,15 +251,15 @@ function draw(){
   // the cat fidgets when a dose is due and sleeps after the last one of the day
   $('cat').setAttribute('class',late?'due':l&&l.dose===3&&now-l.at<9*H?'asleep':'');
   const s=$('set'),can=x.at-now>6e4;s.hidden=!can||framed;
-  if(can){const on=get('auto')==='1',sent=get('sent')===String(x.at);s.className=sent?'done':'';s.innerHTML=ring+(sent?'Alarm sent to Clock':on?'Set the alarm':'Set up the alarm');if(on||sent)s.href=link(x.at);else s.href='#'}
+  if(can){const on=get('auto')==='1',sent=get('sent')===String(x.at);s.className=sent?'done':'';s.innerHTML=ring+(sent?'Alarm set':'Set alarm');if(on||sent)s.href=link(x.at);else s.href='#'}
   let h='',dd='',pt=0;const all=[...(only==='fit'?[]:[...logs,...misses]),...(only==='dose'?[]:fits)].sort((a,b)=>b.at-a.at);
   for(const g of all.slice(0,2000)){const k=day(g.at),gd=Math.round((pt-g.at)/24/H);if(k!==dd)h+=(dd?'</div>':'')+(pt&&gd>2?`<p class="note gap">Nothing recorded for ${gd} days</p>`:'')+'<h3>'+k+'</h3><div class="list">',dd=k;pt=g.at;
     h+=g.kind?`<button class="z" data-z="${+g.id}"><span><b>${name(g)}</b><small>${esc([len(g),g.note].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`:`<button data-id="${+g.id}"><span${g.missed?' class="miss"':''}>${g.missed?'Not taken':dn(g)}<small>${esc([(g.meds||[]).join(', ')+(g.missed&&g.dose!=null?', '+D[g.dose].n+' dose':''),g.note,g.tt===FILL?'Exact time not recorded':''].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`}
   $('log').innerHTML=h?h+'</div><p class="note">Tap an entry to change or delete it.</p>':'<p class="note">Nothing logged yet.</p>';
   const mon=fits.filter(g=>g.at>=plus(mid(now),-29)).reduce(([p,q],g)=>{const[a,b]=num2(g);return[p+a,q+b]},[0,0]);$('zlast').textContent=fits[0]?`Last one logged: ${day(fits[0].at)}, ${tm(fits[0])}. ${upto(...mon)} in the last 30 days.`:'None logged yet.';
-  const bk=+get('backed','0'),newer=[...logs,...misses,...fits].some(g=>(g.got||g.id)>bk);$('stl').textContent=fits[0]?`Last seizure: ${day(fits[0].at)}, ${tm(fits[0])}`:'No seizures recorded';$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
-  const bare=!get('plan','');$('nudge').hidden=!bare&&(!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H));$('nudge').textContent=bare?'Not set up yet. Set it up':bk?'Last backup was '+Math.floor((now-bk)/24/H)+' days ago. Save a new one':'No backup yet. Save one';
-  $('i-log').textContent='›';$('i-alarm').textContent=(get('auto')==='1'?'On':'Off')+' ›';$('i-rule').textContent=(get('rule','tap')==='tap'?'From my tap':'Set times')+' ›';
+  const bk=+get('backed','0'),newer=[...logs,...misses,...fits].some(g=>(g.got||g.id)>bk);const z=fits[0];$('ago').textContent=z?ago(z,now):'None recorded';$('stl').hidden=!z;$('stl').textContent=z?`${day(z.at)}, ${z.tt||clock(z.at)}`:'';$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
+  const bare=!get('plan','');$('nudge').hidden=!bare&&(!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H));$('nudge').innerHTML=(bare?'Not set up yet':bk?'Last backup '+Math.floor((now-bk)/24/H)+' days ago':'No backup yet')+`<b>${bare?'Set up':'Save one'}</b>`;
+  $('i-alarm').textContent=(get('auto')==='1'?'On':'Off')+' ›';$('i-rule').textContent=(get('rule','tap')==='tap'?'From my tap':'Set times')+' ›';
 }
 const tx=(f,d=db,n='doses')=>new Promise((ok,no)=>{const t=d.transaction(n,'readwrite');f(t.objectStore(n));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
 const load=()=>new Promise((ok,no)=>{const r=db.transaction('doses').objectStore('doses').getAll();r.onsuccess=()=>{const a=r.result.sort((a,b)=>b.at-a.at);logs=a.filter(g=>!g.missed);misses=a.filter(g=>g.missed);draw();ok()};r.onerror=()=>no(r.error)});
@@ -288,7 +294,7 @@ async function log(i,at){
 }
 // After a change, a moved dose needs its alarm sent again; the button on the main screen turns white to say so.
 const moved=async(f,m)=>{try{await tx(f);await load();toast(m+(get('sent')&&next(Date.now()).at>Date.now()&&get('sent')!==String(next(Date.now()).at)?'. Set the alarm again.':'.'))}catch(e){failed(e)}};
-$('stars').innerHTML=Array.from({length:46},(_,i)=>`<circle cx="${(i*97.3)%440}" cy="${(i*i*13.7)%270}" r="${.6+i%3*.45}" opacity="${.35+i%4*.18}"/>`).join('');
+$('stars').innerHTML=Array.from({length:110},(_,i)=>`<circle cx="${(i*197.3)%1500-1060}" cy="${(i*i*13.7)%200+110}" r="${.6+i%3*.45}" opacity="${.35+i%4*.18}"/>`).join('');
 // The name and medications live only in this device's storage, never in this file.
 function plan(){
   let p=null;try{p=JSON.parse(get('plan','null'))}catch{}
@@ -300,7 +306,7 @@ function plan(){
 const grow=()=>{if(!CSS.supports('field-sizing','content'))setTimeout(()=>{for(const t of document.querySelectorAll('#pf textarea,#znote')){t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+2+'px'}})};document.addEventListener('input',grow);
 const open=m=>{m.showModal();m.focus({preventScroll:true})};// focus the sheet, not its first button, or iPhone draws a ring round it
 const T={hi:'Meds',fit:'Record seizure',one:'Seizure',home:'Settings',log:'History',stats:'Stats',plan:'Name and doses',move:'Import and backup',alarm:'Alarm',rule:'Dose timing'};let view;
-function show(v,first){view=v;const m=$('menu');m.classList.toggle('first',!!first);m.classList.toggle('tall',v==='stats');if(!first)hide();$('done').textContent=v==='fit'?'Close':'Done';for(const k in T)$('v-'+k).hidden=k!==v;$('mt').firstChild.textContent=T[v];grow();$('back').style.visibility=['hi','home','fit','stats'].includes(v)?'hidden':'';$('later').hidden=!first;if(!m.open)open(m);if(v==='stats')stats();$('v-'+v).scrollTop=0}
+function show(v,first){view=v;const m=$('menu');m.classList.toggle('first',!!first);m.classList.toggle('tall',v==='stats');if(!first)hide();$('done').textContent=v==='fit'?'Close':'Done';for(const k in T)$('v-'+k).hidden=k!==v;$('mt').firstChild.textContent=T[v];grow();$('back').style.visibility=['hi','home','fit','stats','log'].includes(v)?'hidden':'';$('later').hidden=!first;if(!m.open)open(m);if(v==='stats')stats();$('v-'+v).scrollTop=0}
 $('gear').onclick=()=>show('home');const setup=()=>$('menu').classList.contains('first');
 $('back').onclick=()=>{if(setup())return show(view==='alarm'?'plan':'hi',true);plan();draw();if(draft){draft=false;show('fit')}else show(view==='one'?'log':'home')};$('done').onclick=()=>view==='one'?$('zsave').click():$('menu').close();$('later').onclick=()=>$('menu').close();
 $('menu').onclose=()=>{if(setup())put('skip','1');keep();plan();draw()};
@@ -327,7 +333,7 @@ function ticker(){const st=+get('timer','0'),on=st>0;$('pick').hidden=on;$('run'
 function open1(g,fresh){one=g;$('zt').textContent=draft?'Other seizure':(fresh?'Saved: ':'')+name(g).replace(/^./,c=>fresh?c.toLowerCase():c);$('zs').textContent=(old(g)||g.count?len(g)+', ':'')+day(g.at).replace(/^Today/,old(g)||g.count?'today':'Today')+(g.tt?', '+g.tt:' at '+clock(g.at))+'.';
   $('zlen').hidden=!!(old(g)||g.count);$('start').hidden=!draft;$('zdel').textContent=draft?'Cancel':'Delete this seizure';$('zm').value=g.secs==null?'':Math.floor(g.secs/60);$('zsec').value=g.secs==null?'':g.secs%60;$('znote').value=g.note||'';$('zat').value=local(g.at);show('one')}
 const add=async g=>{if(!zdb)return failed('no database');try{g={id:Date.now(),at:Date.now(),note:'',...g};await ztx(s=>s.put(g));open1(g,true);return true}catch(e){failed(e)}};
-$('fit').onclick=()=>{ticker();show('fit')};$('st').onclick=()=>show('stats');
+$('fit').onclick=()=>{ticker();show('fit')};$('st').onclick=()=>show('stats');$('hs').onclick=()=>show('log');
 $('pick').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const z=Z[b.dataset.k];add({kind:b.dataset.k,lo:z[1],hi:z[2]})}};
 $('type').onclick=()=>{if(!zdb)return failed('no database');draft=true;open1({id:Date.now(),at:Date.now(),kind:'exact',secs:null,note:''});$('zsec').focus()};
 // Leaving a draft by tapping outside keeps it if anything was typed.
