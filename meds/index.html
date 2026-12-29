@@ -34,7 +34,7 @@ h1,h2,p{margin:0}
 [data-sky=night] .stars,[data-sky=night] .moon,[data-sky=day] .clouds,[data-sky=dawn] .clouds,[data-sky=day] .sun,[data-sky=dawn] .low,[data-sky=dusk] .low{display:inline}
 [data-sky=dawn] .clouds{opacity:.45}
 #top{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:44px}
-h1{font-size:17px;font-weight:600}
+h1{font-size:17px;font-weight:600}#ver0{font-size:15px;margin:0 auto 0 9px;white-space:nowrap;text-shadow:0 1px 6px #0006}
 #gear{width:44px;height:44px;border-radius:50%;background:#ffffff2b;display:grid;place-items:center}
 #gear svg{width:22px}
 #now{position:relative;margin-top:clamp(4px,2.5vh,26px);max-width:270px;text-shadow:0 1px 10px #0003}
@@ -64,7 +64,7 @@ html{--hot:#b23a2e;--hotbg:#f9e1da}html[data-sky=dusk],html[data-sky=night]{--ho
 #urgent{margin:0 0 6px;padding:14px 16px;border-radius:16px;background:#b3261e;color:#fff;font-weight:600;text-align:left}
 #stop{min-height:84px;font-size:24px;background:var(--hot);color:var(--bg)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--line);margin-bottom:14px}.seg button{min-height:44px;border-radius:11px;font-size:15px;font-weight:600}.seg [aria-pressed=true]{background:var(--card);box-shadow:var(--sh)}
-#log span small{display:block;font-size:15px;color:var(--soft);overflow-wrap:anywhere}#log .z span b{color:var(--hot);font-weight:600}#log i{flex:none}
+#log span small{display:block;font-size:15px;color:var(--soft);overflow-wrap:anywhere}#log .z span b{color:var(--hot);font-weight:600}#log i{max-width:46%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 textarea{display:block;width:100%;min-height:96px;margin-top:5px;padding:11px 14px;font-family:inherit;font-size:17px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;resize:vertical}
 /* sheets */
@@ -102,6 +102,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 #gc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}#gc button{min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--soft)}#gc [aria-pressed=true]{background:var(--line);color:var(--ink)}
 .sv .other{min-height:52px;justify-content:center;font-size:17px;font-weight:600;width:60%;margin:4px auto 0}.sv .other::before{display:none}.sv .other span{flex:none}
 #nudge{min-height:44px;font-size:15px;font-weight:600;color:var(--key);margin:-4px auto -6px;padding:0 16px}
+#log .miss{color:var(--hot)}
 .gap{text-align:center;margin:18px 4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -132,7 +133,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <path d="M318 235h6l-3 3.5z" fill="#a8677c"/><path d="M303 238l-20-3M303 242l-19 4M339 238l20-3M339 242l19 4" stroke="#d9d8e2" stroke-width="1" stroke-linecap="round" opacity=".6"/>
 </g>
 </svg>
-<div id="top"><h1 id="ti">Meds</h1><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+<div id="top"><h1 id="ti">Meds</h1><small id="ver0"></small><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div id="now" aria-live="polite"><p id="lead">&nbsp;</p><p id="next">&nbsp;</p><p id="when">&nbsp;</p></div>
 <a id="set" hidden></a>
 </header>
@@ -174,7 +175,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v0.5',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v0.6',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
@@ -185,7 +186,8 @@ const pic={s:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(4
 b:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#e0566b"/><path d="M7 12h10" stroke="#fff" stroke-width="2"/></svg>',
 i:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)" stroke="#6b6f86" stroke-width="1.5"><path d="M12 17v6M12 4V1M9 1h6"/><rect x="8" y="4" width="8" height="13" rx="1.5" fill="#fff"/><path d="M8.8 9h6.4v7.2H8.8z" fill="#3aa89c" stroke="none"/></g></svg>'};
 const framed=self!==top;
-let logs=[],fits=[],only='all',db,zdb,lastId=null,tt;
+// misses: doses recorded as not taken. They never count as given, or towards the next dose.
+let logs=[],misses=[],fits=[],only='all',db,zdb,lastId=null,tt;
 const get=(k,v)=>{try{return localStorage.getItem('meds.'+k)??v}catch{return v}},put=(k,v)=>{try{localStorage.setItem('meds.'+k,v)}catch{}};
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\u202f/g,' ');
@@ -203,7 +205,7 @@ const link=t=>'shortcuts://run-shortcut?name='+encodeURIComponent('Dose Alarm')+
 const kinds=[];// each different medication keeps its own picture
 function medPic(x){const k=x.toLowerCase().replace(/\(.*|[\d.]+|\b(x|mg|ml)\b/g,'').trim().replace(/\s+/g,' ').replace(/s$/,'');if(/inject|shot|needle|units?\b/.test(k))return pic.i;if(!kinds.includes(k))kinds.push(k);return pic[kinds.indexOf(k)%2?'b':'s']}
 // Doses before `from` (first run, or an import) count as given, so with no recent entry the next set time after it is due.
-function next(now){const f=+get('from','0')||now,l=logs[0];if(l&&(l.at>f||now-l.at<24*H))return due(l);
+function next(now){const f=+get('from','0')||now,l=logs.find(g=>g.dose!=null);if(l&&(l.at>f||now-l.at<24*H))return due(l);
   const t=new Date(f);t.setMinutes(0,0,0);do t.setHours(t.getHours()+1);while(!D.some(d=>d.h===t.getHours()));return{n:D.findIndex(d=>d.h===t.getHours()),at:+t}}
 function draw(){
   const now=Date.now(),hr=new Date().getHours(),l=logs[0],x=next(now),late=x.at<=now;
@@ -215,25 +217,28 @@ function draw(){
   $('cat').setAttribute('class',late?'due':l&&l.dose===3&&now-l.at<9*H?'asleep':'');
   const s=$('set'),can=x.at-now>6e4;s.hidden=!can||framed;
   if(can){const on=get('auto')==='1',sent=get('sent')===String(x.at);s.className=sent?'done':'';s.innerHTML=ring+(sent?'Alarm sent to Clock':on?'Set the alarm':'Set up the alarm');if(on||sent)s.href=link(x.at);else s.href='#'}
-  let h='',dd='',pt=0;const all=[...(only==='fit'?[]:logs),...(only==='dose'?[]:fits)].sort((a,b)=>b.at-a.at);
-  for(const g of all.slice(0,300)){const k=day(g.at),gd=Math.round((pt-g.at)/24/H);if(k!==dd)h+=(dd?'</div>':'')+(pt&&gd>2?`<p class="note gap">Nothing logged for ${gd} days</p>`:'')+'<h3>'+k+'</h3><div class="list">',dd=k;pt=g.at;
-    h+=g.kind?`<button class="z" data-z="${+g.id}"><span><b>${name(g)}</b><small>${esc([len(g),g.note].filter(Boolean).join('. '))}</small></span><i>${clock(g.at)} ›</i></button>`:`<button data-id="${+g.id}"><span>${D[g.dose].n} dose<small>${esc([(g.meds||[]).join(', '),g.note].filter(Boolean).join('. '))}</small></span><i>${clock(g.at)} ›</i></button>`}
+  let h='',dd='',pt=0;const all=[...(only==='fit'?[]:[...logs,...misses]),...(only==='dose'?[]:fits)].sort((a,b)=>b.at-a.at);
+  for(const g of all.slice(0,2000)){const k=day(g.at),gd=Math.round((pt-g.at)/24/H);if(k!==dd)h+=(dd?'</div>':'')+(pt&&gd>2?`<p class="note gap">Nothing recorded for ${gd} days</p>`:'')+'<h3>'+k+'</h3><div class="list">',dd=k;pt=g.at;
+    h+=g.kind?`<button class="z" data-z="${+g.id}"><span><b>${name(g)}</b><small>${esc([len(g),g.note].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`:`<button data-id="${+g.id}"><span${g.missed?' class="miss"':''}>${g.missed?'Not taken':dn(g)}<small>${esc([(g.meds||[]).join(', ')+(g.missed&&g.dose!=null?', '+D[g.dose].n+' dose':''),g.note].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`}
   $('log').innerHTML=h?h+'</div><p class="note">Tap an entry to change or delete it.</p>':'<p class="note">Nothing logged yet.</p>';
-  const mon=fits.filter(g=>now-g.at<30*24*H).length;$('zlast').textContent=fits[0]?`Last one logged: ${day(fits[0].at)}, ${clock(fits[0].at)}. ${mon} in the last 30 days.`:'None logged yet.';
-  const bk=+get('backed','0'),newer=[...logs,...fits].some(g=>(g.got||g.id)>bk);$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
+  const m30=fits.filter(g=>now-g.at<30*24*H),mon=(m30.some(g=>g.count)?'At least ':'')+m30.reduce((a,g)=>a+(parseInt(g.count)||1),0);$('zlast').textContent=fits[0]?`Last one logged: ${day(fits[0].at)}, ${tm(fits[0])}. ${mon} in the last 30 days.`:'None logged yet.';
+  const bk=+get('backed','0'),newer=[...logs,...misses,...fits].some(g=>(g.got||g.id)>bk);$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
   $('nudge').hidden=!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H);$('nudge').textContent=bk?'Last backup was '+Math.floor((now-bk)/24/H)+' days ago. Save a new one':'No backup yet. Save one';
   $('i-log').textContent='›';$('i-alarm').textContent=(get('auto')==='1'?'On':'Off')+' ›';$('i-rule').textContent=(get('rule','tap')==='tap'?'From my tap':'Set times')+' ›';
 }
 const tx=(f,d=db,n='doses')=>new Promise((ok,no)=>{const t=d.transaction(n,'readwrite');f(t.objectStore(n));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
-const load=()=>new Promise((ok,no)=>{const r=db.transaction('doses').objectStore('doses').getAll();r.onsuccess=()=>{logs=r.result.sort((a,b)=>b.at-a.at);draw();ok()};r.onerror=()=>no(r.error)});
+const load=()=>new Promise((ok,no)=>{const r=db.transaction('doses').objectStore('doses').getAll();r.onsuccess=()=>{const a=r.result.sort((a,b)=>b.at-a.at);logs=a.filter(g=>!g.missed);misses=a.filter(g=>g.missed);draw();ok()};r.onerror=()=>no(r.error)});
 const zload=()=>new Promise((ok,no)=>{const r=zdb.transaction('seizures').objectStore('seizures').getAll();r.onsuccess=()=>{fits=r.result.sort((a,b)=>b.at-a.at);draw();ok()};r.onerror=()=>no(r.error)});
 const ztx=async f=>{await tx(f,zdb,'seizures');await zload()};
 // Three quick kinds with the ranges as given; anything timed or typed keeps its exact length instead.
 const Z={mild:['Small',2,3],medium:['Medium',6,8],full:['Full',8,12]};
 const old=g=>g.lo?[g.lo,g.hi]:g.kind==='full'?[10,12]:Z[g.kind]?.slice(1);// v0.4 saved no range, and Full was 10 to 12 then
 const ms=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-const name=g=>Z[g.kind]?Z[g.kind][0]+' seizure':g.secs>12?'Longer seizure':'Seizure';
-const len=g=>old(g)?old(g).join(' to ')+' seconds':g.secs==null?'Length not recorded':g.secs<60?g.secs+(g.secs===1?' second':' seconds'):ms(g.secs)+' minutes';
+const range=t=>String(t).replace('-',' to ');
+const dn=g=>g.dose==null?'Dose':D[g.dose].n+' dose';// a few old doses fit none of the four times
+const tm=g=>g.tt?esc(g.tt):clock(g.at).replace(' ','\u00a0');// tt: the time in words, when only an approximate one was recorded
+const name=g=>g.count?'Seizure cluster':Z[g.kind]?Z[g.kind][0]+' seizure':g.secs>12?'Longer seizure':'Seizure';
+const len=g=>g.count?range(g.count)+' seizures, lengths not recorded':old(g)?old(g).join(' to ')+' seconds':g.secs==null?'Length not recorded':g.secs<60?g.secs+(g.secs===1?' second':' seconds'):ms(g.secs)+' minutes';
 function hide(){const t=$('toast');t.classList.remove('on');try{t.hidePopover()}catch{}}
 // A popover, so the message also shows above an open menu.
 function toast(m,undo){const t=$('toast');hide();t.firstChild.textContent=m;$('undo').style.display=undo?'':'none';t.classList.add('on');try{t.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(hide,undo?12e3:5e3)}
@@ -241,18 +246,18 @@ const failed=e=>{console.error(e);toast('Not saved. Write the time down and reop
 function warn(i,now){
   const same=logs.find(g=>g.dose===i&&Math.abs(now-g.at)<16*H);
   if(same)return['Already given',`The ${D[i].n} dose was logged ${day(same.at)==='Today'?'today':day(same.at)} at ${clock(same.at)}.`];
-  if(!logs[0])return;const x=due(logs[0]);
-  if(now-logs[0].at<24*H&&x.n!==i)return['Out of order',`The next dose is ${D[x.n].n}, not ${D[i].n}.`];
+  const l=logs.find(g=>g.dose!=null);if(!l)return;const x=due(l);
+  if(now-l.at<24*H&&x.n!==i)return['Out of order',`The next dose is ${D[x.n].n}, not ${D[i].n}.`];
   if(x.n===i&&x.at-now>H)return['Early',`The ${D[i].n} dose isn't due until ${clock(x.at)}.`];
 }
 function sent(){put('sent',next(Date.now()).at);draw()}
 async function log(i,at){
   try{const g={id:Date.now(),dose:i,at,meds:D[i].m};await tx(s=>s.put(g));lastId=g.id;await load();
     toast(`${D[i].n} dose logged at ${clock(g.at)}`,true);
-    const x=due(logs[0]);if(!framed&&get('auto')==='1'&&x.at-Date.now()>6e4){location.href=link(x.at);sent()}}catch(e){failed(e)}
+    const x=next(Date.now());if(!framed&&get('auto')==='1'&&x.at-Date.now()>6e4){location.href=link(x.at);sent()}}catch(e){failed(e)}
 }
 // After a change, a moved dose needs its alarm sent again; the button on the main screen turns white to say so.
-const moved=async(f,m)=>{try{await tx(f);await load();toast(m+(logs[0]&&due(logs[0]).at>Date.now()&&get('sent')!==String(due(logs[0]).at)?'. Set the alarm again.':'.'))}catch(e){failed(e)}};
+const moved=async(f,m)=>{try{await tx(f);await load();toast(m+(get('sent')&&next(Date.now()).at>Date.now()&&get('sent')!==String(next(Date.now()).at)?'. Set the alarm again.':'.'))}catch(e){failed(e)}};
 $('stars').innerHTML=Array.from({length:46},(_,i)=>`<circle cx="${(i*97.3)%440}" cy="${(i*i*13.7)%270}" r="${.6+i%3*.45}" opacity="${.35+i%4*.18}"/>`).join('');
 // The name and medications live only in this device's storage, never in this file.
 function plan(){
@@ -284,8 +289,8 @@ $('undo').onclick=()=>moved(s=>s.delete(lastId),'Dose removed');
 let one,zi,draft=false;// a draft is an Other entry that isn't saved yet
 function ticker(){const st=+get('timer','0'),on=st>0;$('pick').hidden=on;$('run').hidden=!on;clearInterval(zi);if(!on)return;
   const f=()=>{const t=Math.max(0,Math.floor((Date.now()-st)/1e3));$('clock').firstChild.textContent=ms(t);$('urgent').hidden=t<300};f();zi=setInterval(f,250)}
-function open1(g,fresh){one=g;$('zt').textContent=draft?'Other seizure':(fresh?'Saved: ':'')+name(g).replace(/^./,c=>fresh?c.toLowerCase():c);$('zs').textContent=(old(g)?len(g)+', ':'')+day(g.at).replace(/^Today/,old(g)?'today':'Today')+' at '+clock(g.at)+'.';
-  $('zlen').hidden=!!old(g);$('start').hidden=!draft;$('zdel').textContent=draft?'Cancel':'Delete this seizure';$('zm').value=g.secs==null?'':Math.floor(g.secs/60);$('zsec').value=g.secs==null?'':g.secs%60;$('znote').value=g.note||'';$('zat').value=local(g.at);show('one')}
+function open1(g,fresh){one=g;$('zt').textContent=draft?'Other seizure':(fresh?'Saved: ':'')+name(g).replace(/^./,c=>fresh?c.toLowerCase():c);$('zs').textContent=(old(g)||g.count?len(g)+', ':'')+day(g.at).replace(/^Today/,old(g)||g.count?'today':'Today')+(g.tt?', '+g.tt:' at '+clock(g.at))+'.';
+  $('zlen').hidden=!!(old(g)||g.count);$('start').hidden=!draft;$('zdel').textContent=draft?'Cancel':'Delete this seizure';$('zm').value=g.secs==null?'':Math.floor(g.secs/60);$('zsec').value=g.secs==null?'':g.secs%60;$('znote').value=g.note||'';$('zat').value=local(g.at);show('one')}
 const add=async g=>{if(!zdb)return failed('no database');try{g={id:Date.now(),at:Date.now(),note:'',...g};await ztx(s=>s.put(g));open1(g,true);return true}catch(e){failed(e)}};
 $('fit').onclick=()=>{ticker();show('fit')};
 $('pick').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const z=Z[b.dataset.k];add({kind:b.dataset.k,lo:z[1],hi:z[2]})}};
@@ -297,50 +302,56 @@ $('stop').onclick=async()=>{const st=+get('timer','0');if(await add({at:st,kind:
 $('drop').onclick=()=>{put('timer','0');ticker()};
 // Returns the edited entry, or a message saying what to fix.
 function edited(){const at=$('zat').value===local(one.at)?one.at:+new Date($('zat').value);if(!at||at>Date.now()+6e4)return'Pick a time that has already passed.';
-  const g={...one,at,note:$('znote').value.trim()};if(!old(g)){const a=$('zm').value.trim(),b=$('zsec').value.trim();if(!/^\d*$/.test(a+b))return'Use whole numbers for the length.';g.secs=+a*60+ +b||null}return g}
+  const g={...one,at,note:$('znote').value.trim()};if(at!==one.at)delete g.tt;if(!old(g)&&!g.count){const a=$('zm').value.trim(),b=$('zsec').value.trim();if(!/^\d*$/.test(a+b))return'Use whole numbers for the length.';g.secs=+a*60+ +b||null}return g}
 // Typed text is kept as soon as its field is left, however the sheet is closed.
 $('v-one').onchange=async()=>{if(draft)return;const g=edited();if(typeof g==='string')return;one=g;try{await ztx(s=>s.put(g))}catch(e){failed(e)}};
 $('zsave').onclick=async()=>{const g=edited();if(typeof g==='string')return toast(g);try{await ztx(s=>s.put(g));draft=false;$('menu').close();toast('Seizure saved.')}catch(e){failed(e)}};
 $('zdel').onclick=async()=>{if(draft){draft=false;return show('fit')}try{await ztx(s=>s.delete(one.id));$('menu').close();toast('Seizure deleted.')}catch(e){failed(e)}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;only=b.dataset.f;for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);draw()};
 let cur;
-$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)return open1(fits.find(g=>g.id===+b.dataset.z));cur=logs.find(g=>g.id===+b.dataset.id);$('edit').children[0].textContent=D[cur.dose].n+' dose';$('at').value=local(cur.at);$('edit').showModal()};
-$('save').onclick=()=>{const v=+new Date($('at').value);if(!v||v>Date.now()+6e4)return toast('Pick a time that has already passed.');$('edit').close();moved(s=>s.put({...cur,at:v}),'Time changed')};
+$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)return open1(fits.find(g=>g.id===+b.dataset.z));cur=[...logs,...misses].find(g=>g.id===+b.dataset.id);$('edit').children[0].textContent=cur.missed?'Not taken':dn(cur);$('at').value=local(cur.at);$('edit').showModal()};
+$('save').onclick=()=>{const v=+new Date($('at').value);if(!v||v>Date.now()+6e4)return toast('Pick a time that has already passed.');$('edit').close();moved(s=>s.put(v===+new Date(local(cur.at))?cur:{...cur,at:v,tt:undefined}),'Time changed')};
 $('del').onclick=()=>{$('edit').close();moved(s=>s.delete(cur.id),'Dose deleted')};
 $('cancel').onclick=()=>$('edit').close();
-$('copy').onclick=async()=>{const q=t=>'"'+String(t).replace(/"/g,'""')+'"',c='Date,Time,Entry,Details,Length in seconds,Comment\n'+[...logs,...fits].sort((a,b)=>a.at-b.at).map(g=>[new Date(g.at).toLocaleDateString('en-CA'),clock(g.at),...(g.kind?[name(g),'',old(g)?old(g).join(' to '):g.secs??'',q(g.note||'')]:[D[g.dose].n+' dose',q((g.meds||D[g.dose].m).join('; ')),'',q(g.note||'')])].join()).join('\n');try{await navigator.clipboard.writeText(c);toast('History copied. Paste it anywhere.')}catch{toast('Copying was blocked here.')}};
+$('copy').onclick=async()=>{const q=t=>'"'+String(t).replace(/"/g,'""')+'"',c='Date,Time,Entry,Details,Length in seconds,Comment\n'+[...logs,...misses,...fits].sort((a,b)=>a.at-b.at).map(g=>[new Date(g.at).toLocaleDateString('en-CA'),q(g.tt||clock(g.at)),...(g.kind?[name(g),q(g.count?len(g):''),old(g)?old(g).join(' to '):g.secs??'',q(g.note||'')]:[dn(g)+(g.missed?' not taken':''),q((g.meds||[]).join('; ')),'',q(g.note||'')])].join()).join('\n');try{await navigator.clipboard.writeText(c);toast('History copied. Paste it anywhere.')}catch{toast('Copying was blocked here.')}};
 $('pf').onsubmit=e=>{e.preventDefault();const first=$('menu').classList.contains('first');put('plan',JSON.stringify({name:$('p-name').value.trim(),m:D.map((d,i)=>$('p'+i).value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).join(', '))}));if(!plan())return toast('Not saved. This browser is blocking storage.');draw();if(first)show('alarm',true);else{show('home');toast('Saved.')}};
 // Import and backup share one plain text format, a record per line (or split by ;;). It never leaves the device.
 const names=D.map(d=>d.n),put2=n=>String(n).padStart(2,'0'),flat=t=>String(t||'').replace(/\s*\n\s*/g,' ').replace(/\|/g,'/').replace(/;;+/g,';');
 const stamp=t=>{const d=new Date(t);return`${d.getFullYear()}-${put2(d.getMonth()+1)}-${put2(d.getDate())} ${put2(d.getHours())}:${put2(d.getMinutes())}:${put2(d.getSeconds())}`};
 function backup(){let p={};try{p=JSON.parse(get('plan','{}'))}catch{}
   return[...(p.name?['name | '+flat(p.name)]:[]),...D.map(d=>`plan | ${d.n} | ${flat(d.m.join(', '))}`),
-  ...[...logs].reverse().map(g=>`dose | ${stamp(g.at)} | ${names[g.dose]} | ${flat((g.meds||[]).join(', '))} | ${flat(g.note)}`),
-  ...[...fits].reverse().map(g=>`seizure | ${stamp(g.at)} | ${[Z[g.kind]?.[0],old(g)?old(g).join('-'):g.secs??''].filter(x=>x||x===0).join(' ')} | ${flat(g.note)}`)].join('\n')}
+  ...[...logs,...misses].sort((a,b)=>a.at-b.at).map(g=>`${g.missed?'missed':'dose'} | ${stamp(g.at)} | ${names[g.dose]||'-'} | ${flat((g.meds||[]).join(', '))} | ${flat(g.note)} | ${flat(g.tt)}`),
+  ...[...fits].reverse().map(g=>g.count?`cluster | ${stamp(g.at)} | ${g.count} | ${flat(g.note)} | ${flat(g.tt)}`:`seizure | ${stamp(g.at)} | ${[Z[g.kind]?.[0],old(g)?old(g).join('-'):g.secs??''].filter(x=>x||x===0).join(' ')} | ${flat(g.note)} | ${flat(g.tt)}`)].join('\n')}
 const sec=t=>Math.floor(t/1e3);
-function parse(t){const o={plan:[],doses:[],fits:[],bad:0,dup:0},seen=new Set(logs.flatMap(g=>['d'+sec(g.at),'d'+g.src])),zs=new Set(fits.flatMap(g=>['z'+sec(g.at),'z'+g.src]));let last=0;
+function parse(t){const o={plan:[],doses:[],fits:[],bad:0,dup:0,add:0},K=g=>g.kind?'z':g.missed?'m':'d',seen=new Map([...logs,...misses,...fits].flatMap(g=>[[K(g)+g.src,g],[K(g)+sec(g.at),g]]));
+  // An entry already here is kept as it is; an import only adds a comment or time in words that it lacks.
+  const take=(list,g)=>{const k=K(g)+g.src,h=seen.get(k);if(!h){seen.set(k,g);list.push(g);return}
+    if(h.got&&h.at===g.at&&(g.tt&&!h.tt||g.note&&!h.note)){list.push({...h,tt:h.tt||g.tt,note:h.note||g.note,old:true});o.add++}else o.dup++};
+
   for(const line of t.split(/\n|;;/)){if(!line.trim())continue;const f=line.split('|').map(x=>x.trim()),k=f[0].toLowerCase();
     if(k==='name'&&f[1]){o.name=f[1];continue}
     if(k==='plan'&&names.includes(f[1])){o.plan[names.indexOf(f[1])]=f[2]||'';continue}
     const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)(?::(\d\d))?$/.exec(f[1]||''),at=m?+new Date(m[1],m[2]-1,m[3],m[4],m[5],m[6]||0):NaN;if(!at||at>Date.now()+6e4){o.bad++;continue}
     const s=sec(at);
-    if(k==='dose'&&names.includes(f[2])){if(seen.has('d'+s)){o.dup++;continue}seen.add('d'+s);o.doses.push({id:at,at,src:s,got:Date.now(),dose:names.indexOf(f[2]),meds:(f[3]||'').split(',').map(x=>x.trim()).filter(Boolean),note:f[4]||''})}
-    else if(k==='seizure'){const z=/^(small|medium|full)?\s*(?:(\d+)(?:-(\d+))?)?$/i.exec(f[2]||'');if(!z){o.bad++;continue}if(zs.has('z'+s)){o.dup++;continue}zs.add('z'+s);
-      const g={id:at,at,src:s,got:Date.now(),kind:{small:'mild',medium:'medium',full:'full'}[z[1]?.toLowerCase()]||(z[3]?'range':'exact'),note:f[3]||''};if(z[3]){g.lo=+z[2];g.hi=+z[3]}else g.secs=z[2]?+z[2]:null;o.fits.push(g)}
+    const base={id:at,at,src:s,got:Date.now()};
+    if((k==='dose'||k==='missed')&&(names.includes(f[2])||f[2]==='-')){const g={...base,dose:f[2]==='-'?null:names.indexOf(f[2]),meds:(f[3]||'').split(',').map(x=>x.trim()).filter(Boolean),note:f[4]||''};if(f[5])g.tt=f[5];if(k==='missed')g.missed=true;take(o.doses,g)}
+    else if(k==='cluster'&&/^\d+(-\d+)?$/.test(f[2])){const g={...base,kind:'cluster',count:f[2],note:f[3]||''};if(f[4])g.tt=f[4];take(o.fits,g)}
+    else if(k==='seizure'){const z=/^(small|medium|full)?\s*(?:(\d+)(?:-(\d+))?)?$/i.exec(f[2]||'');if(!z){o.bad++;continue}
+      const g={...base,kind:{small:'mild',medium:'medium',full:'full'}[z[1]?.toLowerCase()]||(z[3]?'range':'exact'),note:f[3]||''};if(z[3]){g.lo=+z[2];g.hi=+z[3]}else g.secs=z[2]?+z[2]:null;if(f[4])g.tt=f[4];take(o.fits,g)}
     else o.bad++}
   return o}
 let imp;const num=(n,a)=>n+' '+a+(n===1?'':'s');
-function look(){const t=$('raw').value.trim();$('found').hidden=!t;if(!t)return;imp=parse(t);const a=[];if(imp.name)a.push('the name');if(imp.plan.length)a.push('the default doses');a.push(num(imp.doses.length,'past dose'),num(imp.fits.length,'seizure'));
-  $('fnote').textContent='Ready to import '+a.slice(0,-1).join(', ')+' and '+a.at(-1)+'.'+(imp.dup?` ${num(imp.dup,'record')} already here will be skipped.`:'')+(imp.bad?` ${num(imp.bad,'line')} could not be read and will be left out.`:'')+(imp.name||imp.plan.length?' The name and default doses here will be replaced.':'');
+function look(){const t=$('raw').value.trim();$('found').hidden=!t;if(!t)return;imp=parse(t);const a=[];if(imp.name)a.push('the name');if(imp.plan.length)a.push('the default doses');const nu=l=>l.filter(g=>!g.old),d=nu(imp.doses);a.push(num(d.filter(g=>!g.missed).length,'past dose'));if(d.some(g=>g.missed))a.push(d.filter(g=>g.missed).length+' not taken');a.push(num(nu(imp.fits).filter(g=>!g.count).length,'seizure'));if(imp.fits.some(g=>g.count&&!g.old))a.push(num(nu(imp.fits).filter(g=>g.count).length,'cluster'));
+  $('fnote').textContent='Ready to import '+a.slice(0,-1).join(', ')+' and '+a.at(-1)+'.'+(imp.add?` ${num(imp.add,'record')} already here will get a missing comment or time detail.`:'')+(imp.dup?` ${num(imp.dup,'record')} already here will be skipped.`:'')+(imp.bad?` ${num(imp.bad,'line')} could not be read and will be left out.`:'')+(imp.name||imp.plan.length?' The name and default doses here will be replaced.':'');
   $('imp').hidden=!(imp.name||imp.plan.length||imp.doses.length||imp.fits.length);$('found').scrollIntoView({block:'nearest'})}
 $('raw').oninput=look;
 $('paste').onclick=async()=>{try{$('raw').value=await navigator.clipboard.readText();look()}catch{$('raw').focus();toast('Hold a finger in the box and choose Paste.')}};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){$('raw').value=await f.text();look()}e.target.value=''};
 $('imp').onclick=async()=>{if(!db||!zdb)return failed('no database');imp=parse($('raw').value);
-  try{const free=(g,list)=>{while(list.some(x=>x.id===g.id))g.id++;return g};
-    if(imp.doses.length)await tx(s=>imp.doses.forEach(g=>s.put(free(g,logs))));if(imp.fits.length)await tx(s=>imp.fits.forEach(g=>s.put(free(g,fits))),zdb,'seizures');
+  try{const free=(g,list)=>{if(g.old){delete g.old;return g}while(list.some(x=>x.id===g.id))g.id++;return g};
+    if(imp.doses.length)await tx(s=>imp.doses.forEach(g=>s.put(free(g,[...logs,...misses]))));if(imp.fits.length)await tx(s=>imp.fits.forEach(g=>s.put(free(g,fits))),zdb,'seizures');
     if(imp.name||imp.plan.length){let p={};try{p=JSON.parse(get('plan','{}'))}catch{}put('plan',JSON.stringify({name:imp.name||p.name||'',m:D.map((d,i)=>imp.plan[i]??p.m?.[i]??'')}))}
-    put('from',Date.now());await load();await zload();plan();$('raw').value='';look();$('menu').classList.remove('first');show('log');toast(`Imported ${num(imp.doses.length,'dose')} and ${num(imp.fits.length,'seizure')}.`)}catch(e){failed(e)}};
+    await load();await zload();plan();$('raw').value='';look();$('menu').classList.remove('first');show('log');toast('Import finished.')}catch(e){failed(e)}};
 // The share sheet offers Save to Files (iCloud Drive), which outlives the phone and this browser's storage.
 async function saveUp(){const f=new File([backup()],`meds-backup-${stamp(Date.now()).slice(0,10)}.txt`,{type:'text/plain'});
   try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
@@ -351,7 +362,7 @@ $('toimp').onclick=()=>show('move',$('menu').classList.contains('first'));
 $('test').onclick=()=>{$('test').href=link(Date.now()+12e4);put('sent','');draw()};
 $('auto').checked=get('auto')==='1';$('auto').onchange=e=>{put('auto',e.target.checked?'1':'0');draw()};
 for(const r of document.querySelectorAll('[name=rule]')){r.checked=r.value===get('rule','tap');r.onchange=()=>{put('rule',r.value);draw()}}
-$('ver').textContent='Meds '+VERSION;
+$('ver').textContent='Meds '+VERSION;$('ver0').textContent=VERSION;
 if(!+get('from','0'))put('from',Date.now());
 if(!plan())show('plan',true);
 draw();
