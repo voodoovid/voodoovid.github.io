@@ -178,7 +178,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v0.7.1',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v0.7.2',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
@@ -222,7 +222,7 @@ function draw(){
   if(can){const on=get('auto')==='1',sent=get('sent')===String(x.at);s.className=sent?'done':'';s.innerHTML=ring+(sent?'Alarm sent to Clock':on?'Set the alarm':'Set up the alarm');if(on||sent)s.href=link(x.at);else s.href='#'}
   let h='',dd='',pt=0;const all=[...(only==='fit'?[]:[...logs,...misses]),...(only==='dose'?[]:fits)].sort((a,b)=>b.at-a.at);
   for(const g of all.slice(0,2000)){const k=day(g.at),gd=Math.round((pt-g.at)/24/H);if(k!==dd)h+=(dd?'</div>':'')+(pt&&gd>2?`<p class="note gap">Nothing recorded for ${gd} days</p>`:'')+'<h3>'+k+'</h3><div class="list">',dd=k;pt=g.at;
-    h+=g.kind?`<button class="z" data-z="${+g.id}"><span><b>${name(g)}</b><small>${esc([len(g),g.note].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`:`<button data-id="${+g.id}"><span${g.missed?' class="miss"':''}>${g.missed?'Not taken':dn(g)}<small>${esc([(g.meds||[]).join(', ')+(g.missed&&g.dose!=null?', '+D[g.dose].n+' dose':''),g.note].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`}
+    h+=g.kind?`<button class="z" data-z="${+g.id}"><span><b>${name(g)}</b><small>${esc([len(g),g.note].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`:`<button data-id="${+g.id}"><span${g.missed?' class="miss"':''}>${g.missed?'Not taken':dn(g)}<small>${esc([(g.meds||[]).join(', ')+(g.missed&&g.dose!=null?', '+D[g.dose].n+' dose':''),g.note,g.tt===FILL?'Exact time not recorded':''].filter(Boolean).join('. '))}</small></span><i>${tm(g)}\u00a0›</i></button>`}
   $('log').innerHTML=h?h+'</div><p class="note">Tap an entry to change or delete it.</p>':'<p class="note">Nothing logged yet.</p>';
   const m30=fits.filter(g=>now-g.at<30*24*H),mon=(m30.some(g=>g.count)?'At least ':'')+m30.reduce((a,g)=>a+(parseInt(g.count)||1),0);$('zlast').textContent=fits[0]?`Last one logged: ${day(fits[0].at)}, ${tm(fits[0])}. ${mon} in the last 30 days.`:'None logged yet.';
   const bk=+get('backed','0'),newer=[...logs,...misses,...fits].some(g=>(g.got||g.id)>bk);$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
@@ -238,8 +238,9 @@ const Z={mild:['Small',2,3],medium:['Medium',6,8],full:['Full',8,12]};
 const old=g=>g.lo?[g.lo,g.hi]:g.kind==='full'?[10,12]:Z[g.kind]?.slice(1);// v0.4 saved no range, and Full was 10 to 12 then
 const ms=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 const range=t=>String(t).replace('-',' to ');
+const FILL='given, exact time not recorded';
 const dn=g=>g.dose==null?'Dose':D[g.dose].n+' dose';// a few old doses fit none of the four times
-const tm=g=>g.tt?esc(g.tt):clock(g.at).replace(' ','\u00a0');// tt: the time in words, when only an approximate one was recorded
+const tm=g=>g.tt===FILL?'Given':g.tt?esc(g.tt):clock(g.at).replace(' ','\u00a0');// tt: the time in words, when only an approximate one was recorded
 const name=g=>g.count?'Seizure cluster':Z[g.kind]?Z[g.kind][0]+' seizure':g.secs>12?'Longer seizure':'Seizure';
 const len=g=>g.count?range(g.count)+' seizures, lengths not recorded':old(g)?old(g).join(' to ')+' seconds':g.secs==null?'Length not recorded':g.secs<60?g.secs+(g.secs===1?' second':' seconds'):ms(g.secs)+' minutes';
 function hide(){const t=$('toast');t.classList.remove('on');try{t.hidePopover()}catch{}}
@@ -248,7 +249,7 @@ function toast(m,undo){const t=$('toast');hide();t.firstChild.textContent=m;$('u
 const failed=e=>{console.error(e);toast('Not saved. Write the time down and reopen the app.')};
 function warn(i,now){
   const same=logs.find(g=>g.dose===i&&Math.abs(now-g.at)<16*H);
-  if(same)return['Already given',`The ${D[i].n} dose was logged ${day(same.at)==='Today'?'today':day(same.at)} at ${clock(same.at)}.`];
+  if(same)return['Already given',`The ${D[i].n} dose was logged ${day(same.at)==='Today'?'today':day(same.at)}${same.tt?' ('+same.tt+')':' at '+clock(same.at)}.`];
   const l=logs.find(g=>g.dose!=null);if(!l)return;const x=due(l);
   if(now-l.at<24*H&&x.n!==i)return['Out of order',`The next dose is ${D[x.n].n}, not ${D[i].n}.`];
   if(x.n===i&&x.at-now>H)return['Early',`The ${D[i].n} dose isn't due until ${clock(x.at)}.`];
@@ -331,33 +332,38 @@ function backup(){let p={};try{p=JSON.parse(get('plan','{}'))}catch{}
   ...[...logs,...misses].sort((a,b)=>a.at-b.at).map(g=>`${g.missed?'missed':'dose'} | ${stamp(g.at)} | ${names[g.dose]||'-'} | ${flat((g.meds||[]).join(', '))} | ${flat(g.note)} | ${flat(g.tt)}`),
   ...[...fits].reverse().map(g=>g.count?`cluster | ${stamp(g.at)} | ${g.count} | ${flat(g.note)} | ${flat(g.tt)}`:`seizure | ${stamp(g.at)} | ${[Z[g.kind]?.[0],old(g)?old(g).join('-'):g.secs??''].filter(x=>x||x===0).join(' ')} | ${flat(g.note)} | ${flat(g.tt)}`)].join('\n')}
 const sec=t=>Math.floor(t/1e3);
+// Which of the day's four doses an entry stands for, so a dose given after midnight still counts for the evening before.
+const turn=(i,at)=>{const a=[-1,0,1].map(k=>{const x=new Date(at);x.setDate(x.getDate()+k);x.setHours(D[i].h,0,0,0);return+x}).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0];return i+'@'+a};
+// A `given` line fills in a dose whose real time nobody wrote down. It is left out when that dose already has an entry.
 function parse(t){const o={plan:[],doses:[],fits:[],bad:0,dup:0,add:0},K=g=>g.kind?'z':g.missed?'m':'d',seen=new Map([...logs,...misses,...fits].flatMap(g=>[[K(g)+g.src,g],[K(g)+sec(g.at),g]]));
   // An entry already here is kept as it is; an import only adds a comment or time in words that it lacks.
   const take=(list,g)=>{const k=K(g)+g.src,h=seen.get(k);if(!h){seen.set(k,g);list.push(g);return}
     if(h.got&&h.at===g.at&&(g.tt&&!h.tt||g.note&&!h.note)){list.push({...h,tt:h.tt||g.tt,note:h.note||g.note,old:true});o.add++}else o.dup++};
 
-  for(const line of t.split(/\n|;;/)){if(!line.trim())continue;const f=line.split('|').map(x=>x.trim()),k=f[0].toLowerCase();
+  const had=new Set(logs.filter(g=>g.dose!=null).map(g=>turn(g.dose,g.at)));
+  for(const line of t.split(/\n|;;/).sort((a,b)=>/^\s*given/i.test(a)-/^\s*given/i.test(b))){if(!line.trim())continue;const f=line.split('|').map(x=>x.trim()),k=f[0].toLowerCase();
     if(k==='name'&&f[1]){o.name=f[1];continue}
     if(k==='plan'&&names.includes(f[1])){o.plan[names.indexOf(f[1])]=f[2]||'';continue}
     const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)(?::(\d\d))?$/.exec(f[1]||''),at=m?+new Date(m[1],m[2]-1,m[3],m[4],m[5],m[6]||0):NaN;if(!at||at>Date.now()+6e4){o.bad++;continue}
     const s=sec(at);
     const base={id:at,at,src:s,got:Date.now()};
-    if((k==='dose'||k==='missed')&&(names.includes(f[2])||f[2]==='-')){const g={...base,dose:f[2]==='-'?null:names.indexOf(f[2]),meds:(f[3]||'').split(',').map(x=>x.trim()).filter(Boolean),note:f[4]||''};if(f[5])g.tt=f[5];if(k==='missed')g.missed=true;take(o.doses,g)}
+    if(k==='given'&&names.includes(f[2])){const i=names.indexOf(f[2]),key=turn(i,at);if(had.has(key)){o.dup++;continue}had.add(key);take(o.doses,{...base,dose:i,meds:(f[3]||'').split(',').map(x=>x.trim()).filter(Boolean),note:f[4]||'',tt:FILL});continue}
+    if((k==='dose'||k==='missed')&&(names.includes(f[2])||f[2]==='-')){const g={...base,dose:f[2]==='-'?null:names.indexOf(f[2]),meds:(f[3]||'').split(',').map(x=>x.trim()).filter(Boolean),note:f[4]||''};if(f[5])g.tt=f[5];if(k==='missed')g.missed=true;else if(g.dose!=null)had.add(turn(g.dose,at));take(o.doses,g)}
     else if(k==='cluster'&&/^\d+(-\d+)?$/.test(f[2])){const g={...base,kind:'cluster',count:f[2],note:f[3]||''};if(f[4])g.tt=f[4];take(o.fits,g)}
     else if(k==='seizure'){const z=/^(small|medium|full)?\s*(?:(\d+)(?:-(\d+))?)?$/i.exec(f[2]||'');if(!z){o.bad++;continue}
       const g={...base,kind:{small:'mild',medium:'medium',full:'full'}[z[1]?.toLowerCase()]||(z[3]?'range':'exact'),note:f[3]||''};if(z[3]){g.lo=+z[2];g.hi=+z[3]}else g.secs=z[2]?+z[2]:null;if(f[4])g.tt=f[4];take(o.fits,g)}
     else o.bad++}
   return o}
 let imp;const num=(n,a)=>n+' '+a+(n===1?'':'s');
-function look(){const t=$('raw').value.trim();$('found').hidden=!t;if(!t)return;imp=parse(t);const a=[];if(imp.name)a.push('the name');if(imp.plan.length)a.push('the default doses');const nu=l=>l.filter(g=>!g.old),d=nu(imp.doses);a.push(num(d.filter(g=>!g.missed).length,'past dose'));if(d.some(g=>g.missed))a.push(d.filter(g=>g.missed).length+' not taken');a.push(num(nu(imp.fits).filter(g=>!g.count).length,'seizure'));if(imp.fits.some(g=>g.count&&!g.old))a.push(num(nu(imp.fits).filter(g=>g.count).length,'cluster'));
-  $('fnote').textContent='Ready to import '+a.slice(0,-1).join(', ')+' and '+a.at(-1)+'.'+(imp.add?` ${num(imp.add,'record')} already here will get a missing comment or time detail.`:'')+(imp.dup?` ${num(imp.dup,'record')} already here will be skipped.`:'')+(imp.bad?` ${num(imp.bad,'line')} could not be read and will be left out.`:'')+(imp.name||imp.plan.length?' The name and default doses here will be replaced.':'');
+function look(){const t=$('raw').value.trim();$('found').hidden=!t;if(!t)return;imp=parse(t);const a=[];if(imp.name)a.push('the name');if(imp.plan.length)a.push('the default doses');const nu=l=>l.filter(g=>!g.old),d=nu(imp.doses);if(d.some(g=>!g.missed))a.push(num(d.filter(g=>!g.missed).length,'past dose'));if(d.some(g=>g.missed))a.push(d.filter(g=>g.missed).length+' not taken');if(nu(imp.fits).some(g=>!g.count))a.push(num(nu(imp.fits).filter(g=>!g.count).length,'seizure'));if(imp.fits.some(g=>g.count&&!g.old))a.push(num(nu(imp.fits).filter(g=>g.count).length,'cluster'));
+  $('fnote').textContent=(a.length?'Ready to import '+(a.length>1?a.slice(0,-1).join(', ')+' and ':'')+a.at(-1)+'.':'Nothing new to import.')+(imp.add?` ${num(imp.add,'record')} already here will get a missing comment or time detail.`:'')+(imp.dup?` ${num(imp.dup,'record')} already here will be skipped.`:'')+(imp.bad?` ${num(imp.bad,'line')} could not be read and will be left out.`:'')+(imp.name||imp.plan.length?' The name and default doses here will be replaced.':'');
   $('imp').hidden=!(imp.name||imp.plan.length||imp.doses.length||imp.fits.length);$('found').scrollIntoView({block:'nearest'})}
 $('raw').oninput=look;
 $('paste').onclick=async()=>{try{$('raw').value=await navigator.clipboard.readText();look()}catch{$('raw').focus();toast('Hold a finger in the box and choose Paste.')}};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){if(view==='hi')show('move',true);$('raw').value=await f.text();look()}e.target.value=''};
 $('imp').onclick=async()=>{if(!db||!zdb)return failed('no database');imp=parse($('raw').value);
-  try{const free=(g,list)=>{if(g.old){delete g.old;return g}while(list.some(x=>x.id===g.id))g.id++;return g};
-    if(imp.doses.length)await tx(s=>imp.doses.forEach(g=>s.put(free(g,[...logs,...misses]))));if(imp.fits.length)await tx(s=>imp.fits.forEach(g=>s.put(free(g,fits))),zdb,'seizures');
+  try{const free=(g,list)=>{if(g.old){delete g.old;return g}while(list.some(x=>x.id===g.id))g.id++;list.push(g);return g};
+    if(imp.doses.length)await tx(s=>{const all=[...logs,...misses];imp.doses.forEach(g=>s.put(free(g,all)))});if(imp.fits.length)await tx(s=>{const all=[...fits];imp.fits.forEach(g=>s.put(free(g,all)))},zdb,'seizures');
     if(imp.name||imp.plan.length){let p={};try{p=JSON.parse(get('plan','{}'))}catch{}put('plan',JSON.stringify({name:imp.name||p.name||'',m:D.map((d,i)=>imp.plan[i]??p.m?.[i]??'')}))}
     await load();await zload();plan();$('raw').value='';const was=setup();look();if(was)$('menu').close();else show('log');toast('Import finished.')}catch(e){failed(e)}};
 // The share sheet offers Save to Files (iCloud Drive), which outlives the phone and this browser's storage.
