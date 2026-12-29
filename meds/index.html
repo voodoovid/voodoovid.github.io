@@ -64,7 +64,7 @@ html{--hot:#b23a2e;--hotbg:#f9e1da}html[data-sky=dusk],html[data-sky=night]{--ho
 #urgent{margin:0 0 6px;padding:14px 16px;border-radius:16px;background:#b3261e;color:#fff;font-weight:600;text-align:left}
 #stop{min-height:84px;font-size:24px;background:var(--hot);color:var(--bg)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--line);margin-bottom:14px}.seg button{min-height:44px;border-radius:11px;font-size:15px;font-weight:600}.seg [aria-pressed=true]{background:var(--card);box-shadow:var(--sh)}
-#log span small{display:block;font-size:15px;color:var(--soft);overflow-wrap:anywhere}#log .z span b{color:var(--hot);font-weight:600}#log i{max-width:46%}
+#log span small{display:block;font-size:15px;color:var(--soft);overflow-wrap:anywhere}#log .z span b{color:var(--hot);font-weight:600}#log i{flex:0 0 auto;max-width:46%}#log span{flex:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 textarea{display:block;width:100%;min-height:96px;margin-top:5px;padding:11px 14px;font-family:inherit;font-size:17px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;resize:vertical}
 /* sheets */
@@ -178,7 +178,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v0.7.2',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v0.7.3',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
