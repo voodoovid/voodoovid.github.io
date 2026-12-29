@@ -161,8 +161,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <div class="v" id="v-move" hidden><div id="bsec"><h3>Backup</h3><button class="btn main" id="save-up">Save a backup file</button><button class="btn" id="back-up">Copy a backup as text</button><p class="note"><span id="bk"></span> Choose Save to Files, then iCloud Drive, so it survives losing this phone. The file holds the name, doses and every record.</p></div>
 <h3>Restore or import</h3><button class="btn" id="paste">Paste copied records</button><label class="btn">Choose a file<input type="file" id="file" accept=".txt,text/plain" hidden></label>
 <textarea id="raw" aria-label="Records to import" placeholder="Or paste here" style="margin-top:12px" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-<div id="found" hidden><p class="note" id="fnote" role="status"></p><button class="btn main" id="imp">Import</button></div>
-
+<div id="found" hidden><p class="note" id="fnote" role="status"></p><button class="btn main" id="imp">Import</button></div></div>
 <div class="v" id="v-alarm" hidden><p class="big">Set up the alarm</p>
 <div class="list"><label>Set an alarm with every dose<input type="checkbox" id="auto"></label></div>
 <p class="note">Turn this on once the test below rings. Alarms go to the iPhone Clock, so they ring in Silent mode.</p>
@@ -179,7 +178,7 @@ input[type=radio],input[type=checkbox]{width:24px;height:24px;accent-color:var(-
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v0.7',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v0.7.1',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
