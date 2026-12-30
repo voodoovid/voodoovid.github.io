@@ -224,8 +224,8 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <a class="btn main" id="test" href="#">Test: alarm in 2 minutes</a>
 <p class="note">Allow anything the iPhone asks. The test replaces the current dose alarm, so set that again afterwards. If it asks before every delete: Settings, Apps, Shortcuts, Advanced, Allow Deleting Without Confirmation.</p>
 <button class="btn" id="later" hidden>Go to the doses</button></div>
-<div class="v" id="v-rule" hidden><div class="list"><label>Count hours from my tap<input type="radio" name="rule" id="r-tap" value="tap"></label><label>Always 7, 3, 7 and 11<input type="radio" name="rule" id="r-clock" value="clock"></label></div>
-<p class="note">Counting from the tap waits 8, 4, 4 and 8 hours, so a late dose moves every dose after it. Set times never move.</p></div>
+<div class="v" id="v-rule" hidden><div class="list"><label>Count from the earlier dose<input type="radio" name="rule" id="r-tap" value="tap"></label><label>Always 7, 3, 7 and 11<input type="radio" name="rule" id="r-clock" value="clock"></label></div>
+<p class="note">3 PM: 8 hours after the 7 AM dose<br>7 PM: 12 hours after the 7 AM dose<br>11 PM: 8 hours after the 3 PM dose<br>7 AM: 8 hours after the 11 PM dose</p><p class="note">If the earlier dose wasn't logged, the usual time is used.</p></div>
 </dialog>
 <dialog id="give" class="box" aria-labelledby="gt" tabindex="-1"><div id="gb"><div id="gh"><svg class="ic" viewBox="0 0 46 46" aria-hidden="true" id="gi"></svg><div><h2 id="gt"></h2><p id="gw" aria-live="polite"></p></div></div><ul class="list" id="gm"></ul><div id="gd"><span>Time given</span><button id="gn">Now</button></div><div id="dial"><div tabindex="0" role="spinbutton" aria-label="Day"></div><div tabindex="0" role="spinbutton" aria-label="Hour"></div><div tabindex="0" role="spinbutton" aria-label="Minute"></div><div tabindex="0" role="spinbutton" aria-label="AM or PM"></div></div><p id="gx" role="alert"></p><p class="note" style="margin-bottom:0">A different dose?</p><div id="gc"></div></div><div id="gf"><button class="btn" id="no">Cancel</button><button class="btn main" id="ok">OK</button></div></dialog>
 <dialog id="edit" class="box" tabindex="-1"><h2></h2><input type="datetime-local" id="at" aria-label="Time given"><button class="btn main" id="save">Save time</button><button class="btn bad" id="del">Delete this dose</button><button class="btn" id="cancel">Cancel</button></dialog>
@@ -233,8 +233,8 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v1.1.2',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
-const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
+const VERSION='v1.2',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const D=[{h:7,n:'7 AM',m:[]},{h:15,from:0,gap:8,n:'3 PM',m:[]},{h:19,from:0,gap:12,n:'7 PM',m:[]},{h:23,from:1,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
 '<rect width="46" height="46" fill="#6db6ea"/><circle cx="23" cy="21" r="10" fill="#fff2a8"/><path d="M12 36h22a5 5 0 0 0-1-10 8 8 0 0 0-14-2 6 6 0 0 0-7 12z" fill="#fff"/>',
@@ -253,12 +253,19 @@ const day=t=>new Date(t).toDateString()===new Date().toDateString()?'Today':new 
 const span=ms=>{const m=Math.max(1,Math.round(Math.abs(ms)/6e4)),h=Math.floor(m/60);return((h?h+' h ':'')+(m%60||!h?m%60+' min':'')).trim()};
 // Hours for the first day, then whole calendar days. A time that is only approximate gives days.
 const ago=(g,now)=>{const d=Math.round((mid(now)-mid(g.at))/24/H);return!g.tt&&now-g.at<24*H?span(now-g.at)+' ago':d<1?'Today':d<2?'Yesterday':d+' days ago'};
-// Next dose from the latest one given, by the chosen rule.
+// Next dose, by the chosen rule. A day here runs from its 7 AM dose to its 11 PM one, however late they are given.
 function due(l,rule=get('rule','tap')){
-  const d=D[l.dose],n=(l.dose+1)%4;
-  if(rule==='tap')return{n,at:l.at+d.gap*H};
-  const near=[-1,0,1].map(k=>{const x=new Date(l.at);x.setDate(x.getDate()+k);x.setHours(d.h,0,0,0);return x}).sort((a,b)=>Math.abs(a-l.at)-Math.abs(b-l.at))[0];
-  if(n===0)near.setDate(near.getDate()+1);near.setHours(D[n].h,0,0,0);return{n,at:+near};
+  const base=[-1,0,1].map(k=>{const x=new Date(l.at);x.setDate(x.getDate()+k);x.setHours(D[l.dose].h,0,0,0);return x}).sort((a,b)=>Math.abs(a-l.at)-Math.abs(b-l.at))[0];
+  const set=i=>{const x=new Date(base);if(i>3)x.setDate(x.getDate()+1);x.setHours(D[i%4].h,0,0,0);return+x};
+  if(rule!=='tap')return{n:(l.dose+1)%4,at:set(l.dose+1)};
+  // Each dose counts from its own earlier dose (`from`), not from whichever came last. Without that one logged, its set time stands.
+  const g=D.map((d,i)=>logs.find(x=>x.dose===i&&x.at<=l.at&&Math.abs(x.at-set(i))<12*H));g[l.dose]=l;
+  const at=D.map((d,i)=>g[d.from]?g[d.from].at+d.gap*H:set(i));
+  // Still to give: everything after the latest dose, and an earlier one only if it wasn't due yet.
+  const left=D.map((d,i)=>!g[i]&&(i>l.dose||at[i]>l.at));
+  const c=D.map((d,i)=>({n:i,at:at[i]})).filter(x=>left[x.n]&&!left[D[x.n].from]);
+  if(!left[3])c.push({n:0,at:g[3]?g[3].at+8*H:set(4)});
+  return c.sort((a,b)=>a.at-b.at)[0];
 }
 const local=at=>{const t=new Date(at);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const link=t=>'shortcuts://run-shortcut?name='+encodeURIComponent('Dose Alarm')+'&input=text&text='+encodeURIComponent(clock(t));
@@ -284,7 +291,7 @@ function draw(){
   const mon=fits.filter(g=>g.at>=plus(mid(now),-29)).reduce(([p,q],g)=>{const[a,b]=num2(g);return[p+a,q+b]},[0,0]);$('zlast').textContent=fits[0]?`Last one logged: ${day(fits[0].at)}, ${tm(fits[0])}. ${upto(...mon)} in the last 30 days.`:'None logged yet.';
   const bk=+get('backed','0'),newer=[...logs,...misses,...fits].some(g=>(g.got||g.id)>bk);const z=fits[0];$('ago').textContent=z?ago(z,now):'None recorded';$('stl').hidden=!z;$('stl').textContent=z?`${day(z.at)}, ${z.tt||clock(z.at)}`:'';$('bk').textContent=bk?`Last backup: ${day(bk)}, ${clock(bk)}.`:'No backup yet.';
   const bare=!get('plan','');$('nudge').hidden=!bare&&(!(logs.length+fits.length)||!!bk&&(!newer||now-bk<7*24*H));$('nudge').innerHTML=(bare?'Not set up yet':bk?'Backup is '+Math.floor((now-bk)/24/H)+' days old':'No backup yet')+`<b>${bare?'Set up':'Save one'}</b>`;
-  $('i-alarm').textContent=(get('auto')==='1'?'On':'Off')+' ›';$('i-rule').textContent=(get('rule','tap')==='tap'?'From my tap':'Set times')+' ›';
+  $('i-alarm').textContent=(get('auto')==='1'?'On':'Off')+' ›';$('i-rule').textContent=(get('rule','tap')==='tap'?'By hours':'Set times')+' ›';
 }
 const tx=(f,d=db,n='doses')=>new Promise((ok,no)=>{const t=d.transaction(n,'readwrite');f(t.objectStore(n));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
 const load=()=>new Promise((ok,no)=>{const r=db.transaction('doses').objectStore('doses').getAll();r.onsuccess=()=>{const a=r.result.sort((a,b)=>b.at-a.at);logs=a.filter(g=>!g.missed);misses=a.filter(g=>g.missed);draw();ok()};r.onerror=()=>no(r.error)});
