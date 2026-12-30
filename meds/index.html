@@ -233,7 +233,7 @@ details summary{font-weight:650;min-height:32px;display:flex;align-items:center;
 <div id="toast" popover="manual" role="status"><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const VERSION='v1.1.1',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
+const VERSION='v1.1.2',H=36e5,$=i=>document.getElementById(i),root=document.documentElement;
 const D=[{h:7,gap:8,n:'7 AM',m:[]},{h:15,gap:4,n:'3 PM',m:[]},{h:19,gap:4,n:'7 PM',m:[]},{h:23,gap:8,n:'11 PM',m:[]}];
 const ring='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21.5h4"/></svg>';
 const icon=['<rect width="46" height="46" fill="#ffc391"/><circle cx="23" cy="30" r="10" fill="#fff4cf"/><path d="M0 31c14-5 30-5 46 0v15H0z" fill="#8b7391"/>',
@@ -367,9 +367,12 @@ wheels.forEach((c,k)=>{c.addEventListener('scroll',()=>spin(k),{passive:true});
   c.onclick=e=>{const i=[...c.children].indexOf(e.target);if(i>=0)c.scrollTo({top:i*R,behavior:'smooth'})};
   c.onkeydown=e=>{const s={ArrowUp:-1,ArrowDown:1}[e.key];if(s){e.preventDefault();c.scrollTop=(at(c)+s)*R}}});
 $('dial').addEventListener('touchstart',()=>finger=true,{passive:true});for(const n of['touchend','touchcancel'])$('dial').addEventListener(n,e=>finger=e.touches.length>0,{passive:true});
-const fresh=()=>{when=Date.now();own=by=set=finger=false;spun.clear();clearTimeout(rest);give(slot(when));if(!$('give').open)open($('give'));$('gb').scrollTop=0;place()};
-$('med').onclick=()=>{if(!db)return failed('no database');draw();fresh()};$('gn').onclick=fresh;
-$('gc').onclick=e=>{const b=e.target.closest('button');if(b){own=true;give(+b.dataset.d)}};
+const jump=(t,i)=>{when=t??Date.now();set=t!=null;by=finger=false;spun.clear();clearTimeout(rest);give(i);place()};
+// The last time that dose was due, to fine-tune from. A little ahead of its time it is the one being given now.
+const last=i=>{const now=Date.now(),t=new Date(now);t.setHours(D[i].h,0,0,0);if(+t>now){if(slot(now)===i&&t-now<5*H)return null;t.setDate(t.getDate()-1)}return+t};
+const fresh=()=>{own=false;jump(null,slot(Date.now()));if(!$('give').open)open($('give'));$('gb').scrollTop=0;place()};
+$('med').onclick=()=>{if(!db)return failed('no database');draw();fresh()};$('gn').onclick=()=>jump(null,own?want:slot(Date.now()));
+$('gc').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.d;own=true;jump(last(i),i)}};
 // If the dial is still turning, take where it is now; if that changes the dose or the warning, show it before logging.
 $('ok').onclick=()=>{const b=want+$('gx').textContent;finger=false;const v=val();wheels.forEach((c,k)=>at(c)%size[k]!==v[k]&&spun.add(k));settle();if(want+$('gx').textContent!==b)return;$('give').close();log(want,when)};$('no').onclick=()=>$('give').close();
 $('undo').onclick=()=>moved(s=>s.delete(lastId),'Dose removed');
